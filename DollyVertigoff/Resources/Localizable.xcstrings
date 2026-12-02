@@ -1,0 +1,251 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "AE/AF Lock": {
+      "comment": "Badge shown while focus and exposure are locked by pressing and holding on the image."
+    },
+    "About": {
+      "comment": "Settings section header for information about the app."
+    },
+    "Allow camera access in Settings to record dolly zoom videos.": {
+      "comment": "Explanation shown when camera access was refused."
+    },
+    "Another app is using the camera.": {
+      "comment": "Shown while the camera is interrupted because another app uses it."
+    },
+    "Auto": {
+      "comment": "Pro control option: automatic."
+    },
+    "Beyond %@ the zoom is digital and less sharp.": {
+      "comment": "Note under the Start/End switch when a marker zooms past the point where the video is upscaled. The argument is a zoom, like 2×."
+    },
+    "Camera Access Needed": {
+      "comment": "Title shown when the person has not allowed camera access."
+    },
+    "Camera Paused": {
+      "comment": "Title shown while the camera is interrupted."
+    },
+    "Camera Unavailable": {
+      "comment": "Title shown when the camera failed to start."
+    },
+    "Cancel": {
+      "comment": "Button that closes an alert without doing anything."
+    },
+    "Changed": {
+      "comment": "Accessibility value of the controls button when a setting in its panel differs from the default."
+    },
+    "Choose Your Language": {
+      "comment": "Title of the first-launch screen where the person picks the app language.",
+      "localizations": {
+        "mn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Хэлээ сонгоно уу"
+          }
+        }
+      }
+    },
+    "Cinematic": {
+      "comment": "Video stabilization mode."
+    },
+    "Cinematic Extended": {
+      "comment": "Video stabilization mode."
+    },
+    "Cinematic Extended Enhanced": {
+      "comment": "Video stabilization mode."
+    },
+    "Close": {
+      "comment": "Accessibility label of the button that closes a sheet."
+    },
+    "Codec": {
+      "comment": "Format card row: video compression format, like HEVC or ProRes."
+    },
+    "Color": {
+      "comment": "Format card row: SDR, HDR or Log color."
+    },
+    "Continue": {
+      "comment": "Button on the first-launch language screen that confirms the chosen language.",
+      "localizations": {
+        "mn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Үргэлжлүүлэх"
+          }
+        }
+      }
+    },
+    "Controls": {
+      "comment": "Accessibility label of the six-squares button that opens the pro controls panel."
+    },
+    "Countdown": {
+      "comment": "Accessibility label of the countdown button, and title of its options."
+    },
+    "Cue sounds are recorded in the video's audio.": {
+      "comment": "Settings footer warning that pacing sounds played during a take end up in the recording."
+    },
+    "Duration": {
+      "comment": "Accessibility label of the take-duration control."
+    },
+    "End %@": {
+      "comment": "Segment for the zoom at the end of the take. The argument is the zoom, like 1×."
+    },
+    "Every take is saved to Photos either way.": {
+      "comment": "Settings footer under the Open Preview After Capture switch."
+    },
+    "Every take is saved to Photos. Allow Photos access in Settings to record.": {
+      "comment": "Alert message explaining why Photos access is needed before recording (D-056)."
+    },
+    "Exposure": {
+      "comment": "Controls panel tile: exposure mode, ISO and shutter."
+    },
+    "Far": {
+      "comment": "Manual focus slider end: farthest focus."
+    },
+    "Flash Off": {
+      "comment": "Accessibility label of the flash button while the flashlight is off."
+    },
+    "Flash On": {
+      "comment": "Accessibility label of the flash button while the flashlight is on."
+    },
+    "Focus": {
+      "comment": "Controls panel tile: focus mode."
+    },
+    "Format": {
+      "comment": "Controls panel tile and card title: resolution, frame rate, color and codec."
+    },
+    "Frame Guidance": {
+      "comment": "Settings choice: what stays on screen during a take to help keep the composition."
+    },
+    "Frame Rate": {
+      "comment": "Format card row: frames per second."
+    },
+    "Keeps the first frame on screen during a take, so the subject stays in place. It isn't recorded.": {
+      "comment": "Settings footer under Frame Guidance."
+    },
+    "Language": {
+      "comment": "Header above the list of app languages, on the first-launch screen and in Settings.",
+      "localizations": {
+        "mn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Хэл"
+          }
+        }
+      }
+    },
+    "Lock": {
+      "comment": "Pro control option: keep the current value fixed."
+    },
+    "Low Latency": {
+      "comment": "Video stabilization mode."
+    },
+    "Manual": {
+      "comment": "Pro control option: set the value by hand."
+    },
+    "Mode": {
+      "comment": "Row label in a pro control card: automatic, locked or manual."
+    },
+    "Near": {
+      "comment": "Manual focus slider end: nearest focus."
+    },
+    "No Camera Available": {
+      "comment": "Title shown when the device has no camera the app can use, for example in Simulator."
+    },
+    "No sound: microphone access is off.": {
+      "comment": "Note on the camera screen when takes are recorded without sound because microphone access was refused."
+    },
+    "None": {
+      "comment": "Frame guidance option: show nothing extra while recording."
+    },
+    "Object Outline": {
+      "comment": "Frame guidance option: show the outlines (edges) of objects from the first frame while recording."
+    },
+    "Off": {
+      "comment": "Option that turns a feature off: no countdown, or no stabilization."
+    },
+    "Open Preview After Capture": {
+      "comment": "Settings switch: show the recorded take right after recording."
+    },
+    "Open Settings": {
+      "comment": "Button that opens this app's page in the iOS Settings app."
+    },
+    "Photos Access Needed": {
+      "comment": "Alert title when recording is blocked because Photos access is off."
+    },
+    "Preview": {
+      "comment": "Title of the sheet that plays the take just recorded."
+    },
+    "Preview Optimized": {
+      "comment": "Video stabilization mode."
+    },
+    "Record": {
+      "comment": "Accessibility label of the record button."
+    },
+    "Resolution": {
+      "comment": "Format card row: video resolution."
+    },
+    "Settings": {
+      "comment": "Title of the Settings screen, and the label of the button that opens it.",
+      "localizations": {
+        "mn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Тохиргоо"
+          }
+        }
+      }
+    },
+    "Sound Cues During Recording": {
+      "comment": "Settings switch: play pacing sounds while a take is recording, not only during the countdown."
+    },
+    "Stabilization": {
+      "comment": "Controls panel tile: video stabilization mode."
+    },
+    "Standard": {
+      "comment": "Video stabilization mode."
+    },
+    "Start %@": {
+      "comment": "Segment for the zoom at the start of the take. The argument is the zoom, like 2×."
+    },
+    "Stop": {
+      "comment": "Accessibility label of the record button while counting down or recording."
+    },
+    "Switch Camera": {
+      "comment": "Accessibility label of the button that switches between the back and selfie cameras."
+    },
+    "The camera couldn't start. Close the app and open it again.": {
+      "comment": "Explanation shown when the camera failed to start."
+    },
+    "The camera isn't available while other apps are on screen.": {
+      "comment": "Shown while the camera is interrupted by iPad multitasking."
+    },
+    "The camera paused because the device is too warm.": {
+      "comment": "Shown while the camera is interrupted because of system pressure, such as heat."
+    },
+    "The camera will resume shortly.": {
+      "comment": "Shown while the camera is interrupted for another reason."
+    },
+    "The last take couldn't be recorded.": {
+      "comment": "Note on the camera screen after a take failed."
+    },
+    "This device has no camera that Dolly Vertigoff can use.": {
+      "comment": "Explanation shown when no usable camera is found."
+    },
+    "Transparent Frame": {
+      "comment": "Frame guidance option: show the first frame of the take, see-through, while recording."
+    },
+    "Version": {
+      "comment": "Settings row label for the app's version number."
+    },
+    "White Balance": {
+      "comment": "Controls panel tile: white balance mode and temperature."
+    },
+    "Zoom": {
+      "comment": "Accessibility label of the zoom control."
+    },
+    "Zoom Marker": {
+      "comment": "Accessibility label of the Start/End switch that chooses which end of the take the zoom control edits."
+    }
+  },
+  "version": "1.0"
+}

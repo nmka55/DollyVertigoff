@@ -1,0 +1,60 @@
+# Open Questions for the Owner
+
+Rule R1: do not build anything that depends on an open question. When the
+owner answers, record it in `DECISIONS.md`, move it to "Answered" with the
+decision ID, and log it.
+
+## Open
+
+| ID | Question | Blocks | Raised |
+|---|---|---|---|
+| Q-36 | If someone refuses **microphone** access, record without sound (current, D-071), or block recording like Photos (D-056)? | Nothing (provisional behaviour in place) | Session 9 |
+| Q-37 | Record button: cancel during the countdown and stop early during a take (current, D-070). OK? | Nothing (provisional) | Session 9 |
+| Q-38 | Default markers Start 2× → End 1× (zoom out while walking forward, D-066). OK? | Nothing (provisional) | Session 9 |
+
+---
+
+## Answered
+
+| ID | Answer (owner, 2026-12-02) | Decision |
+|---|---|---|
+| Q-01 | "All of it", so professionals have artistic freedom | D-021 |
+| Q-02 | 1–20 seconds | D-022 |
+| Q-03 | No user input. LiDAR measures the distance, shown at the bottom above the capture button, in the phone's region units | D-023 |
+| Q-04 | Ask: change lens (optical, ~1 s hiccup) or stay (lower quality), plus a control | D-024 |
+| Q-05 | Record audio | D-025 |
+| Q-06 / Q-07 | iPhone and iPad, iOS 18 | D-026 |
+| Q-08 | Bundle ID confirmed. Team from the Mac's signing certificate | D-027 |
+| Q-09 | Language changeable in the app's Settings | D-028 |
+| Q-09b | Preselect **English** | D-045 |
+| Q-10 | Auto-save to Photos. Settings toggle for opening the preview | D-029, D-030 |
+| Q-10b | Gallery of **past takes** | D-044 |
+| Q-11 | Controls fixed in portrait, icons rotate | D-031 |
+| Q-12 | Countdown 3-2-1. Pacing cues, sound and visual | D-032, D-033 |
+| Q-14 | Smart assist: "ok", for later | D-046 |
+| Q-15 | GitHub Pages on the owner's GitHub, or a similar free host | D-047 |
+| Q-16 | The owner translates Mongolian at the end with Google Gemini | D-048 |
+| Q-17 | Whatever the system offers, listed (MOV is the only container the system writes) | D-034 |
+| Q-18 | Stepper, 0.5 s steps, default 3 s | D-035 |
+| Q-19 | Semi-transparent draining progress bars on both sides while recording, all devices; no relative guidance; distance only measured before the take | D-036 |
+| Q-20 | Remember the answer. Default: automatic lens switch | D-037 |
+| Q-21 | Yes: sound only in the countdown, plus a toggle (off) for sound during recording | D-038 |
+| Q-22 | Yes: Off / 3 / 5 / 10 s | D-039 |
+| Q-23 | Preview opens automatically: **on** | D-040 |
+| Q-24 | Rearrange in iPad windows if possible; if not, leave it | D-041 |
+| Q-25 | OK: distance before the take only | D-036 |
+| Q-26 | Yes: manual controls in a retractable panel opened by a six-grid button, like the iOS 27 Camera app | D-042 |
+| Q-27 | Preview is view-only; all other actions in Photos | D-043 |
+| Q-13 | No flashlight with the selfie camera | D-049 |
+| Q-28 | Remove the speed calculation | D-050 |
+| Q-29 | A: Photos access | D-051 |
+| Q-30 | Six squares icon | D-052 |
+| Q-31 | Like Apple's Camera app | D-053 |
+| Q-09c | Yes: "English" / "Монгол" | D-054 |
+| Q-32 | Just view | D-055 |
+| Q-33 | 1: no recording without Photos access; explain, with a button to Settings | D-056 |
+| Q-34 | Set both ends (Start and End markers) | D-066 |
+| Q-35 | Shot bar on the camera screen | D-067 |
+| Q-39 | Hide Motion JPEG | D-084 |
+| Q-40 | Object Outline by default, with more visible lines | D-085 |
+| Q-41 | Yes: 720p, 1080p, 4K | D-079 |
