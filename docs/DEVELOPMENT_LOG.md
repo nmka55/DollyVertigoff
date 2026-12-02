@@ -125,8 +125,13 @@ licenses it recognises. `LICENSE.md` and the README section state the terms.
 strings), tests (`SpreadFlowLayoutTests`).
 
 **Verification:** iPhone 17 Simulator **58/58 passed**, no warnings.
-Installed and **launched** on the 17e. iPad: *recorded below when the run
-finishes.* **Not verified on the device:** dial behaviour after the fix,
+Installed and **launched** on the 17e. iPad Pro 13-inch (M5) Simulator
+(own build folder): **57 passed, 1 failed**. The failure was the UI-test
+*runner* failing to start ("The test runner failed to initialize for UI
+testing. Timed out waiting for AX loaded notification"), a Simulator
+accessibility-service timeout before any app code ran. It is the same
+slow-iPad-Simulator environment problem as L-11, not an app failure. All app
+and unit tests passed. **Not verified on the device:** dial behaviour after the fix,
 swipes, the ring, wrapping of long stabilization names.
 
 ### Open items carried forward
