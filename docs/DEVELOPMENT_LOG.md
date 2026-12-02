@@ -58,7 +58,16 @@ this. Repository `nmka55/DollyVertigoff`, public.
 (License section), redactions in `DEVELOPMENT_LOG.md`, `DEVELOPMENT_RULES.md`
 and `SOURCES.md`.
 
-**Verification:** see the push result in the reply (commit hash and URL).
+**Verification:** first commit `e19471a` (68 files) pushed to
+https://github.com/nmka55/DollyVertigoff. `gh repo view` reports visibility
+**PUBLIC**, default branch `main`, and the remote `main` equals the local
+commit. GitHub's license detection shows none: PolyForm is not among the
+licenses it recognises. `LICENSE.md` and the README section state the terms.
+
+### Open items carried forward
+- From now on, commit and push when the owner asks (E4). The remote is
+  `origin` → `nmka55/DollyVertigoff`.
+- Owner: Q-36, Q-37, Q-38; device checks from Session 14.
 
 ---
 
