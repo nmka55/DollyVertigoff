@@ -11,8 +11,8 @@ Request: "update the logs and push the code current state".
 Tasks:
 - [x] Update the logs (DEVELOPMENT_LOG Session 19, TODO, MEMORY)
 - [x] Privacy scan of every changed and new file (nothing found)
-- [~] Commit with the repo's noreply identity; push to branch `sessions-16-18`
-- [ ] Report to the owner; offer to merge into `main`
+- [x] Commit with the repo's noreply identity; push to branch `sessions-16-18` (commit 9c42073)
+- [x] Report to the owner; offer to merge into `main`
 
 Still open from Session 18: install the latest build when the iPhone is
 reachable, then pull the capability report (`supportsCameraControl`).
