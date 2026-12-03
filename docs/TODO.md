@@ -15,8 +15,14 @@ Tasks:
 - [x] Report to the owner; offer to merge into `main`
 - [x] Merge into `main` (owner: "merge to main"): fast-forward, pushed
 
-Still open from Session 18: install the latest build when the iPhone is
-reachable, then pull the capability report (`supportsCameraControl`).
+- [x] Install the latest build on the iPhone (over USB; launch refused while locked)
+- [x] Capability report pulled: the 17e has no Camera Control [S-49]
+- [x] Owner: move the warnings just above the zoom buttons (D-115); tests; installed over USB
+- [x] Owner: quality note only for 5 s after a zoom change, on the open dial (D-116); tests
+- [x] Install that build over USB (installed; launch refused while the phone was locked)
+- [x] Owner: quality note above the open dial, not under the finger (D-116); 84/84 tests
+- [x] Install that build: installed and launched over USB
+- [x] Push to `main` (owner: "push the code to main for now")
 
 ## Done
 

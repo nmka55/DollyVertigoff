@@ -66,8 +66,14 @@ nonisolated struct CameraLayout: Equatable {
     var shutterCenterY: CGFloat { preview.maxY - Self.shutterAboveVideoBottom }
     var zoomRowCenterY: CGFloat { shutterCenterY - Self.zoomRowAboveShutter }
     var dialTop: CGFloat { preview.maxY - Self.dialHeight }
-    /// Warnings end just above the dial's top edge.
-    var notesBottom: CGFloat { dialTop - 8 }
+    /// Warnings and the walking guide end just above the zoom buttons, which sit above the
+    /// shutter (owner, D-115). They were above the dial's top edge, near the screen's middle.
+    var notesBottom: CGFloat { zoomRowCenterY - Self.zoomRowHeight / 2 - 8 }
+    static let zoomRowHeight: CGFloat = 48
+    /// The brief quality note while the dial is open: just above the dial's top edge, where
+    /// the finger on the zoom buttons cannot cover it (owner, D-116). The warnings that
+    /// normally sit there are hidden while dialling (D-115).
+    var dialNoteCenterY: CGFloat { dialTop - 22 }
     /// The top controls sit over the top of the video, like the Camera app's "HD / 60".
     var topBarCenterY: CGFloat { max(insets.top, preview.minY) + 28 }
     var leftColumnX: CGFloat { insets.leading + Self.sideInset }

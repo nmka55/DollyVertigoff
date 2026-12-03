@@ -29,6 +29,10 @@ struct CameraLayoutTests {
     @Test func dialEndsExactlyAtTheVideoBottomAndClearsTheShutter() {
         let layout = iPhone(top: 47)
         #expect(layout.dialTop == 511)                            // screenshot: 511 pt
+        #expect(layout.notesBottom == 578)                        // D-115: just above the zoom buttons (586)
+        // D-116: the brief quality note sits just above the open dial, away from the finger.
+        #expect(layout.dialNoteCenterY == 489)
+        #expect(layout.dialNoteCenterY + 14 <= layout.dialTop)
         #expect(layout.dialTop + CameraLayout.dialHeight == layout.preview.maxY)
         #expect(layout.shutterCenterY == 690)                     // screenshot: 690 pt
         #expect(layout.dialTop + 50 < layout.shutterCenterY - 40) // dial value above the shutter ring
@@ -125,9 +129,15 @@ struct CameraLayoutAllScreensTests {
         #expect(layout.rightColumnX + CameraLayout.roundButtonSize / 2 <= screen.width)
         #expect(layout.leftColumnX - CameraLayout.roundButtonSize / 2 >= 0)
         #expect(layout.bandMiddleWidth >= 190)
-        // Top controls on screen, well above the warnings and the dial.
+        // Top controls on screen, well above the warnings.
         #expect(layout.topBarCenterY - 24 >= 0)
         #expect(layout.topBarCenterY + 24 + 60 <= layout.notesBottom)
+        // D-116: the note above the dial stays below the top controls.
+        #expect(layout.dialNoteCenterY - 14 > layout.topBarCenterY + 24)
+        #expect(layout.dialNoteCenterY + 14 <= layout.dialTop)
+        // D-115: warnings end just above the zoom buttons, which are above the shutter.
+        #expect(layout.notesBottom <= layout.zoomRowCenterY - CameraLayout.zoomRowHeight / 2)
+        #expect(layout.notesBottom >= layout.zoomRowCenterY - CameraLayout.zoomRowHeight / 2 - 12)
     }
 }
 

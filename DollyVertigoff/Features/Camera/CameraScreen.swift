@@ -26,6 +26,11 @@ struct CameraScreen: View {
     @State private var galleryAssets: [PHAsset] = []
     /// Counts taps on the Start/End pill, for its haptic and tip (AUDIT_LOG G-04).
     @State private var markerTaps = 0
+    /// The "zoom is digital" note shows for a few seconds after the zoom changes past the
+    /// upscale point, then fades (owner, D-116).
+    @State private var isShowingQualityNote = false
+    @State private var qualityNoteTask: Task<Void, Never>?
+    static let qualityNoteSeconds = 5
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// First-use tips, one at a time in this order (D-113).
@@ -133,6 +138,8 @@ struct CameraScreen: View {
             if dialing { ZoomDialTip().invalidate(reason: .actionPerformed) }
         }
         .onChange(of: markerTaps) { _, _ in MarkerTip().invalidate(reason: .actionPerformed) }
+        .onChange(of: model.zoomFactor) { _, _ in zoomChanged() }
+        .animation(.easeInOut(duration: 0.3), value: isShowingQualityNote)
         .onChange(of: openCard) { _, card in
             if card == .controls { ControlsTip().invalidate(reason: .actionPerformed) }
         }
@@ -372,7 +379,8 @@ struct CameraScreen: View {
     /// placed from the layout (D-102). Hidden while a card is open (D-104).
     @ViewBuilder private func bottomControls(_ layout: CameraLayout) -> some View {
         let middle = layout.screen.width / 2
-        if !isOverlayShown {
+        // Just above the zoom buttons (D-115); hidden while the zoom dial covers that spot.
+        if !isOverlayShown, !isZoomDialing {
             notes
                 .frame(width: max(layout.screen.width - 32, 0), height: 160, alignment: .bottom)
                 .position(x: middle, y: layout.notesBottom - 80)
@@ -389,6 +397,11 @@ struct CameraScreen: View {
             .frame(width: layout.screen.width, height: height)
             .position(x: middle, y: layout.preview.maxY - height / 2)
             .transition(.opacity)
+            // Just above the open dial, clear of the finger on the zoom buttons (owner, D-116).
+            if isShowingQualityNote {
+                qualityNote
+                    .position(x: middle, y: layout.dialNoteCenterY)
+            }
         }
         if isLive, isIdle, !isOverlayShown, let camera = model.camera {
             ZoomControl(
@@ -403,7 +416,7 @@ struct CameraScreen: View {
                 Task { await model.setZoom(factor) }
             }
             .popoverTip(tips.currentTip as? ZoomDialTip, arrowEdge: .bottom)
-            .frame(width: layout.screen.width, height: 48)
+            .frame(width: layout.screen.width, height: CameraLayout.zoomRowHeight)
             .position(x: middle, y: layout.zoomRowCenterY)
         }
         RecordButton(phase: model.phase) {
@@ -530,15 +543,44 @@ struct CameraScreen: View {
                 .font(.footnote)
                 .foregroundStyle(CameraStyle.accent)
         }
-        if isLive, isIdle, model.zoomExceedsNativeQuality, let camera = model.camera {
-            // Quality hint (PLAN 4.4): past this zoom the format is upscaled.
+        // After the dial closes, the brief quality note finishes its seconds here (D-116).
+        if isShowingQualityNote, !isZoomDialing {
+            qualityNote
+        }
+    }
+
+    /// "Beyond 2× the zoom is digital and less sharp." (PLAN 4.4). Shown only for a few
+    /// seconds after the zoom changes past the upscale point (D-116).
+    @ViewBuilder private var qualityNote: some View {
+        if isLive, isIdle, let camera = model.camera {
             Label {
-                Text("Beyond \(zoomLabel(camera.upscaleThreshold, camera)) the zoom is digital and less sharp.", comment: "Note under the Start/End switch when a marker zooms past the point where the video is upscaled. The argument is a zoom, like 2×.")
+                Text("Beyond \(zoomLabel(camera.upscaleThreshold, camera)) the zoom is digital and less sharp.", comment: "Brief note on the zoom dial, or above the zoom buttons, for 5 seconds after the zoom is changed past the point where the video is upscaled. The argument is a zoom, like 2×.")
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
             }
             .font(.caption)
             .foregroundStyle(CameraStyle.accent)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(.black.opacity(0.55), in: Capsule())
+            .transition(.opacity)
+        }
+    }
+
+    /// Restarts the note's few seconds on every zoom change past the upscale point; hides it
+    /// at once when the zoom goes back below (D-116). Zoom changes during a take, or the
+    /// zoom returning to a marker after a take, happen while not idle and show nothing.
+    private func zoomChanged() {
+        qualityNoteTask?.cancel()
+        guard isLive, isIdle, model.zoomIsUpscaled else {
+            isShowingQualityNote = false
+            return
+        }
+        isShowingQualityNote = true
+        qualityNoteTask = Task {
+            try? await Task.sleep(for: .seconds(Self.qualityNoteSeconds))
+            guard !Task.isCancelled else { return }
+            isShowingQualityNote = false
         }
     }
 

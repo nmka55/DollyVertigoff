@@ -121,7 +121,8 @@ Camera screenshot (390 × 844 pt iPhone):
 | Shutter | centre 56 pt above the video's bottom | 690 pt |
 | Zoom buttons | 80 pt above the shutter | 610 pt |
 | Zoom dial | from 235 pt above the video's bottom down to it, clipped there | 511 → 746 pt |
-| Warnings and walking guide | end 8 pt above the dial's top | ≤ 503 pt |
+| Warnings and walking guide | end 8 pt above the zoom buttons; hidden while the dial is open (D-115) | ≤ 578 pt |
+| Brief "zoom is digital" note (5 s after a zoom change, D-116) | just above the open dial, else with the warnings | 489 pt above the dial |
 | Six-dots / flip buttons | 47 pt, centred 58 pt from the right edge | x = 332 pt |
 | Top controls | over the top of the video, 28 pt below its top | 81 pt |
 | Cards | at the bottom, 8 pt from the screen edge; bottom controls hidden meanwhile (D-104) | |

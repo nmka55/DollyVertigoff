@@ -63,6 +63,53 @@ to `sessions-16-18`: no merge commit, no conflicts, nothing on GitHub
 overwritten. `main` pushed. The branch `sessions-16-18` is left on GitHub; it can
 be deleted when the owner wants.
 
+**Installed on the iPhone 17e over USB** (owner: "install it on my iphone via
+usb"): `devicectl` showed the phone wired and paired; the build from `main`
+(Sessions 16–19) built and installed. The automatic launch was refused because
+the phone was locked (`BSErrorCodeDescription = Locked`); the owner opens the
+app. Still to do: once the app has been opened, pull the capability report to
+read `supportsCameraControl` (D-111).
+
+**Owner: warnings were in the middle of the screen (D-115).** "the warning texts
+at the … dead center of the screen, make it just above the zoom buttons. above
+the capture button."
+- *Why it was there:* D-102 anchored the notes 8 pt above the dial's top edge
+  (≈ 503 pt of 844), which is close to the screen's middle, instead of next to
+  the controls they belong to.
+- *Fix:* `CameraLayout.notesBottom` = 8 pt above the zoom row (578 pt on the
+  17e); the notes hide while the dial is open, since the dial covers that spot.
+  Tests: the 38-screen layout test checks the new rule; the 17e value is pinned.
+- *Avoid:* place guidance next to the control it relates to, and check its
+  position on the device screenshot, not only the numbers.
+- Verified: 84/84 unit tests; installed over USB and launched on the 17e.
+- **Device report [S-49]:** the 17e has **no Camera Control**
+  (`supportsCameraControl` false). On this phone hardware capture is the volume
+  buttons; the Camera Control features (D-111) need another iPhone to try.
+
+**Owner: the quality note only briefly, on the zoom dial (D-116).**
+- *What it was:* "Beyond 2× the zoom is digital and less sharp." showed all the
+  time whenever either marker was past the upscale point (PLAN 4.4).
+- *Change:* `zoomChanged()` (on every change of the zoom on screen, idle only)
+  shows the note and restarts a 5-second timer; below the upscale point it
+  hides at once. On the open dial it sits under the zoom value
+  (`CameraLayout.dialNoteCenterY`, tested to clear the value and the shutter);
+  after the dial closes it finishes above the zoom buttons. The model's
+  `zoomExceedsNativeQuality` (markers) became `zoomIsUpscaled` (zoom on screen);
+  nothing else used it.
+- Verified: 84/84 unit tests. The phone first dropped off the USB connection;
+  after the owner plugged it back in, the build was **installed** (launch refused
+  while the phone was locked).
+- **Owner: the note on the dial was hidden behind the finger.** It sat under the
+  dial's value (585 pt), right over the zoom buttons where the finger drags.
+  Moved just above the dial's top edge (`dialNoteCenterY = dialTop − 22`, 489 pt
+  on the 17e); the warnings that normally use that area are hidden while
+  dialling. *Avoid:* for anything shown during a drag, check where the finger is.
+  Verified: 84/84 unit tests; installed and launched on the 17e over USB.
+
+**Pushed to `main`** (owner: "push the code to main for now"): the owner named
+`main` explicitly, so no side branch this time. Privacy scan of the changed
+files clean; `origin/main` checked first (unchanged).
+
 ---
 
 ## 2026-12-03 — Session 18: Stage 6 native polish

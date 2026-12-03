@@ -76,10 +76,13 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   shutter; Camera Control zoom, Start/End and duration where available (D-111);
   idle-only haptics (D-112); first-use tips (D-113); accessibility audit as a UI
   test, Large Content Viewer, Reduce Motion (D-114). 87/87 tests. Q-40 and Q-41
-  open. Build not yet installed (phone unreachable).
+  open. Installed on the 17e over USB (Session 19). The 17e has **no Camera
+  Control** [S-49]; its hardware shutter is the volume buttons. Warnings now sit
+  just above the zoom buttons (D-115); the "zoom is digital" note shows only
+  for 5 s after a zoom change, on the open dial (D-116).
 - **iPhone 17e:** one back lens, no LiDAR, no front torch (RESEARCH §10.1).
   Lens switching and LiDAR wait for another device.
-- **Waiting on the owner:** Q-40, Q-41; the phone reachable for install; one
+- **Waiting on the owner:** Q-40, Q-41; one
   take on the device to check layout, dial, guide, outline widths, gallery,
   buttons, tips, haptics.
 

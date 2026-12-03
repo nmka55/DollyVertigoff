@@ -40,7 +40,7 @@
       "comment": "Accessibility label of the round button that returns from a setting's card to the controls panel."
     },
     "Beyond %@ the zoom is digital and less sharp.": {
-      "comment": "Note under the Start/End switch when a marker zooms past the point where the video is upscaled. The argument is a zoom, like 2×."
+      "comment": "Brief note on the zoom dial, or above the zoom buttons, for 5 seconds after the zoom is changed past the point where the video is upscaled. The argument is a zoom, like 2×."
     },
     "Camera Access Needed": {
       "comment": "Title shown when the person has not allowed camera access."

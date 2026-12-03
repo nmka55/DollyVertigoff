@@ -334,9 +334,10 @@ final class CameraModel {
     }
 
     /// True when either marker zooms past the point where the format is upscaled.
-    var zoomExceedsNativeQuality: Bool {
+    /// The zoom on screen is past the point where the format is upscaled (PLAN 4.4, D-116).
+    var zoomIsUpscaled: Bool {
         guard let threshold = camera?.upscaleThreshold else { return false }
-        return max(startZoom, endZoom) > threshold + 0.001
+        return zoomFactor > threshold + 0.001
     }
 
     func markerZoom(_ marker: ShotMarker) -> Double {
