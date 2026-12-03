@@ -24,7 +24,31 @@ Tasks:
 - [x] Install that build: installed and launched over USB
 - [x] Push to `main` (owner: "push the code to main for now")
 
+## Now: Session 21, first App Store build (2026-12-03)
+
+Request: "push to github main. Prepare for first app store build. build it i will
+upload to appstore connect"
+
+- [x] Release checklist: all fine except Mongolian (4/110 + 0/3 permission texts; owner's pass)
+- [x] Version 1.0, build 1 (D-119); fixed the Release build (previews in `#if DEBUG`, L-19)
+- [x] Archived and exported: `build/Export/DollyVertigoff.ipa`, App Store signing checked
+- [x] Docs (R7): DECISIONS, PLAN Stage 8, LOG, MEMORY, rule E3, CLAUDE.md build commands
+- [x] Commit and push to `main` (privacy scan clean; the design PNG carries only Google's C2PA AI-content label)
+- [x] Report: where the files are, how to upload, what App Store Connect still needs
+
 ## Done
+
+### Session 20 (done 2026-12-03)
+
+Request: the Photos "limited access" alert appears on every launch; fix it.
+
+- [x] Find the cause (iOS alert on first library read per launch; gallery reads at launch since D-110)
+- [x] Add `PHPhotoLibraryPreventAutomaticLimitedAccessAlert` via `Config/DollyVertigoff-Info.plist` (D-117); build; key checked in the built app
+- [x] Docs: DECISIONS, SOURCES, ARCHITECTURE, LOG, MEMORY
+- [x] App icon from the owner's Gemini design: layers cut, `AppIcon.icon` written, rendered with ictool, set as the app icon (D-118); build checked
+- [x] Docs: DECISIONS, ARCHITECTURE, PLAN, LOG, MEMORY (incl. L-18)
+- [x] Install on the iPhone: Photos fix (D-117) and icon (D-118): installed and launched over USB
+- [x] Owner: symbol smaller (scale 0.85, wider margins); rendered, installed
 
 ### Session 18, Stage 6 (done 2026-12-03, except the install)
 

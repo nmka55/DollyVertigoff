@@ -47,7 +47,9 @@ struct LanguagePicker: View {
     }
 }
 
+#if DEBUG  // previews use debug-only sample settings (AppSettings.preview)
 #Preview {
     LanguageSelectionView()
         .environment(AppSettings.preview())
 }
+#endif

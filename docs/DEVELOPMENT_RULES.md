@@ -209,6 +209,13 @@ on the next 5hour refresh it would pick up where it left off")*
 
 - Never call a task complete without evidence: a successful build, passing
   tests, or a device result. State what was verified **and what was not**.
+- Before any release build, and whenever previews or `#if DEBUG` code change,
+  also build the **Release** configuration (L-19: it had never been built, and
+  the first archive failed):
+  ```
+  xcodebuild build -project DollyVertigoff.xcodeproj -scheme DollyVertigoff \
+    -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+  ```
 - Before handing over: build for the iOS Simulator and run the unit tests:
   ```
   xcodebuild test -project DollyVertigoff.xcodeproj -scheme DollyVertigoff \

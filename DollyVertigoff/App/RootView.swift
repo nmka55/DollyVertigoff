@@ -18,12 +18,16 @@ struct RootView: View {
     }
 }
 
+#if DEBUG  // previews use debug-only sample settings (AppSettings.preview)
 #Preview("First launch") {
     RootView()
         .environment(AppSettings.preview())
 }
+#endif
 
+#if DEBUG  // previews use debug-only sample settings (AppSettings.preview)
 #Preview("Mongolian") {
     RootView()
         .environment(AppSettings.preview(language: .mongolian))
 }
+#endif

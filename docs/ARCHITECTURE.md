@@ -32,7 +32,13 @@ DollyVertigoff/                         repo root
 ├── CLAUDE.md, AGENTS.md, README.md      agent entry points ✅
 ├── docs/                                project memory ✅ (not in the app target)
 ├── DollyVertigoff.xcodeproj/            ✅ (shared scheme in xcshareddata)
+├── Design/AppIcon-gemini-source.png     the owner's icon design as generated (not in the app); source of AppIcon.icon
+├── Config/DollyVertigoff-Info.plist     Info.plist keys the INFOPLIST_KEY_ settings cannot set; merged into the
+│                                        generated plist via INFOPLIST_FILE (app target). Kept outside the
+│                                        synchronized app folder so it is not copied as a resource (D-117) ✅
 ├── DollyVertigoff/                      app target (synchronized folder)
+│   ├── AppIcon.icon/                    Icon Composer document: icon.json (gradient background, glass layer) +
+│   │                                    Assets/Symbol.png (yellow symbol, transparent); the app icon (D-118) ✅
 │   ├── App/
 │   │   ├── DollyVertigoffApp.swift      @main ✅
 │   │   └── RootView.swift               language gate → main screen; applies interfaceLocale() ✅
@@ -98,7 +104,7 @@ DollyVertigoff/                         repo root
 │   │   ├── CapabilityReport.swift       DEBUG only: Documents/camera-capabilities.json (D-064) ✅
 │   │   └── TakeLog.swift                DEBUG only: Documents/take-log.txt, one line per take ✅
 │   └── Resources/
-│       ├── Assets.xcassets              AppIcon (empty), AccentColor ✅
+│       ├── Assets.xcassets              AccentColor ✅ (the app icon is AppIcon.icon, D-118)
 │       ├── Localizable.xcstrings        en (source) + mn ✅
 │       ├── InfoPlist.xcstrings          purpose strings (camera ✅; microphone and Photos in Stage 3)
 │       └── PrivacyInfo.xcprivacy        privacy manifest ✅

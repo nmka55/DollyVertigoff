@@ -172,7 +172,9 @@ struct CloseButton: View {
     }
 }
 
+#if DEBUG  // previews use debug-only sample settings (AppSettings.preview)
 #Preview {
     SettingsView()
         .environment(AppSettings.preview(language: .english))
 }
+#endif

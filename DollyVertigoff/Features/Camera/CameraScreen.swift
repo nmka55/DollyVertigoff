@@ -731,12 +731,14 @@ private struct CameraMessage: View {
     }
 }
 
+#if DEBUG  // previews use debug-only sample settings (AppSettings.preview)
 #Preview {
     CameraScreen()
         .environment(AppSettings.preview(language: .english))
         .environment(TakeLibrary(defaults: UserDefaults(suiteName: "DollyVertigoff.preview") ?? .standard))
         .interfaceLocale()
 }
+#endif
 
 /// The yellow focus square with the sun (exposure) slider beside it, like the stock
 /// Camera app (D-081).

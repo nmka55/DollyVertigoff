@@ -30,6 +30,104 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-03 — Session 21: first App Store build
+
+**Request:** "push to github main. Prepare for first app store build. build it i
+will upload to appstore connect". Tasks in docs/TODO.md first (R8).
+
+**Release checklist:** no placeholder text (2.1); debug-only code (`CapabilityReport`,
+`TakeLog`, preview settings) inside `#if DEBUG`; privacy manifest, purpose
+strings, `ITSAppUsesNonExemptEncryption = NO`, Photos key (D-117) and icon
+(D-118) present in the built app; iPhone portrait, iPad all orientations.
+**Gap:** Mongolian 4/110 app texts and 0/3 permission texts (owner's pass, D-048).
+
+**Mistake (L-19): the Release configuration had never been built.**
+- *What:* the first archive failed: five `#Preview` blocks use
+  `AppSettings.preview`, which exists only in Debug.
+- *Why it was there:* every build and test so far used Debug; previews are
+  compiled in Release too.
+- *Fix:* the previews are wrapped in `#if DEBUG`. Release builds with zero
+  warnings; 84/84 unit tests still pass.
+- *Avoid:* rule E3 now requires a Release build before any release and whenever
+  previews or `#if DEBUG` code change.
+
+**Build (D-119):** version 1.0 (was 0.1.0), build 1. Archive:
+`build/Archives/DollyVertigoff 1.0 (1).xcarchive`. Export with
+`Config/ExportOptions-AppStore.plist` → `build/Export/DollyVertigoff.ipa`
+(6.6 MB), signed with "Cloud Managed Apple Distribution" and the "iOS Team Store
+Provisioning Profile: com.nmka55.DollyVertigoff". Archive and package are
+git-ignored (in `build/`).
+
+**Still needed in App Store Connect (owner):** the app record for
+com.nmka55.DollyVertigoff, privacy policy URL, support URL, privacy label
+("Data Not Collected"), screenshots (iPhone and iPad), age rating, category
+Photo & Video; Mongolian texts before review.
+
+**Pushed to `main`** (owner's request): privacy scan of every changed file clean;
+the committed design picture (`Design/AppIcon-gemini-source.png`) contains no
+personal data, only Google's C2PA "AI-generated" content label.
+
+---
+
+## 2026-12-03 — Session 20: Photos "limited access" reminder on every launch
+
+**Owner:** "app is asking about photos permission is set to …. do want to change
+it or leave it, annoying every launch. how to fix this"
+
+- **What:** with Limited Photos access, iOS showed its "select more photos or
+  keep the current selection" alert at every launch.
+- **Why it was there:** iOS shows that alert once per launch, the first time an
+  app with Limited access reads the library [S-50]. Since Session 17 the gallery
+  reads Photos at launch for the last-take thumbnail (D-110), so the alert came
+  every time. Saving takes alone (before Session 17) did not trigger it.
+- **Fix (D-117):** `PHPhotoLibraryPreventAutomaticLimitedAccessAlert = YES` in
+  a new `Config/DollyVertigoff-Info.plist`, merged into the generated Info.plist
+  through `INFOPLIST_FILE` on the app target (Debug and Release). The file sits
+  outside the synchronized `DollyVertigoff/` folder; inside it, Xcode would also
+  copy it as a resource and the build would fail. Checked: the built app's
+  Info.plist contains the key next to the generated permission texts.
+- **Why this fix:** the app only shows its own takes, which iOS always includes
+  in a Limited selection [S-35], so the reminder never helps here. Alternative
+  rejected: asking for full access (more access than needed, R3 privacy).
+- **Avoid (L-17):** when a change makes the app read Photos (or any protected
+  data) at launch, check which system prompts that triggers with Limited access.
+- **Not verified on the device:** the phone was "unavailable" for the install.
+
+**Owner: a prompt for an iOS 27-style icon from Gemini.** Advice given: ask for
+flat layers (symbol, background), not a baked-in glass render, because iOS adds
+the Liquid Glass look itself and a baked render breaks the dark, tinted and
+clear looks. Three prompts provided.
+
+**Owner: "here is the final product gemini. Make it layered and run through icon
+composer and set it to my app." (D-118)**
+- The picture was a mock-up (grey surround, rounded corners, Gemini sparkle).
+  Measured it: icon body 1,707 px square; symbol yellow 253,208,5; background
+  41,42,46 → 10,9,7. Cut the symbol out as one flat colour with soft edges
+  (alpha from the red channel) on a transparent 1024 canvas, same position.
+- Wrote `AppIcon.icon/icon.json` (gradient fill, one glass group). The file
+  format is not published; its field names were read from Icon Composer's own
+  framework, and Apple's `ictool` rendered all four looks correctly, which
+  proves the document is valid.
+- Removed the empty `AppIcon.appiconset`. Build: Assets.car holds the layered
+  icon (`IconImageStack`) and Xcode generated flat iOS 18 icons
+  (`AppIcon60x60@2x.png`, iPad 76), checked by eye.
+- **Mistake (L-18):** looking for a sample icon document, I ran a search over
+  the whole disk (`find /`). macOS asked the owner for access to iCloud Drive,
+  network volumes and the Music library. Stopped at once; nothing was read.
+  *Why:* a lazy search instead of looking inside the tool itself, which is
+  where the answer was. *Avoid:* never search beyond the project and
+  Xcode.app; ask first if wider (saved as a standing rule).
+- **Installed** over USB after the owner plugged the phone in, together with the
+  Photos fix (D-117); the built app's Info.plist has `CFBundleIconName = AppIcon`
+  and the Photos key. Launched.
+- **Owner: "the yellow part is too big, make the … margins bigger a little."**
+  The symbol layer's scale was set to 0.85 in `icon.json` (Icon Composer's own
+  `position.scale`, not a redrawn picture, so it can still be tuned in Icon
+  Composer). Measured in `ictool` renders: yellow width 70% → 59%, height 76% →
+  65% of the icon. Installed and launched on the 17e over USB.
+
+---
+
 ## 2026-12-03 — Session 19: logs updated, work pushed to GitHub
 
 **Request:** "update the logs and push the code current state" (owner; E4

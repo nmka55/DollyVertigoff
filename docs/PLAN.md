@@ -354,10 +354,22 @@ Unblocked (Q-30 answered: D-052).
 Hosting decided: GitHub Pages or a similar free host (D-047).
 
 8.1 Re-read the App Review Guidelines sections marked "summary only" (RI-7).
-8.2 App icon (Icon Composer). Launch screen per the HIG.
+8.2 App icon (Icon Composer). Launch screen per the HIG. **Icon done in Session 20 (D-118); launch screen still to check.**
 8.3 Privacy policy and support URLs. Privacy label ("Data Not Collected" if
     still true). Final privacy manifest check.
 8.4 **The owner's Mongolian translation pass** of every string with Google
     Gemini (D-048). Then screenshots from real devices (2.3.3), and metadata
     in en, plus mn if App Store Connect supports it (RI-8).
 8.5 Remove all placeholder content (2.1). TestFlight. Submit.
+
+**Status (Session 21, 2026-12-03):**
+- First App Store package built: version 1.0 (1), `build/Export/DollyVertigoff.ipa`
+  (D-119). The owner uploads it.
+- 8.1 ⏳ Re-read the "summary only" App Review sections before submitting.
+- 8.2 ✅ Icon (D-118). Launch screen: generated, plain (HIG: no text).
+- 8.3 ⏳ Privacy policy and support URLs (GitHub Pages, D-047) are **required**
+  in App Store Connect before review; privacy label "Data Not Collected"
+  (no data leaves the phone).
+- 8.4 ⏳ **Mongolian: 4 of 110 app texts and 0 of 3 permission texts translated**
+  (owner's pass, D-048). Fine for TestFlight; finish before submitting.
+- 8.5 ✅ No placeholder content found (scan); debug-only code excluded from Release.

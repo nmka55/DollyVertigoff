@@ -3,7 +3,7 @@
 A short snapshot for whoever picks this up next. Keep it current (R2). Details
 live in the linked docs. This file only points to them.
 
-_Last updated: 2026-12-03 (Session 19)_
+_Last updated: 2026-12-03 (Session 21)_
 
 ## What this is
 
@@ -82,6 +82,12 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   for 5 s after a zoom change, on the open dial (D-116).
 - **iPhone 17e:** one back lens, no LiDAR, no front torch (RESEARCH §10.1).
   Lens switching and LiDAR wait for another device.
+- **Session 20:** Photos limited-access reminder turned off (D-117); app icon
+  from the owner's Gemini design as a layered Icon Composer icon (D-118).
+  Both installed on the 17e over USB.
+- **Session 21:** first App Store package, version 1.0 (1), exported to
+  `build/Export/DollyVertigoff.ipa` (D-119) for the owner to upload. Before
+  review: privacy policy and support URLs, Mongolian texts, screenshots.
 - **Waiting on the owner:** Q-40, Q-41; one
   take on the device to check layout, dial, guide, outline widths, gallery,
   buttons, tips, haptics.
@@ -147,6 +153,15 @@ MainActor default isolation (D-011).
   carried in `languageComponents.region`.
 - **L-7:** an open sheet keeps its old `locale`. Apply `.interfaceLocale()`
   at every sheet and cover root (R5).
+- **L-19:** build the Release configuration too: `#Preview` code compiles in
+  Release, and the first archive failed on debug-only preview settings (rule E3).
+- **L-18:** never search the whole disk (`find /`, the home folder): it makes
+  macOS ask the owner about iCloud Drive, network drives and Music. Look inside
+  the project, the SDK or the tool's own bundle; ask before going wider.
+- **L-17:** when a change makes the app read Photos (or other protected data) at
+  launch, check which system prompts that triggers under Limited access; the
+  gallery's launch read brought back iOS's "select more photos" alert every
+  launch until D-117.
 - **L-16:** for data loaded from Photos (or any outside store), plan the
   failure and retry path, and what happens when the data changes while a
   screen shows it; the first gallery version only handled the happy path.

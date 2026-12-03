@@ -42,6 +42,15 @@ xcodebuild test -project DollyVertigoff.xcodeproj -scheme DollyVertigoff \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
+App Store build (D-119): raise `CURRENT_PROJECT_VERSION` for each upload, then
+
+```sh
+xcodebuild archive -project DollyVertigoff.xcodeproj -scheme DollyVertigoff -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath "build/Archives/DollyVertigoff.xcarchive" -allowProvisioningUpdates
+xcodebuild -exportArchive -archivePath "build/Archives/DollyVertigoff.xcarchive" \
+  -exportOptionsPlist Config/ExportOptions-AppStore.plist -exportPath build/Export -allowProvisioningUpdates
+```
+
 - New files go under `DollyVertigoff/` or `DollyVertigoffTests/`. These are
   synchronized folders, so do not edit `project.pbxproj` to add files.
 - Camera features need a **physical iPhone**. The Simulator has no camera.
