@@ -81,13 +81,13 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   Lens switching and LiDAR wait for another device.
 - **Waiting on the owner:** Q-40, Q-41; the phone reachable for install; one
   take on the device to check layout, dial, guide, outline widths, gallery,
-  buttons, tips, haptics; whether to merge `sessions-16-18` into `main`.
+  buttons, tips, haptics.
 
 ## Repository
 
 Public: https://github.com/nmka55/DollyVertigoff (`origin`, branch `main`).
-Sessions 16–18 were pushed on branch `sessions-16-18` (Session 19), waiting to be
-merged into `main` when the owner says so.
+Sessions 16–18 were pushed on branch `sessions-16-18` and fast-forwarded into
+`main` (Session 19, owner's request). Everything up to Session 19 is on `main`.
 License: PolyForm Noncommercial 1.0.0 (D-095). Commits use the noreply
 identity set for this repository only. Keep personal identifiers (device
 UDID, full name) out of committed files.

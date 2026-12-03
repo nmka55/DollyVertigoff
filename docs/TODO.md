@@ -13,6 +13,7 @@ Tasks:
 - [x] Privacy scan of every changed and new file (nothing found)
 - [x] Commit with the repo's noreply identity; push to branch `sessions-16-18` (commit 9c42073)
 - [x] Report to the owner; offer to merge into `main`
+- [x] Merge into `main` (owner: "merge to main"): fast-forward, pushed
 
 Still open from Session 18: install the latest build when the iPhone is
 reachable, then pull the capability report (`supportsCameraControl`).

@@ -57,6 +57,12 @@ satisfied: the owner asked).
 commit, zero warnings. The latest build is still **not installed** on the 17e
 (the phone was unreachable).
 
+**Merged into `main`** (owner: "merge to main"): `origin/main` was checked first
+and had not moved (still at the Session 14 commit), so `main` was fast-forwarded
+to `sessions-16-18`: no merge commit, no conflicts, nothing on GitHub
+overwritten. `main` pushed. The branch `sessions-16-18` is left on GitHub; it can
+be deleted when the owner wants.
+
 ---
 
 ## 2026-12-03 — Session 18: Stage 6 native polish
