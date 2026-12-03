@@ -3,7 +3,7 @@
 A short snapshot for whoever picks this up next. Keep it current (R2). Details
 live in the linked docs. This file only points to them.
 
-_Last updated: 2026-12-03 (Session 15)_
+_Last updated: 2026-12-03 (Session 19)_
 
 ## What this is
 
@@ -54,13 +54,40 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   bolder (D-085), Motion JPEG hidden (D-084), swipe up for the panel (D-087),
   centred zoom with the controls button above flip (D-088), swipe to open the
   dial (D-089).
+- **Sessions 14–15:** iPad test run; public GitHub repo with the PolyForm
+  Noncommercial licence (D-095).
+- **Session 16:** one-to-one copy of the owner's iOS 27 Camera screenshots
+  (D-096): every card at the bottom, ‹ / × buttons, "HD / 30" readout, Start/End
+  pill styled like the mode switcher. Layout **measured and anchored to the
+  video's bottom** (`CameraLayout`, D-102), tested on 38 iPhone/iPad screens.
+  Circular zoom dial (D-097) starting from the current zoom (L-13). One font set
+  and column-aligned options in every card (D-103); bottom controls hidden while
+  a card is open (D-104). Coloured, thinner, fuller outline with Settings for
+  colour/width/opacity (D-100). Zoom capped at Apple's recommended range: 1–6×
+  on the 17e back camera (D-105). Walking guide (D-106). Rules R7/R8 and
+  `docs/TODO.md` (D-107). **First audit** (AUDIT_LOG.md): fixed a possible hang
+  (A-01) and a parallel-take race (A-02); the code-review skill found 8 more
+  (A-07 to A-14), all fixed. 76/76 unit tests, 1/1 UI test, Thread Sanitizer clean.
+- **Session 17:** selfie camera capped at the back camera's 6× (D-109, Q-39
+  answered); **gallery of past takes built** (D-110, Stage 5.4): round
+  thumbnail bottom-left, full-screen viewer, view-only. Code review found 6
+  issues (AUDIT_LOG B-01 to B-06), all fixed. Selfie cap confirmed 1–6× on the 17e.
+- **Session 18 (Stage 6):** volume buttons and Camera Control press as the
+  shutter; Camera Control zoom, Start/End and duration where available (D-111);
+  idle-only haptics (D-112); first-use tips (D-113); accessibility audit as a UI
+  test, Large Content Viewer, Reduce Motion (D-114). 87/87 tests. Q-40 and Q-41
+  open. Build not yet installed (phone unreachable).
 - **iPhone 17e:** one back lens, no LiDAR, no front torch (RESEARCH §10.1).
   Lens switching and LiDAR wait for another device.
-- **Waiting on the owner:** takes on the device; Q-36 to Q-38; layout D-061.
+- **Waiting on the owner:** Q-40, Q-41; the phone reachable for install; one
+  take on the device to check layout, dial, guide, outline widths, gallery,
+  buttons, tips, haptics; whether to merge `sessions-16-18` into `main`.
 
 ## Repository
 
 Public: https://github.com/nmka55/DollyVertigoff (`origin`, branch `main`).
+Sessions 16–18 were pushed on branch `sessions-16-18` (Session 19), waiting to be
+merged into `main` when the owner says so.
 License: PolyForm Noncommercial 1.0.0 (D-095). Commits use the noreply
 identity set for this repository only. Keep personal identifiers (device
 UDID, full name) out of committed files.
@@ -117,6 +144,18 @@ MainActor default isolation (D-011).
   carried in `languageComponents.region`.
 - **L-7:** an open sheet keeps its old `locale`. Apply `.interfaceLocale()`
   at every sheet and cover root (R5).
+- **L-16:** for data loaded from Photos (or any outside store), plan the
+  failure and retry path, and what happens when the data changes while a
+  screen shows it; the first gallery version only handled the happy path.
+- **L-15:** run the code-review skill after every large change, before calling it
+  done; three of the eight audit findings came from the same day's rewrite.
+- **L-14:** every `withCheckedContinuation` must resume exactly once on every
+  path (replacement, timeout, cancellation). Guard user actions on the task
+  doing the work, not on UI state; check `Task.isCancelled` after each await a
+  user can interrupt. Verify every audit claim with a search before writing it.
+- **L-13:** never key gesture state on local coordinates of a view that the
+  gesture resizes; use `.global`. Say plainly when a fix is not yet verified on
+  the device.
 - **L-12:** gesture state must reset on every new touch (iOS can cancel a drag
   without `onEnded`); read live model values, not ones captured in closures.
 - **L-11:** reproduce before naming a cause (the iPad failure was slow Simulator
@@ -143,3 +182,5 @@ MainActor default isolation (D-011).
 | Decisions | `docs/DECISIONS.md` |
 | History, fixes, open items | `docs/DEVELOPMENT_LOG.md` |
 | Questions for the owner | `docs/OPEN_QUESTIONS.md` |
+| Unfinished tasks (read first) | `docs/TODO.md` |
+| Audits and their findings | `docs/AUDIT_LOG.md` |

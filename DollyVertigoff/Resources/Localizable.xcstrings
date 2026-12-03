@@ -1,6 +1,26 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@\n%lld": {
+      "comment": "Format readout: resolution name over frame rate, like HD over 30."
+    },
+    "%@ s": {
+      "comment": "Camera Control duration value, like 3.5 s. Keep %@ (the number); s is seconds."
+    },
+    "%lld of %lld": {
+      "comment": "Gallery position, like 2 of 12: this take's number and how many takes there are."
+    },
+    "%lld px": {
+      "comment": "Outline line width in screen pixels, like 3 px."
+    },
+    "4K": {
+      "comment": "Resolution name in the Format card and the top-bar readout: 3840 × 2160 video. Usually kept as is.",
+      "extractionState": "manual"
+    },
+    "720p": {
+      "comment": "Resolution name in the Format card and the top-bar readout: 1280 × 720 video. Usually kept as is.",
+      "extractionState": "manual"
+    },
     "AE/AF Lock": {
       "comment": "Badge shown while focus and exposure are locked by pressing and holding on the image."
     },
@@ -16,6 +36,9 @@
     "Auto": {
       "comment": "Pro control option: automatic."
     },
+    "Back": {
+      "comment": "Accessibility label of the round button that returns from a setting's card to the controls panel."
+    },
     "Beyond %@ the zoom is digital and less sharp.": {
       "comment": "Note under the Start/End switch when a marker zooms past the point where the video is upscaled. The argument is a zoom, like 2×."
     },
@@ -28,11 +51,17 @@
     "Camera Unavailable": {
       "comment": "Title shown when the camera failed to start."
     },
+    "Can't Play This Take": {
+      "comment": "Gallery title when a past take could not be loaded, for example while offline."
+    },
     "Cancel": {
       "comment": "Button that closes an alert without doing anything."
     },
     "Changed": {
       "comment": "Accessibility value of the controls button when a setting in its panel differs from the default."
+    },
+    "Choose Start and set a zoom, then choose End and set another. The take zooms from one to the other.": {
+      "comment": "First-use tip next to the Start/End switch: how to set the two ends of the dolly zoom."
     },
     "Choose Your Language": {
       "comment": "Title of the first-launch screen where the person picks the app language.",
@@ -83,8 +112,20 @@
     "Cue sounds are recorded in the video's audio.": {
       "comment": "Settings footer warning that pacing sounds played during a take end up in the recording."
     },
+    "Cyan": {
+      "comment": "Outline colour: bright cyan."
+    },
+    "Distance": {
+      "comment": "Manual focus slider row: from near to far."
+    },
     "Duration": {
       "comment": "Accessibility label of the take-duration control."
+    },
+    "EV": {
+      "comment": "Exposure slider row label: exposure value (brightness compensation), as on cameras."
+    },
+    "End": {
+      "comment": "Camera Control picker choice: set the zoom at the end of the take."
     },
     "End %@": {
       "comment": "Segment for the zoom at the end of the take. The argument is the zoom, like 1×."
@@ -97,9 +138,6 @@
     },
     "Exposure": {
       "comment": "Controls panel tile: exposure mode, ISO and shutter."
-    },
-    "Far": {
-      "comment": "Manual focus slider end: farthest focus."
     },
     "Flash Off": {
       "comment": "Accessibility label of the flash button while the flashlight is off."
@@ -119,6 +157,19 @@
     "Frame Rate": {
       "comment": "Format card row: frames per second."
     },
+    "From 1 to 20 seconds, in half-second steps.": {
+      "comment": "Footnote on the Duration card explaining the allowed take lengths."
+    },
+    "Green": {
+      "comment": "Outline colour: bright chroma-key green."
+    },
+    "HD": {
+      "comment": "Resolution name in the Format card and the top-bar readout: 1920 × 1080 video, as in Apple's Camera app. Usually kept as is.",
+      "extractionState": "manual"
+    },
+    "ISO": {
+      "comment": "Exposure slider row label: sensor sensitivity (ISO), as on cameras."
+    },
     "Keeps the first frame on screen during a take, so the subject stays in place. It isn't recorded.": {
       "comment": "Settings footer under Frame Guidance."
     },
@@ -133,11 +184,26 @@
         }
       }
     },
+    "Line Color": {
+      "comment": "Settings choice: colour of the object outline lines."
+    },
+    "Line Opacity": {
+      "comment": "Settings slider: how see-through the object outline lines are."
+    },
+    "Line Width": {
+      "comment": "Settings slider: thickness of the object outline lines."
+    },
     "Lock": {
       "comment": "Pro control option: keep the current value fixed."
     },
+    "Longer": {
+      "comment": "Accessibility label of the button that lengthens the take by half a second."
+    },
     "Low Latency": {
       "comment": "Video stabilization mode."
+    },
+    "Magenta": {
+      "comment": "Outline colour: bright magenta."
     },
     "Manual": {
       "comment": "Pro control option: set the value by hand."
@@ -145,14 +211,17 @@
     "Mode": {
       "comment": "Row label in a pro control card: automatic, locked or manual."
     },
-    "Near": {
-      "comment": "Manual focus slider end: nearest focus."
+    "More Controls": {
+      "comment": "First-use tip title next to the six-dots button."
     },
     "No Camera Available": {
       "comment": "Title shown when the device has no camera the app can use, for example in Simulator."
     },
-    "No sound: microphone access is off.": {
-      "comment": "Note on the camera screen when takes are recorded without sound because microphone access was refused."
+    "No Takes Yet": {
+      "comment": "Gallery title when there are no past takes to show."
+    },
+    "No sound is captured: microphone access is off.": {
+      "comment": "Warning at the bottom of the camera screen when takes are recorded without sound because microphone access was refused."
     },
     "None": {
       "comment": "Frame guidance option: show nothing extra while recording."
@@ -169,6 +238,15 @@
     "Open Settings": {
       "comment": "Button that opens this app's page in the iOS Settings app."
     },
+    "Open it in the Photos app.": {
+      "comment": "Gallery hint when a past take could not be loaded."
+    },
+    "Opens the app's public code page on GitHub.": {
+      "comment": "Settings footer under the GitHub link."
+    },
+    "Past Takes": {
+      "comment": "Accessibility label of the last-take thumbnail that opens the gallery of past takes."
+    },
     "Photos Access Needed": {
       "comment": "Alert title when recording is blocked because Photos access is off."
     },
@@ -184,6 +262,12 @@
     "Resolution": {
       "comment": "Format card row: video resolution."
     },
+    "Set Where the Zoom Starts and Ends": {
+      "comment": "First-use tip title next to the Start/End switch."
+    },
+    "Set different Start and End zoom for the effect.": {
+      "comment": "Guide above the shutter when Start and End zoom are equal, so the take has no dolly zoom effect."
+    },
     "Settings": {
       "comment": "Title of the Settings screen, and the label of the button that opens it.",
       "localizations": {
@@ -195,8 +279,17 @@
         }
       }
     },
+    "Shorter": {
+      "comment": "Accessibility label of the button that shortens the take by half a second."
+    },
+    "Shutter": {
+      "comment": "Manual exposure slider row: shutter speed."
+    },
     "Sound Cues During Recording": {
       "comment": "Settings switch: play pacing sounds while a take is recording, not only during the countdown."
+    },
+    "Source Code on GitHub": {
+      "comment": "Settings link that opens the app's public GitHub repository in the browser."
     },
     "Stabilization": {
       "comment": "Controls panel tile: video stabilization mode."
@@ -204,14 +297,35 @@
     "Standard": {
       "comment": "Video stabilization mode."
     },
+    "Start": {
+      "comment": "Camera Control picker choice: set the zoom at the start of the take."
+    },
     "Start %@": {
       "comment": "Segment for the zoom at the start of the take. The argument is the zoom, like 2×."
+    },
+    "Step back from the subject while recording.": {
+      "comment": "Guide above the shutter when the take zooms in (End zoom higher than Start): the person filming walks away from the subject."
+    },
+    "Step toward the subject while recording.": {
+      "comment": "Guide above the shutter when the take zooms out (Start zoom higher than End): the person filming walks toward the subject."
     },
     "Stop": {
       "comment": "Accessibility label of the record button while counting down or recording."
     },
+    "Swipe or hold the zoom buttons, then slide to zoom smoothly.": {
+      "comment": "First-use tip next to the zoom buttons: how to open the circular zoom dial."
+    },
     "Switch Camera": {
       "comment": "Accessibility label of the button that switches between the back and selfie cameras."
+    },
+    "Takes you record appear here and in the Photos app.": {
+      "comment": "Gallery explanation when there are no past takes."
+    },
+    "Tap the six dots or swipe up for format, focus, exposure and more.": {
+      "comment": "First-use tip next to the six-dots button: it opens the pro controls panel."
+    },
+    "Temperature": {
+      "comment": "Manual white balance slider row, in kelvin."
     },
     "The camera couldn't start. Close the app and open it again.": {
       "comment": "Explanation shown when the camera failed to start."
@@ -234,11 +348,17 @@
     "Transparent Frame": {
       "comment": "Frame guidance option: show the first frame of the take, see-through, while recording."
     },
+    "Turn the Zoom Dial": {
+      "comment": "First-use tip title next to the zoom buttons."
+    },
     "Version": {
       "comment": "Settings row label for the app's version number."
     },
     "White Balance": {
       "comment": "Controls panel tile: white balance mode and temperature."
+    },
+    "Yellow": {
+      "comment": "Outline colour: bright yellow."
     },
     "Zoom": {
       "comment": "Accessibility label of the zoom control."

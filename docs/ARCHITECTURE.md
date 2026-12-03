@@ -38,18 +38,36 @@ DollyVertigoff/                         repo root
 │   │   └── RootView.swift               language gate → main screen; applies interfaceLocale() ✅
 │   ├── Features/
 │   │   ├── Language/                    first-launch language choice + shared LanguagePicker (D-004, D-054, D-060) ✅
-│   │   ├── Camera/                      CameraScreen (layout D-061, rotating icons D-031) + CameraModel ✅ Stage 2
-│   │   ├── Camera/ShotBar.swift         top-bar ValuePillButton + ShotIslandView (D-075), MarkerPicker (D-066), RecordingOverlay (D-036) ✅
-│   │   ├── Camera/ZoomControl.swift     preset buttons + press-and-drag dial (D-065) ✅
-│   │   ├── ProControls/ControlsPanel    tiles: resolution, fps, color, codec, focus, exposure, WB, stabilization (D-042, D-076, D-077) ✅
+│   │   ├── Camera/CameraScreen.swift    screen assembly: places every control from CameraLayout; status bar hidden;
+│   │   │                                hardware shutter (D-111), haptics (CameraHaptics, D-112), tips, Reduce Motion;
+│   │   │                                bottom controls hidden while a card is open (D-102, D-104); walking guide (D-106);
+│   │   │                                RoundIconButton (47 pt), RecordButton (80 pt ring) ✅
+│   │   ├── Camera/CameraModel.swift     UI state, take flow (one take at a time, A-02), zoom markers, focus, guides ✅
+│   │   ├── Camera/CameraLayout.swift    pure geometry measured from the iOS 27 Camera screenshot: video, band, shutter,
+│   │   │                                zoom row, dial, side columns; tested on 38 iPhone/iPad screens (D-102) ✅
+│   │   ├── Camera/CameraStyle.swift     card look and one font set (D-096, D-103): CameraCard (‹ / ×), CardOption,
+│   │   │                                CardOptionRow + ColumnFlowLayout (options snap to 3 columns), CardRowLabel,
+│   │   │                                CardSliderRow, CardValuePicker, CircleTile, SixDotsIcon, SpreadFlowLayout ✅
+│   │   ├── Camera/TopBarAndCards.swift  CameraCardKind, TopBarButton, FormatText (catalog names), FormatIndicator ("HD / 30"), CountdownCard,
+│   │   │                                DurationCard, MarkerPill (Start/End), RecordingOverlay + draining bars (D-036, D-098) ✅
+│   │   ├── Camera/CameraTips.swift      TipKit first-use tips, ordered group (D-113) ✅
+│   │   ├── Camera/ZoomControl.swift     preset buttons; swipe or hold opens the dial; gesture in global coordinates (L-13) ✅
+│   │   ├── Camera/CircularZoomDial.swift drawn dial (Canvas), r = 215 pt, 130 pt per doubling, 10 ticks per doubling (D-097) ✅
+│   │   ├── ProControls/ControlsPanel    six-dots panel: tiles → cards for format, focus, exposure, WB, stabilization (D-042, D-076, D-077, D-096) ✅
 │   │   ├── Review/                      TakePreviewView: view-only looping player sheet (D-043, D-072) ✅
-│   │   ├── Gallery/                     past takes from Photos via stored local identifiers (D-044, D-051); last-take thumbnail entry (D-053); view-only (D-055)
-│   │   └── Settings/                    language (D-028), open preview after capture (D-030/D-040), sound cues during recording (D-038), about, privacy policy link
+│   │   ├── Gallery/TakeGalleryView.swift full-screen viewer: pages newest first, loops the page on screen only,
+│   │   │                                date + "2 of 12", view-only (D-044, D-053, D-055, D-110) ✅
+│   │   └── Settings/                    language (D-028), open preview after capture (D-030/D-040), sound cues during recording (D-038),
+│   │                                    frame guidance + outline colour/width/opacity (D-080, D-100), about, GitHub link (D-099) ✅
 │   ├── Capture/                         AVFoundation layer
 │   │   ├── CaptureService.swift         actor on its own serial queue; session, input, zoom, torch [S-11] ✅
-│   │   ├── CameraCatalog.swift          discovers cameras/lenses, LiDAR presence; CameraDescriptor ✅
+│   │   ├── CameraControls.swift         Camera Control: system zoom slider, Start/End picker, duration slider,
+│   │   │                                controls delegate (full-screen overlay) (D-111) ✅
+│   │   ├── CameraCatalog.swift          discovers cameras/lenses, LiDAR presence; CameraDescriptor; zoom range capped at
+│   │   │                                Apple's systemRecommendedVideoZoomRange (D-105) ✅
 │   │   ├── PreviewView.swift            preview layer + rotation; UIKit tap/hold/drag/pinch (D-081) ✅
-│   │   ├── FrameGuide.swift             first-frame grabber + transparent/outline renderer (D-080) ✅
+│   │   ├── FrameGuide.swift             first-frame grabber (every request answered once, A-01) + transparent / coloured
+│   │   │                                outline renderer at screen resolution (D-080, D-100) ✅
 │   │   │                                (zoom timeline + recording live in CaptureService: record(plan:), D-068) ✅
 │   │   ├── LensSwitchPolicy.swift       "switch automatically" vs. "stay on lens" (D-024); iOS 27 lock-with-device + iOS 18 fallback
 │   │   ├── DistanceService.swift        LiDAR distance before the take, only where LiDAR exists (D-023, RI-9)
@@ -64,6 +82,7 @@ DollyVertigoff/                         repo root
 │   │   ├── ProControls.swift            focus/exposure/WB/stabilization types, shutter and kelvin math (D-077) ✅
 │   │   ├── IconRotation.swift           capture angle → icon rotation (D-031) ✅
 │   │   ├── DollyZoomMath.swift          linear zoom profile z(t), draining-bar fraction, clamping (RESEARCH §4); no speed (D-050) ✅
+│   │   ├── ZoomCap.swift                back camera's zoom cap in another camera's units (D-109) ✅
 │   │   └── CaptureCapabilities.swift    value types describing what a device can do
 │   ├── Settings/
 │   │   ├── AppSettings.swift            @Observable, persisted in UserDefaults (CA92.1) ✅
@@ -73,6 +92,8 @@ DollyVertigoff/                         repo root
 │   │   └── InterfaceLocale.swift        .interfaceLocale() modifier: root + every sheet (D-057) ✅
 │   ├── Audio/CueSound.swift             countdown/pacing beeps, generated tone, own actor (D-069) ✅
 │   ├── Library/                         PhotoLibrary (save, access D-051/D-056), TakeLibrary (ids), TemporaryTakes ✅
+│   │   └── TakeGallery.swift            TakeGallery (@Observable: existing takes + thumbnail), TakeOrder (pure),
+│   │                                    TakeMedia (Photos requests off the main actor), LoadedVideo (D-110) ✅
 │   ├── Diagnostics/
 │   │   ├── CapabilityReport.swift       DEBUG only: Documents/camera-capabilities.json (D-064) ✅
 │   │   └── TakeLog.swift                DEBUG only: Documents/take-log.txt, one line per take ✅
@@ -82,8 +103,31 @@ DollyVertigoff/                         repo root
 │       ├── InfoPlist.xcstrings          purpose strings (camera ✅; microphone and Photos in Stage 3)
 │       └── PrivacyInfo.xcprivacy        privacy manifest ✅
 ├── DollyVertigoffTests/                 Swift Testing unit tests (synchronized folder) ✅
-└── DollyVertigoffUITests/               XCTest UI tests, e.g. LanguageFlowUITests (D-058) ✅
+│                                        incl. CameraLayoutTests (all screens), RenderSnapshotTests (PNG renders of cards,
+│                                        dial and screen layout into $TEST_RUNNER_SNAPSHOT_DIR for visual checks)
+└── DollyVertigoffUITests/               XCTest UI tests: LanguageFlowUITests (D-058), AccessibilityAuditUITests
+                                         (Apple's audit on every reachable screen + text-size growth check, D-114) ✅
 ```
+
+## 2b. Camera screen layout (D-102)
+
+Everything is anchored to the **bottom**, measured from the owner's iOS 27
+Camera screenshot (390 × 844 pt iPhone):
+
+| Element | Rule | iPhone 17e value |
+|---|---|---|
+| Bottom band (Start/End pill, flip) | centre 24 pt above the bottom safe area (min. 12 pt margin) | 786 pt |
+| Video (9:16, full width) | ends 40 pt above the band centre; shrinks to fit on short screens and iPad portrait | 53 → 746 pt |
+| Shutter | centre 56 pt above the video's bottom | 690 pt |
+| Zoom buttons | 80 pt above the shutter | 610 pt |
+| Zoom dial | from 235 pt above the video's bottom down to it, clipped there | 511 → 746 pt |
+| Warnings and walking guide | end 8 pt above the dial's top | ≤ 503 pt |
+| Six-dots / flip buttons | 47 pt, centred 58 pt from the right edge | x = 332 pt |
+| Top controls | over the top of the video, 28 pt below its top | 81 pt |
+| Cards | at the bottom, 8 pt from the screen edge; bottom controls hidden meanwhile (D-104) | |
+
+`CameraLayout` is pure geometry and is tested on every iPhone and iPad size
+iOS 18 runs on, portrait and (iPad) landscape, with and without a status bar.
 
 ## 3. Layers and data flow
 

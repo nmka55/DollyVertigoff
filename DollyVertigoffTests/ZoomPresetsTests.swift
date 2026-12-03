@@ -33,6 +33,9 @@ struct ZoomPresetsTests {
         #expect(ZoomPresets.label(forDisplayFactor: 0.5, locale: Locale(identifier: "en_US")) == "0.5×")
         #expect(ZoomPresets.label(forDisplayFactor: 2, locale: Locale(identifier: "en_US")) == "2×")
         #expect(ZoomPresets.label(forDisplayFactor: 1.5, locale: Locale(identifier: "de_DE")) == "1,5×")
+        // Inactive lenses show a plain number, as in the Camera app (D-096).
+        #expect(ZoomPresets.number(forDisplayFactor: 2, locale: Locale(identifier: "en_US")) == "2")
+        #expect(ZoomPresets.number(forDisplayFactor: 0.5, locale: Locale(identifier: "en_US")) == "0.5")
     }
 }
 

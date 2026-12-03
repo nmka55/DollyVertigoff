@@ -17,6 +17,7 @@ nonisolated enum CapabilityReport {
             "systemVersion": ProcessInfo.processInfo.operatingSystemVersionString,
             "cameraAuthorization": AVCaptureDevice.authorizationStatus(for: .video).rawValue,
             "hasLiDAR": CameraCatalog.hasLiDAR,
+            "supportsCameraControl": AVCaptureSession().supportsControls,  // D-111: Camera Control hardware
             "devices": devices.map(describe),
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]),
@@ -36,6 +37,9 @@ nonisolated enum CapabilityReport {
             "displayZoomMultiplier": device.displayVideoZoomFactorMultiplier,
             "minAvailableZoom": device.minAvailableVideoZoomFactor,
             "maxAvailableZoom": device.maxAvailableVideoZoomFactor,
+            "systemRecommendedZoomRange": device.activeFormat.systemRecommendedVideoZoomRange
+                .map { "\($0.lowerBound)-\($0.upperBound)" } ?? "none",
+            "appZoomRange": "\(CameraCatalog.zoomRange(of: device))",  // what the app offers (D-105, D-109)
             "activeFormatSize": "\(dimensions.width)x\(dimensions.height)",
             "activeFormatMaxZoom": device.activeFormat.videoMaxZoomFactor,
             "upscaleThreshold": device.activeFormat.videoZoomFactorUpscaleThreshold,

@@ -280,8 +280,14 @@ Unblocked (Q-30 answered: D-052).
   size and color (D-079); tap to focus, AE/AF Lock, sun slider (D-081);
   controls button beside the lens buttons, hidden while dialling (D-082,
   D-083); frame guidance (D-080). Device checks pending (RI-14).
+- **Sessions 13–16 (owner requests, UI):** iOS 27 Camera look, one-to-one with
+  the owner's screenshots (D-086, D-096); cards at the bottom (D-096, D-104);
+  measured bottom-anchored layout (D-102); circular dial (D-097); one font set
+  and aligned columns (D-103); outline colour/width/opacity (D-100); zoom cap at
+  Apple's recommended range (D-105, Q-39 for the selfie camera); walking guide
+  (D-106). First audit done (AUDIT_LOG, D-108). Device checks pending.
 
-## Stage 5: Review sheet and export ⏳
+## Stage 5: Review sheet and export 🔄 (gallery built in Session 17; device check pending)
 
 **Unblocked** (Q-32 and Q-33 answered: D-055, D-056).
 
@@ -304,7 +310,15 @@ Unblocked (Q-30 answered: D-052).
     the current Camera app on a device (D-053). **View-only** (D-055),
     like the preview.
 
-## Stage 6: Native polish ⏳
+**Status (Session 17, 2026-12-03):**
+- 5.1 ✅ Preview sheet (D-072), opens after capture by default (D-040).
+- 5.2 ✅ Auto-save to Photos; no recording without access (D-056).
+- 5.3 ✅ Temporary takes removed after saving / previewing, leftovers at launch.
+- 5.4 ✅ Gallery built (D-110): round last-take thumbnail bottom-left, full-screen
+  viewer, swipe between takes, looping, view-only; deleted takes drop out.
+  **Not verified on the device yet.**
+
+## Stage 6: Native polish 🔄 (6.1, 6.3, 6.4 built in Session 18; 6.2 and 6.5 wait for the owner)
 
 6.1 Camera Control (iPhone 16 and later) and hardware-button capture [S-18].
 6.2 Optional LockedCameraCapture extension (launch from the Lock Screen or
@@ -313,6 +327,18 @@ Unblocked (Q-30 answered: D-052).
 6.4 Haptics, VoiceOver labels, Dynamic Type, Reduce Motion, landscape layout.
 6.5 **Smart assist** (D-046): Vision-based subject tracking that corrects
     the zoom live. Optional; only after the core works.
+
+**Status (Session 18, 2026-12-03):**
+- 6.1 ✅ Volume buttons and Camera Control press = shutter; Camera Control
+  zoom, Start/End and duration where the phone has one (D-111). Whether the
+  17e has a Camera Control is read from the device report.
+- 6.2 ❓ Q-40 (Lock Screen launch needs an extension target).
+- 6.3 ✅ Three first-use tips (D-113).
+- 6.4 ✅ Haptics for idle moments (D-112; RI-11 device check), Large Content
+  Viewer, Reduce Motion, accessibility audit as a UI test (D-114). Landscape:
+  iPad landscape covered by `CameraLayout` (D-102); iPhone stays portrait (D-031).
+- 6.5 ❓ Q-41 (smart assist now or after test takes).
+- Not verified on the device yet: buttons, Camera Control, tips, haptics.
 
 ## Stage 7: Quality pass ⏳
 

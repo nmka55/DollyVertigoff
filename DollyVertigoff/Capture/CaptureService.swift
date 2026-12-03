@@ -37,6 +37,19 @@ actor CaptureService {
     // Recording state
     private var recordingDelegate: RecordingDelegate?
     private var timeline: DispatchSourceTimer?
+    /// Frame-guide requests waiting for a frame; the guide output runs while this is above 0.
+    private var frameGrabsInFlight = 0
+    /// The zoom range for one camera and format. Working it out for the selfie camera looks
+    /// at the back camera's formats, too slow to repeat on every pinch step (B-05).
+    private var zoomRangeCache: (camera: String, format: ObjectIdentifier, range: ClosedRange<Double>)?
+
+    private func zoomRange(of device: AVCaptureDevice) -> ClosedRange<Double> {
+        let format = ObjectIdentifier(device.activeFormat)
+        if let cache = zoomRangeCache, cache.camera == device.uniqueID, cache.format == format { return cache.range }
+        let range = CameraCatalog.zoomRange(of: device)  // capped like the Camera app (D-105, D-109)
+        zoomRangeCache = (device.uniqueID, format, range)
+        return range
+    }
     private var plan: ShotPlan?
     private var progress: AsyncStream<Double>.Continuation?
 
@@ -79,10 +92,70 @@ actor CaptureService {
         guard session.canAddInput(input) else { throw CaptureError.cannotAddInput }
         session.addInput(input)
         audioInput = input
+        allowHapticsWithMicrophone()
     }
 
     func start() {
         if !session.isRunning { session.startRunning() }
+        if audioInput != nil { allowHapticsWithMicrophone() }
+    }
+
+    /// With the microphone attached, iOS silences haptics by default [S-29], so the
+    /// app's taps (zoom stops, options, countdown, take saved) would not be felt. They are
+    /// allowed; the app never plays a haptic **during** a take, so none can be recorded
+    /// (D-112, RI-11: to confirm on the device).
+    private func allowHapticsWithMicrophone() {
+        try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+    }
+
+    // MARK: Camera Control (D-111)
+
+    private var cameraControls: [AVCaptureControl] = []
+    private var controlsDelegate: CameraControlsDelegate?
+
+    /// Puts the zoom slider, Start/End picker and duration slider on the Camera Control for
+    /// the current camera. Returns `false` on phones without a Camera Control.
+    @discardableResult
+    func installCameraControls(titles: CameraControlTitles, marker: ShotMarker, duration: Double, actions: CameraControlActions) -> Bool {
+        guard session.supportsControls, let device = videoInput?.device else { return false }
+        session.beginConfiguration()
+        defer { session.commitConfiguration() }
+        for control in session.controls { session.removeControl(control) }
+        if controlsDelegate == nil {
+            let delegate = CameraControlsDelegate(fullscreenChanged: actions.fullscreenChanged)
+            session.setControlsDelegate(delegate, queue: queue)
+            controlsDelegate = delegate
+        }
+        cameraControls = []
+        for control in CameraControls.make(device: device, titles: titles, marker: marker, duration: duration, actions: actions)
+        where session.canAddControl(control) {
+            session.addControl(control)
+            cameraControls.append(control)
+        }
+        return true
+    }
+
+    /// Keeps the Camera Control in step with changes made on the screen.
+    func syncCameraControls(marker: ShotMarker, duration: Double) {
+        for control in cameraControls {
+            if let picker = control as? AVCaptureIndexPicker { picker.selectedIndex = marker == .start ? 0 : 1 }
+            if let slider = control as? AVCaptureSlider { slider.value = Float(duration) }
+        }
+    }
+
+    private var controlsGeneration = 0
+
+    /// Off from the countdown until the take is saved, so the Camera Control cannot move the
+    /// framing or the markers then (D-111, AUDIT_LOG G-01). The model numbers its requests;
+    /// an older request arriving late is ignored.
+    func setCameraControlsEnabled(_ enabled: Bool, generation: Int) {
+        guard generation > controlsGeneration else { return }
+        controlsGeneration = generation
+        setCameraControlsEnabled(enabled)
+    }
+
+    private func setCameraControlsEnabled(_ enabled: Bool) {
+        for control in cameraControls { control.isEnabled = enabled }
     }
 
     func stop() {
@@ -93,7 +166,7 @@ actor CaptureService {
     @discardableResult
     func setZoom(_ factor: Double) throws -> Double {
         guard let device = videoInput?.device else { throw CaptureError.noCamera }
-        let range = Double(device.minAvailableVideoZoomFactor)...Double(device.maxAvailableVideoZoomFactor)
+        let range = zoomRange(of: device)
         let applied = DollyZoomMath.clamp(factor, to: range)
         try device.lockForConfiguration()
         device.videoZoomFactor = CGFloat(applied)
@@ -106,7 +179,7 @@ actor CaptureService {
     @discardableResult
     func rampZoom(to factor: Double) throws -> Double {
         guard let device = videoInput?.device else { throw CaptureError.noCamera }
-        let range = Double(device.minAvailableVideoZoomFactor)...Double(device.maxAvailableVideoZoomFactor)
+        let range = zoomRange(of: device)
         let target = DollyZoomMath.clamp(factor, to: range)
         try device.lockForConfiguration()
         device.ramp(toVideoZoomFactor: CGFloat(target), withRate: ZoomRampControl.interactiveRate)
@@ -156,7 +229,7 @@ actor CaptureService {
     // MARK: Frame guidance (D-080)
 
     /// Grabs the current frame, upright like the preview, and renders it as the guide.
-    func grabFrameGuide(style: FrameGuidance, rotationAngle: Double) async -> CGImage? {
+    func grabFrameGuide(style: FrameGuidance, outline: OutlineStyle, rotationAngle: Double) async -> CGImage? {
         guard style != .none, isFrameGuideAvailable, let connection = frameGuideOutput.connection(with: .video) else { return nil }
         if connection.isVideoRotationAngleSupported(rotationAngle) { connection.videoRotationAngle = rotationAngle }
         if connection.isVideoMirroringSupported {
@@ -164,8 +237,11 @@ actor CaptureService {
             connection.isVideoMirrored = videoPosition == .front  // The preview mirrors the selfie camera.
         }
         connection.isEnabled = true
-        let image = await frameGrabber.nextImage(style: style)
-        connection.isEnabled = false
+        frameGrabsInFlight += 1
+        let image = await frameGrabber.nextImage(style: style, outline: outline)
+        frameGrabsInFlight -= 1
+        // Off only when no other request still waits for a frame (AUDIT_LOG A-11).
+        if frameGrabsInFlight == 0 { connection.isEnabled = false }
         return image
     }
 
@@ -350,6 +426,7 @@ actor CaptureService {
         movieOutput.maxRecordedDuration = CMTime(seconds: plan.duration.seconds + 2, preferredTimescale: 600)
         self.plan = plan
         self.progress = progress
+        setCameraControlsEnabled(false)
 
         let url = TemporaryTakes.newURL()
         return try await withCheckedThrowingContinuation { continuation in
@@ -409,6 +486,7 @@ actor CaptureService {
     }
 
     private func finishTimeline() {
+        // The controls come back on only when the model is idle again (after saving).
         timeline?.cancel()
         timeline = nil
         progress?.finish()

@@ -1,12 +1,15 @@
 import SwiftUI
 
-/// The controls panel behind the six-squares button (D-042, D-052), styled like the iOS 27
-/// Camera app the owner showed (D-086): a black card with round tiles and uppercase labels.
-/// Tapping a tile opens its card (no ×: tap outside or swipe down, D-094) with labelled rows; the selected option is
-/// tinted with a dot. Only what the device offers is listed (D-015, D-034, D-079).
+/// The controls panel behind the six-dots button (D-042, D-052, D-096), copied from the
+/// owner's iOS 27 Camera screenshots: a bottom card with a grabber and large round tiles.
+/// Tapping a tile opens its card with a ‹ back button; FORMAT opened from the top bar's
+/// "HD / 30" shows × instead. Only what the device offers is listed (D-015, D-034, D-079).
 struct ControlsPanel: View {
     let model: CameraModel
     let rotation: Double
+    /// Set when the panel is opened straight onto one card (FORMAT from the top bar).
+    var startTile: Tile?
+    let close: () -> Void
     @State private var tile: Tile?
 
     enum Tile: CaseIterable, Identifiable {
@@ -14,21 +17,30 @@ struct ControlsPanel: View {
         var id: Self { self }
     }
 
+    init(model: CameraModel, rotation: Double, startTile: Tile? = nil, close: @escaping () -> Void) {
+        self.model = model
+        self.rotation = rotation
+        self.startTile = startTile
+        self.close = close
+        _tile = State(initialValue: startTile)
+    }
+
     var body: some View {
         Group {
             if let tile {
-                CameraCard(title: title(of: tile)) {  // no × (owner, D-094); tap outside or swipe down
+                CameraCard(
+                    title: title(of: tile),
+                    leading: startTile == nil ? .back({ self.tile = nil }) : .close(close)
+                ) {
                     detail(for: tile)
                 }
             } else {
-                CameraCard(title: nil) {
-                    Capsule().fill(.white.opacity(0.35)).frame(width: 36, height: 5)  // like the panel's grabber
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 18) {
+                CameraCard(title: nil, showsGrabber: true) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 3), spacing: 22) {
                         ForEach(Tile.allCases) { item in
                             tileView(item)
                         }
                     }
-                    .padding(.bottom, 4)
                 }
             }
         }
@@ -40,12 +52,12 @@ struct ControlsPanel: View {
     private func tileView(_ item: Tile) -> CircleTile {
         switch item {
         case .format:
-            let text = model.formatSelection.map { "\(Resolution(width: $0.width, height: $0.height).label)\n\($0.frameRate)" } ?? "–"
+            let text = model.formatSelection.map { FormatText.nameOverRate($0) } ?? Text(verbatim: "–")
             return CircleTile(caption: title(of: item), text: text, rotation: rotation) { tile = item }
         case .focus:
             return CircleTile(caption: title(of: item), systemImage: "scope", isActive: model.focus != .auto, rotation: rotation) { tile = item }
         case .exposure:
-            return CircleTile(caption: title(of: item), systemImage: "plusminus.circle", isActive: model.exposure != .auto(bias: 0), rotation: rotation) { tile = item }
+            return CircleTile(caption: title(of: item), systemImage: "plusminus", isActive: model.exposure != .auto(bias: 0), rotation: rotation) { tile = item }
         case .whiteBalance:
             return CircleTile(caption: title(of: item), systemImage: "thermometer.medium", isActive: model.whiteBalance != .auto, rotation: rotation) { tile = item }
         case .stabilization:
@@ -57,25 +69,25 @@ struct ControlsPanel: View {
     // MARK: Cards
 
     private func detail(for item: Tile) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             switch item {
             case .format: formatRows
             case .focus: focusRows
             case .exposure: exposureRows
             case .whiteBalance: whiteBalanceRows
-            case .stabilization: stabilizationRow
+            case .stabilization: stabilizationPicker
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Resolution, frame rate, color and codec together, like the Camera app's FORMAT card.
+    /// RESOLUTION, FRAME RATE, COLOR, CODEC in aligned columns, like the Camera app's FORMAT.
     @ViewBuilder private var formatRows: some View {
         let selection = model.formatSelection
         let sizes = FormatCatalog.resolutions(in: model.formats)
-        OptionTextRow(
+        CardOptionRow(
             label: Text("Resolution", comment: "Format card row: video resolution."),
-            options: sizes.map { (id: "\($0.width)x\($0.height)", label: Text(verbatim: $0.label)) },
+            options: sizes.map { (id: "\($0.width)x\($0.height)", label: FormatText.resolutionName($0)) },
             selectedID: selection.map { "\($0.width)x\($0.height)" }
         ) { id in
             guard var new = selection, let size = sizes.first(where: { "\($0.width)x\($0.height)" == id }) else { return }
@@ -86,7 +98,7 @@ struct ControlsPanel: View {
         let rates = selection.map {
             FormatCatalog.frameRates(for: Resolution(width: $0.width, height: $0.height), colorMode: $0.colorMode, in: model.formats)
         } ?? []
-        OptionTextRow(
+        CardOptionRow(
             label: Text("Frame Rate", comment: "Format card row: frames per second."),
             options: rates.map { (id: "\($0)", label: Text(verbatim: "\($0)")) },
             selectedID: selection.map { "\($0.frameRate)" }
@@ -98,7 +110,7 @@ struct ControlsPanel: View {
         let modes = selection.map {
             FormatCatalog.colorModes(for: Resolution(width: $0.width, height: $0.height), frameRate: $0.frameRate, in: model.formats)
         } ?? []
-        OptionTextRow(
+        CardOptionRow(
             label: Text("Color", comment: "Format card row: SDR, HDR or Log color."),
             options: modes.map { (id: "\($0.rawValue)", label: Text(verbatim: $0.label)) },
             selectedID: selection.map { "\($0.colorMode.rawValue)" }
@@ -107,7 +119,7 @@ struct ControlsPanel: View {
             new.colorMode = mode
             Task { await model.selectFormat(new) }
         }
-        OptionTextRow(
+        CardOptionRow(
             label: Text("Codec", comment: "Format card row: video compression format, like HEVC or ProRes."),
             options: model.codecs.map { (id: $0, label: Text(verbatim: CodecNames.label($0))) },
             selectedID: selection?.codec ?? model.codecs.first
@@ -119,7 +131,7 @@ struct ControlsPanel: View {
     }
 
     @ViewBuilder private var focusRows: some View {
-        OptionTextRow(
+        CardOptionRow(
             label: modeLabel,
             options: modeOptions(lock: model.pro.supportsFocusLock, manual: model.pro.supportsManualFocus),
             selectedID: { switch model.focus { case .auto: "auto"; case .locked: "lock"; case .manual: "manual" } }()
@@ -133,17 +145,16 @@ struct ControlsPanel: View {
             }
         }
         if case .manual(let position) = model.focus {
-            LabeledSlider(
+            CardSliderRow(
+                label: Text("Distance", comment: "Manual focus slider row: from near to far."),
                 value: position, range: 0...1,
-                minimumLabel: Text("Near", comment: "Manual focus slider end: nearest focus."),
-                maximumLabel: Text("Far", comment: "Manual focus slider end: farthest focus."),
                 valueText: "\(Int((position * 100).rounded()))"
             ) { new in Task { await model.setFocus(.manual(new)) } }
         }
     }
 
     @ViewBuilder private var exposureRows: some View {
-        OptionTextRow(
+        CardOptionRow(
             label: modeLabel,
             options: modeOptions(lock: model.pro.supportsExposureLock, manual: model.pro.supportsManualExposure),
             selectedID: { switch model.exposure { case .auto: "auto"; case .locked: "lock"; case .manual: "manual" } }()
@@ -161,20 +172,18 @@ struct ControlsPanel: View {
         }
         switch model.exposure {
         case .auto(let bias):
-            LabeledSlider(
-                value: bias, range: model.pro.biasRange,
-                minimumLabel: Text(verbatim: "−"), maximumLabel: Text(verbatim: "+"),
-                valueText: String(format: "%+.1f EV", bias)
+            CardSliderRow(
+                label: Text("EV", comment: "Exposure slider row label: exposure value (brightness compensation), as on cameras."), value: bias, range: model.pro.biasRange,
+                valueText: String(format: "%+.1f", bias)
             ) { new in Task { await model.setExposure(.auto(bias: (new * 10).rounded() / 10)) } }
         case .manual(let iso, let seconds):
-            LabeledSlider(
-                value: iso, range: model.pro.isoRange,
-                minimumLabel: Text(verbatim: "ISO"), maximumLabel: Text(verbatim: ""),
+            CardSliderRow(
+                label: Text("ISO", comment: "Exposure slider row label: sensor sensitivity (ISO), as on cameras."), value: iso, range: model.pro.isoRange,
                 valueText: "\(Int(iso))"
             ) { new in Task { await model.setExposure(.manual(iso: new, seconds: seconds)) } }
-            LabeledSlider(
+            CardSliderRow(
+                label: Text("Shutter", comment: "Manual exposure slider row: shutter speed."),
                 value: ProControlMath.shutterPosition(of: seconds, in: model.pro.shutterRange), range: 0...1,
-                minimumLabel: Image(systemName: "hare"), maximumLabel: Image(systemName: "tortoise"),
                 valueText: ProControlMath.shutterLabel(seconds)
             ) { position in
                 Task { await model.setExposure(.manual(iso: iso, seconds: ProControlMath.shutterSeconds(at: position, in: model.pro.shutterRange))) }
@@ -185,7 +194,7 @@ struct ControlsPanel: View {
     }
 
     @ViewBuilder private var whiteBalanceRows: some View {
-        OptionTextRow(
+        CardOptionRow(
             label: modeLabel,
             options: modeOptions(lock: model.pro.supportsWhiteBalanceLock, manual: model.pro.supportsManualWhiteBalance),
             selectedID: { switch model.whiteBalance { case .auto: "auto"; case .locked: "lock"; case .temperature: "manual" } }()
@@ -199,17 +208,18 @@ struct ControlsPanel: View {
             }
         }
         if case .temperature(let kelvin) = model.whiteBalance {
-            LabeledSlider(
+            CardSliderRow(
+                label: Text("Temperature", comment: "Manual white balance slider row, in kelvin."),
                 value: kelvin, range: ProControlMath.kelvinRange,
-                minimumLabel: Image(systemName: "lightbulb"), maximumLabel: Image(systemName: "cloud.sun"),
                 valueText: "\(Int(kelvin)) K"
             ) { new in Task { await model.setWhiteBalance(.temperature((new / 50).rounded() * 50)) } }
         }
     }
 
-    private var stabilizationRow: some View {
-        OptionTextRow(
-            label: modeLabel,
+    /// One setting, so it uses the big-value style, like the Camera app's ASPECT card.
+    private var stabilizationPicker: some View {
+        CardValuePicker(
+            value: model.stabilization.map { stabilizationName($0) } ?? Text(verbatim: "–"),
             options: model.pro.stabilizationModes.map { (id: "\($0.rawValue)", label: stabilizationName($0)) },
             selectedID: model.stabilization.map { "\($0.rawValue)" }
         ) { id in
@@ -255,31 +265,3 @@ struct ControlsPanel: View {
     }
 }
 
-/// A native Slider with end labels and the current value.
-private struct LabeledSlider<MinLabel: View, MaxLabel: View>: View {
-    let value: Double
-    let range: ClosedRange<Double>
-    let minimumLabel: MinLabel
-    let maximumLabel: MaxLabel
-    let valueText: String
-    let onChange: (Double) -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            // Slider's own end-label slots need one shared type; these mix Text and Image.
-            minimumLabel.font(.caption)
-            Slider(
-                value: Binding(get: { value }, set: { onChange($0) }),
-                in: range.lowerBound < range.upperBound ? range : range.lowerBound...(range.lowerBound + 1)
-            ) {
-                Text(verbatim: valueText)
-            }
-            .tint(CameraStyle.accent)
-            maximumLabel.font(.caption)
-            Text(verbatim: valueText)
-                .font(.caption.monospacedDigit())
-                .frame(minWidth: 64, alignment: .trailing)
-        }
-        .foregroundStyle(.white)
-    }
-}

@@ -30,6 +30,300 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-03 — Session 19: logs updated, work pushed to GitHub
+
+**Request:** "update the logs and push the code current state" (owner; E4
+satisfied: the owner asked).
+
+**What was done:**
+- Logs and docs brought up to date for Sessions 16–18 (this entry, TODO,
+  MEMORY). Everything else was already updated in the same step as each change
+  (R7).
+- Privacy check before pushing (D-095 rule: no personal identifiers in the
+  repo): every changed and new file scanned for device IDs, email addresses,
+  real names, local paths, keys, tokens and passwords. Nothing found. Build
+  outputs, device reports, snapshots and the owner's screenshots are git-ignored
+  or outside the repo.
+- Committed with the repository's own noreply identity and pushed to `origin`
+  on a **new branch, `sessions-16-18`**, not straight onto `main`: the working
+  rules for this assistant say to branch first when on the default branch. The
+  owner can merge it into `main` with one command (or ask for it).
+- Contents: Session 16 (one-to-one iOS 27 look, measured layout, circular dial,
+  outline settings, zoom cap, walking guide, first audit), Session 17 (selfie
+  zoom cap, gallery of past takes), Session 18 (Stage 6: hardware buttons,
+  Camera Control, tips, haptics, accessibility), rules R7/R8, AUDIT_LOG, TODO.
+
+**Verification:** 87/87 tests (unit + UI) on the iPhone 17 Simulator before the
+commit, zero warnings. The latest build is still **not installed** on the 17e
+(the phone was unreachable).
+
+---
+
+## 2026-12-03 — Session 18: Stage 6 native polish
+
+**Request:** "do next stage" → Stage 6. Tasks in docs/TODO.md first (R8).
+6.2 (Lock Screen launch, a new extension target: the plan says ask first) and
+6.5 (smart assist: "only after the core works") became Q-40 and Q-41; the rest
+was built.
+
+**What was done:**
+- **6.1 (D-111):** `HardwareShutter` (volume buttons, Camera Control press) on
+  release; iOS 26+ system click off. `CameraControls` + `CaptureService.installCameraControls`:
+  system zoom slider, Start/End picker, duration slider, controls delegate
+  (required for controls to work [S-48]); off during a take; app controls hide
+  while the overlay is full screen. Model follows the slider (`cameraControlZoomed`),
+  and keeps the controls in step with the screen and language.
+- **6.3 (D-113):** three TipKit tips in an ordered `TipGroup`, closed when used.
+- **6.4 (D-112, D-114):** haptics for idle moments only (`CameraHaptics`,
+  tested); haptics allowed with the microphone attached; Large Content Viewer;
+  Reduce Motion; accessibility audit UI test; fixes C-01 to C-07 (AUDIT_LOG
+  Audit 3). Landscape: iPad covered by D-102.
+- **Mistake (my test, not the app):** the text-size test first waited for text
+  to be "hittable", which plain text never is, so it reported 0 pt. Found by
+  dumping the screen's elements; fixed by checking the element is on screen.
+  *Avoid:* when a UI test reports "missing", dump the hierarchy before
+  concluding the app is wrong.
+- **Tried and undone:** a solid Settings background did not change the grey-text
+  contrast result, so the sheet keeps its standard look.
+
+**Code review (L-15):** six findings, G-01 to G-06 (AUDIT_LOG Audit 4), all
+fixed. The most important: the Camera Control stayed live during the countdown
+and saving (G-01), and its zoom could pass the selfie cap (G-02).
+- Slip: I first labelled these findings "D-01…", which clashes with decision
+  numbers; renamed to G-01… before reporting.
+
+**Verification:** 87/87 tests (unit + 3 UI) on the iPhone 17 Simulator, zero
+warnings; the accessibility audit passes with two documented exceptions.
+**Not installed on the device:** the 17e showed as "unavailable" (off the network
+or asleep). **Not verified on the device:** hardware buttons, Camera Control
+(whether the 17e has one is read from the device report once installed), tips,
+haptics (RI-11).
+
+### Open items carried forward
+- Q-40 (Lock Screen launch), Q-41 (smart assist now?).
+- Install this build when the phone is reachable; pull the capability report
+  (`supportsCameraControl`).
+- Owner: one take on the device; check buttons, tips, haptics, gallery.
+- Not pushed to GitHub (E4).
+
+---
+
+## 2026-12-03 — Session 17: selfie zoom cap, gallery of past takes (Stage 5.4)
+
+**Request:** "do it", after a reply that recommended (1) answering Q-39 with
+"cap the selfie camera at the back camera's 6×", (2) a test take by the owner,
+and (3) starting the gallery. Read as: accept the Q-39 recommendation and build
+the gallery. Not read as permission to push (E4 needs an explicit yes). Tasks
+written to docs/TODO.md first (R8).
+
+**What was done:**
+- **D-109 selfie zoom cap:** `CameraCatalog.recommendedMaximum(for:)` uses the
+  camera's own recommendation, else the lowest recommendation among the back
+  camera's formats of the same size, converted to the selfie camera's units
+  (`ZoomCap.matchingShownZoom`). The capability report now also lists the
+  app's zoom range per camera (`appZoomRange`).
+- **D-110 gallery:** `TakeGallery` (existing takes, newest first, thumbnail),
+  `TakeOrder` (pure ordering, tested), `TakeMedia` (Photos requests kept off
+  the main actor, because Photos may answer on its own queues and a main-actor
+  closure would stop the app under Swift 6), `TakeGalleryView` (full-screen,
+  paging, looping, view-only; only the page on screen holds a player). Round
+  thumbnail in the bottom band's left slot. Camera off while the gallery is open.
+- `LoadedVideo`: an `@unchecked Sendable` box for `AVAsset`, which Apple
+  documents as immutable but the SDK does not mark `Sendable`. First build
+  failed with "sending 'video' risks causing data races"; the box is the
+  narrowest fix.
+
+**Code review (L-15 applied):** six findings, B-01 to B-06 in AUDIT_LOG
+(Audit 2), all fixed: a thumbnail that failed once hid the gallery for good;
+the open gallery's list could change under it; the selfie cap could pick a
+high-frame-rate format's lower value; the flash button showed "on" after the
+gallery stopped the camera; a slow lookup on every selfie zoom step; past takes
+unreachable while the camera was paused.
+*Why they were there:* the first version handled the happy path (thumbnail
+loads, list stable while open, one format per size, torch untouched).
+*Avoid:* for anything loaded from Photos, plan the failure and retry path and
+what happens when the library changes underneath (lesson L-16).
+
+**Verification:** 82/82 tests (unit + UI) on the iPhone 17 Simulator, zero
+warnings. Installed on the 17e; capability report [S-47]: both selfie cameras
+now 1–6× (was 128.875). **Not verified on the device yet:** the gallery and the
+thumbnail (needs takes recorded by the owner).
+
+### Open items carried forward
+- Owner: one take on the device; then open the thumbnail (gallery), swipe,
+  close; check the layout, dial from 4.5×, walking guide, outline widths.
+- Not pushed to GitHub; push when the owner asks (E4).
+
+---
+
+## 2026-12-03 — Session 16 (continued): measured layout, fonts, zoom cap, walking guide, audit
+
+**Requests (recorded first, R2.5, and in docs/TODO.md, R8):**
+1. Zoom dial cut off above the video's bottom; Start/End pill overlapping the
+   video. Two screenshots (stock Camera and Dolly Vertigoff); "focus on bottom".
+2. Hide the other bottom controls while a card is open.
+3. Same font size in every card; labels and options aligned.
+4. Requirements review; code audit (dead code, leftovers, secrets, security,
+   Apple guidelines, readability, loops, conditions, deadlocks, switches); best
+   audit practice; trustworthy skills; every iPhone and iPad screen.
+5. Audit log; update all docs; new rules R7 (all docs) and R8 (to-do list).
+6. Cap the maximum zoom like the stock Camera app.
+7. Guide text: step toward or away from the subject.
+
+**What was done:**
+- **Layout (D-102):** measured the owner's screenshot (3× pixels ÷ 3) and
+  wrote `CameraLayout`, pure geometry anchored to the bottom. The video now ends
+  40 pt above the Start/End band (746 pt on the 17e, as in the stock app); the
+  dial ends exactly at the video's bottom; shutter, zoom row and side buttons
+  are placed from that edge. Status bar hidden, as in the screenshot.
+  *Why it was wrong before:* the preview was centred on the whole screen
+  (`.resizeAspect` in a full-screen view) and the controls were stacked in a
+  VStack from the bottom, so nothing was tied to the video's edge; the dial had
+  a fixed height that ended about 30 pt above the video's bottom.
+- **Cards (D-103, D-104):** one font set, no shrinking; `ColumnFlowLayout`
+  snaps options to three columns; the selection dot sits in a fixed gutter
+  (before, it pushed the selected option 12 pt right, so columns did not line
+  up); label spacing 0.6 so "STABILIZATION" and "TEMPERATURE" fit on one line
+  instead of breaking with a hyphen (seen in snapshots). Bottom controls hidden
+  while a card is open.
+- **Dial:** radius 215 pt and ten fine ticks per doubling, measured from the
+  screenshot; numbers near the pointer hidden (they collided with the yellow
+  value in a snapshot).
+- **Zoom cap (D-105):** `CameraCatalog.zoomRange(of:)` caps at
+  `systemRecommendedVideoZoomRange` [S-43]. Confirmed on the 17e: back camera
+  1–6× [S-46], matching Apple's spec "Digital zoom up to 6x" for video [S-42].
+  The selfie camera has no recommendation → Q-39.
+- **Walking guide (D-106).**
+- **Rules R7, R8 (D-107)** and `docs/TODO.md`.
+- **Audit (D-108, AUDIT_LOG.md):** requirements review; static analyzer
+  clean; Thread Sanitizer clean; no secrets or personal data in the tree or the
+  git history; privacy manifest accurate; security-review skill: no findings.
+  Fixed **A-01** (frame-grab continuation could wait forever) and **A-02** (a
+  second tap with the countdown Off started a parallel take). Removed unused
+  `aspectLabel`; renamed `ShotIsland`/`openIsland`/`ShotBar.swift` to
+  `CameraCardKind`/`openCard`/`TopBarAndCards.swift`.
+- **Screen sizes:** `CameraLayoutAllScreensTests`, 38 iPhone and iPad screens.
+- **Tooling note:** the security-review skill needs `origin/HEAD`; set locally
+  with `git remote set-head origin main` (no network). It diffs commits, so for
+  uncommitted work the review was run on `git diff HEAD` instead.
+
+**Mistakes and lessons:**
+- **L-14 (A-01, A-02):** a continuation was not resumed on every path, and the
+  record button guarded on UI state instead of the work in progress.
+  *Avoid:* prove every `withCheckedContinuation` resumes exactly once on every
+  path (including replacement and cancellation); guard actions on the task that
+  does the work, and check `Task.isCancelled` after every await that a user can
+  interrupt.
+- I first wrote in the audit log that no `switch` had a `default` branch and
+  that there were three force unwraps; a grep showed ten `default` branches
+  (all safe fallbacks) and two force unwraps plus one `fatalError`. Corrected
+  before reporting. *Avoid:* verify each audit claim with a search before
+  writing it (the same lesson as L-10).
+- First device-ID lookup picked a different, unavailable iPhone; the 17e is
+  now selected by model name.
+
+**Verification:** iPhone 17 Simulator, 75/75 unit tests; Thread Sanitizer
+75/75; static analyzer clean; zero warnings. Snapshots of the cards, panel,
+dial and full layout compared with the screenshot. Installed and launched on
+the 17e; capability report pulled. **Not verified on the device yet:** the new
+layout, the dial, the walking guide, A-01/A-02 fixes in a real take.
+
+**Code review (after the audit):** the built-in `/code-review` skill found 8
+issues (AUDIT_LOG A-07 to A-14); all confirmed and fixed. Three were introduced
+in this session: overlapping notes (A-07), a dial that could stay up during a
+take (A-08), and a lost record tap caused by the A-02 fix (A-10). Line Width now
+offers only the widths the filter can draw (A-09, measured: 3, 5, 7, 9, 11 px).
+Resolution names, EV and ISO now go through the string catalog (A-13).
+Verification: 76/76 unit tests, 1/1 UI test, zero warnings; installed on the
+17e (launch waited for the phone to be unlocked).
+- **L-15:** a large UI rewrite gets a review pass before it is called done.
+
+### Open items carried forward
+- Q-39: selfie-camera zoom cap.
+- Owner: one take on the device to check layout, dial (from 4.5×), guide text,
+  outline width steps.
+- Not pushed to GitHub; push when the owner asks (E4).
+
+---
+
+## 2026-12-03 — Session 16: One-to-one iOS 27 look, circular dial, outline settings
+
+**Requests (six messages, recorded first):**
+1. Answers: microphone refused → record without sound, with a "no sound is
+   captured" warning at the bottom (D-071, D-096); record-button behaviour
+   "yes" (D-070); Start 2× → End 1× "yes" (D-066).
+2. Five screenshots of the iOS 27 Camera app: every black menu at the bottom
+   in one place; a one-to-one copy; a circular zoom slider; the slider must
+   start where it currently is (D-096, D-097, L-13).
+3. Draining bars must account for the rounded screen corners (D-098).
+4. A GitHub link at the bottom of Settings (D-099).
+5. Outline: "still sucks and shows only some edges"; fuller, thinner, bright
+   colour; Settings for line width (sensible maximum), opacity, colour (D-100).
+6. Smaller six-dots and flip buttons; highlighted six-dots keeps its white
+   icon with only a ring (D-101).
+
+**What the screenshots show** (saved locally only, git-ignored): a FORMAT card
+with ‹ back, centred spaced title, rows RESOLUTION (• HD, 4K) and FRAME RATE
+(24, 30, • 60) in aligned columns; an ASPECT card with a big "4:3" and icon
+choices; a RESOLUTION card with ×, a big "48 MP", choices and a footnote; the
+controls panel with grabber and large round tiles; video mode with the "HD /
+60" readout, a circular zoom dial behind the shutter, the six-dots button
+right of the shutter, and a VIDEO/PHOTO switcher pill in the bottom band.
+
+**Fixes / mistakes:**
+- **L-13: the dial still did not move from the current zoom (the L-12 fix
+  was incomplete).**
+  - *What:* the owner reported again that the dial slides around the same
+    area.
+  - *Why:* L-12 recognised a new touch by the drag's start location in the
+    zoom control's **local** coordinates. The control widened when the dial
+    opened (`frame(maxWidth: isZoomDialing ? .infinity : nil)`), which
+    shifted its local coordinate space. The same touch then looked new on
+    every move and re-anchored at the current zoom. The L-12 fix was never
+    checked on the device before being reported as done in the reply; the
+    log listed it as unverified, but the reply did not stress that.
+  - *Fix:* the drag uses `.global` coordinates, and the control always keeps
+    the same size. The dial is drawn separately behind the shutter.
+  - *Avoid:* gesture state must not depend on a layout that the gesture
+    itself changes. In replies, call out clearly when a fix is unverified on
+    the device.
+- **Probe before tuning (outline):** the old outline values were checked on
+  a natural photo (a macOS desktop picture). They traced almost nothing,
+  confirming the owner's report. New values chosen from that probe.
+- **Snapshot rendering:** simulator clones are deleted after a test run, so
+  images written to their temporary folder disappeared. The output folder is
+  now passed in as `TEST_RUNNER_SNAPSHOT_DIR` (no local path in the code).
+- Build slip: the assembled screen file had a duplicated closing brace and
+  a stray doc comment. Caught by the compiler and fixed.
+- String key slip: an Int interpolation is stored as `%lld`, not `%@`; the
+  catalog key for "2 px" was corrected.
+- Options are no longer forced to uppercase ("3s" had become "3S").
+
+**Changes:** new `CircularZoomDial.swift`, `DollyVertigoffTests/RenderSnapshotTests.swift`.
+Rewritten: `CameraStyle.swift` (CameraCard with ‹/×, CardOption,
+CardOptionRow, CardRowLabel, CardSliderRow, CardValuePicker, CircleTile,
+SixDotsIcon, SpreadFlowLayout), `ZoomControl.swift`, `ShotBar.swift`
+(TopBarButton, FormatIndicator, CountdownCard, DurationCard, MarkerPill,
+RecordingOverlay), `ControlsPanel.swift`, `CameraScreen.swift` (layout).
+Changed: `FrameGuide.swift` (OutlineColor, OutlineStyle, new pipeline),
+`CaptureService`, `CameraModel`, `PreviewView` (preview pixel width),
+`AppSettings` (outline colour, width, opacity), `SettingsView` (outline
+options, GitHub link), `FormatCatalog` ("HD"), `ZoomPresets` (`number`),
+`ZoomDialMath` (130 pt per doubling), catalog (85 strings), tests.
+
+**Verification:** iPhone 17 Simulator **65/65 passed**, no warnings.
+Rendered snapshots (FORMAT, COUNTDOWN, panel, dial, pill) were compared with
+the screenshots. Installed and **launched** on the 17e. **Not verified on
+the device:** the full layout, the circular dial and its start value (L-13),
+outline look and settings, bar placement near the corners.
+
+### Open items carried forward
+- Owner: check the dial from a non-preset zoom (the L-13 fix), the new
+  layout, and the outline settings, with one take.
+- Not pushed to GitHub yet; push when the owner asks (E4).
+
+---
+
 ## 2026-12-03 — Session 15: Public GitHub repository
 
 **Request:** "open new github repo, public, with mit or some other 'take my

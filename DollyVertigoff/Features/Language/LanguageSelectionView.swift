@@ -17,6 +17,7 @@ struct LanguageSelectionView: View {
                     settings.language = selection
                 } label: {
                     Text("Continue", comment: "Button on the first-launch language screen that confirms the chosen language.")
+                        .font(.title3.weight(.semibold))  // large text keeps white-on-blue readable (audit, D-114)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

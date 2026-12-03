@@ -6,12 +6,14 @@ no tracking. English and Mongolian.
 
 ## Read before doing anything, in this order
 
-1. `docs/MEMORY.md`: current state, key facts, lessons, next step
-2. `docs/DEVELOPMENT_RULES.md`: binding rules (R1–R6 come from the owner)
-3. The newest entry in `docs/DEVELOPMENT_LOG.md`, including its "Open items"
-4. `docs/OPEN_QUESTIONS.md`: do not build anything that depends on an open question
-5. `docs/PLAN.md`: the stage you are working in
-6. As needed: `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/RESEARCH.md`, `docs/SOURCES.md`
+1. `docs/TODO.md`: unfinished tasks. Continue from the first one not done (R8)
+2. `docs/MEMORY.md`: current state, key facts, lessons, next step
+3. `docs/DEVELOPMENT_RULES.md`: binding rules (R1–R8 come from the owner)
+4. The newest entry in `docs/DEVELOPMENT_LOG.md`, including its "Open items"
+5. `docs/OPEN_QUESTIONS.md`: do not build anything that depends on an open question
+6. `docs/PLAN.md`: the stage you are working in
+7. As needed: `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/AUDIT_LOG.md`,
+   `docs/RESEARCH.md`, `docs/SOURCES.md`
 
 ## The rules in brief (the full text in DEVELOPMENT_RULES.md wins)
 
@@ -28,6 +30,10 @@ no tracking. English and Mongolian.
 - **R5:** every user-facing string in English and Mongolian. Language chosen
   on first launch.
 - **R6:** work only inside this directory. Leave sibling projects alone.
+- **R7:** after every change, update every relevant doc (log, decisions,
+  architecture, memory, open questions, plan, audit log, to-do), not only the log.
+- **R8:** after planning, write the tasks to `docs/TODO.md`; mark each one done
+  as soon as it is finished, so the next session resumes where this one stopped.
 
 ## Build and test
 

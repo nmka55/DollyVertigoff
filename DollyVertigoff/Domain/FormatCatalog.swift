@@ -45,22 +45,17 @@ nonisolated struct Resolution: Hashable, Sendable, Comparable {
         (a.width * a.height, a.width) < (b.width * b.height, b.width)
     }
 
-    /// "4K", "1080p", "720p" for the common 16:9 sizes; otherwise "1440×1080".
+    /// "4K", "HD", "720p" for the common 16:9 sizes, as the Camera app names them (D-096);
+    /// otherwise "1440×1080".
     var label: String {
         switch (width, height) {
         case (3840, 2160): "4K"
-        case (1920, 1080): "1080p"
+        case (1920, 1080): "HD"
         case (1280, 720): "720p"
         default: "\(width)×\(height)"
         }
     }
 
-    /// "16:9", "4:3": the format's own aspect ratio (D-034).
-    var aspectLabel: String {
-        func gcd(_ a: Int, _ b: Int) -> Int { b == 0 ? a : gcd(b, a % b) }
-        let divisor = max(gcd(width, height), 1)
-        return "\(width / divisor):\(height / divisor)"
-    }
 }
 
 /// Lists exactly what the system offers, and finds the format for a selection (D-034).

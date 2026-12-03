@@ -15,7 +15,7 @@ struct FormatCatalogTests {
     @Test func listsOnlyStandardSizesLargestFirst() {
         // 1440×1080 is offered by the device but is not a standard size (D-079).
         let sizes = FormatCatalog.resolutions(in: formats)
-        #expect(sizes.map(\.label) == ["4K", "1080p", "720p"])
+        #expect(sizes.map(\.label) == ["4K", "HD", "720p"])  // Camera-app names (D-096)
     }
 
     @Test func fallsBackToAllSizesWhenNoneIsStandard() {
@@ -95,35 +95,58 @@ struct FormatSettingsTests {
 import CoreImage
 
 struct FrameGuideRendererTests {
-    /// A white square on black: the outline must be visible on the square's edge and
-    /// transparent in flat areas.
-    @Test func outlineTracesEdgesAndLeavesFlatAreasClear() throws {
+    /// A white square on black, rendered at its own size so pixel positions stay meaningful.
+    private func outline(width: Int, color: OutlineColor = .green) throws -> CGImage {
         let size = CGRect(x: 0, y: 0, width: 200, height: 200)
         let background = CIImage(color: .black).cropped(to: size)
         let square = CIImage(color: .white).cropped(to: CGRect(x: 50, y: 50, width: 100, height: 100))
-        let image = square.composited(over: background)
-        let outline = try #require(FrameGuideRenderer.outline(image))
-        // The edge line lands on the boundary pixel (x = 49 when probed); check a small window.
-        #expect((47...53).map { alpha(of: outline, x: $0, y: 100) }.max()! > 0.5)  // the left edge
-        #expect(alpha(of: outline, x: 100, y: 100) < 0.05) // inside the flat square
-        #expect(alpha(of: outline, x: 15, y: 15) < 0.05)   // flat background
-        #expect(alpha(of: outline, x: 1, y: 100) < 0.05)   // no false line along the image border
-        // D-085: the line is solid and bold (several pixels fully opaque) with a dark halo beside it.
-        let profile = (36...64).map { alpha(of: outline, x: $0, y: 100) }
-        #expect(profile.filter { $0 > 0.99 }.count >= 5)
-        #expect(profile.contains { $0 > 0.4 && $0 < 0.7 })
+        let style = OutlineStyle(color: color, widthPixels: width, outputWidthPixels: 200)
+        return try #require(FrameGuideRenderer.outline(square.composited(over: background), style: style))
+    }
+
+    @Test func outlineTracesEdgesInTheChosenColourAndLeavesFlatAreasClear() throws {
+        let image = try outline(width: 3)
+        let edge = (44...56).map { pixel(of: image, x: $0, y: 100) }.max { $0[3] < $1[3] }!
+        #expect(edge[3] > 230)                           // a solid line on the left edge
+        #expect(edge[0] < 30 && edge[1] > 220 && edge[2] < 30)  // chroma green (D-100)
+        #expect(pixel(of: image, x: 100, y: 100)[3] < 10) // inside the flat square
+        #expect(pixel(of: image, x: 15, y: 15)[3] < 10)   // flat background
+        #expect(pixel(of: image, x: 1, y: 100)[3] < 10)   // no false line along the border
+    }
+
+    /// D-100, AUDIT_LOG A-09: every offered width draws a different line, 2 px apart, and
+    /// the number shown in Settings is the width actually drawn.
+    @Test(arguments: [3, 5, 7, 9, 11])
+    func everyOfferedWidthIsDrawnAtThatWidth(_ width: Int) throws {
+        let image = try outline(width: width)
+        let drawn = (30...70).filter { pixel(of: image, x: $0, y: 100)[3] > 128 }.count
+        #expect(drawn == width)
+    }
+
+    @Test func widthsSnapToWhatCanBeDrawn() {
+        #expect(OutlineStyle.drawableWidth(1) == 3)
+        #expect(OutlineStyle.drawableWidth(2) == 3)
+        #expect(OutlineStyle.drawableWidth(4) == 5)
+        #expect(OutlineStyle.drawableWidth(10) == 11)
+        #expect(OutlineStyle.drawableWidth(99) == 11)
+    }
+
+    @Test func colourChoicesAreRareInNature() throws {
+        let cyan = try outline(width: 3, color: .cyan)
+        let edge = (44...56).map { pixel(of: cyan, x: $0, y: 100) }.max { $0[3] < $1[3] }!
+        #expect(edge[0] < 30 && edge[1] > 220 && edge[2] > 220)
     }
 
     @Test func noneProducesNoGuide() {
         #expect(FrameGuideRenderer.render(CIImage(color: .white).cropped(to: CGRect(x: 0, y: 0, width: 8, height: 8)), style: .none) == nil)
     }
 
-    private func alpha(of image: CGImage, x: Int, y: Int) -> Double {
+    private func pixel(of image: CGImage, x: Int, y: Int) -> [Int] {
         var pixel = [UInt8](repeating: 0, count: 4)
         let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                                 space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.draw(image, in: CGRect(x: -x, y: -y, width: image.width, height: image.height))
-        return Double(pixel[3]) / 255
+        return pixel.map(Int.init)
     }
 }
 
@@ -152,5 +175,23 @@ struct SpreadFlowLayoutTests {
 
     @Test func anItemWiderThanTheRowGetsItsOwnLine() {
         #expect(SpreadFlowLayout.lines(widths: [50, 300, 50], maxWidth: 200, gap: 16) == [[0], [1], [2]])
+    }
+}
+
+@MainActor
+struct OutlineSettingsTests {
+    @Test func defaultsAndClamping() {
+        let name = "OutlineSettingsTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        let settings = AppSettings(defaults: defaults)
+        #expect(settings.outlineColor == .green)
+        #expect(settings.outlineWidthPixels == 3)
+        #expect(settings.outlineOpacity == 0.9)
+        defaults.set(99, forKey: "outlineWidthPixels")
+        defaults.set(0.01, forKey: "outlineOpacity")
+        let reloaded = AppSettings(defaults: defaults)
+        #expect(reloaded.outlineWidthPixels == 11)   // capped at the maximum (D-100, A-09)
+        #expect(reloaded.outlineOpacity == 0.2)
     }
 }

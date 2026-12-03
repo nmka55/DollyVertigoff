@@ -3,8 +3,9 @@ import Foundation
 /// Press-and-drag zoom dial (D-065). The dial is logarithmic, like optical zoom: the same
 /// drag distance always doubles or halves the zoom.
 nonisolated enum ZoomDialMath {
-    /// Drag distance, in points, that doubles (or halves) the zoom.
-    static let pointsPerDoubling: Double = 90
+    /// Drag distance, in points, that doubles (or halves) the zoom. With the circular dial's
+    /// radius this is about 34° of dial per doubling (D-097).
+    static let pointsPerDoubling: Double = 130
 
     /// Zoom after dragging `offset` points from where the press started. Dragging left
     /// zooms in (the scale moves left under the fixed centre mark); dragging right zooms out.

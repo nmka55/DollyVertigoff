@@ -1,7 +1,7 @@
 # Development Rules
 
 These rules bind every contributor, human or AI. R1–R6 come directly from the
-owner (2026-12-02). The rest are engineering rules that put them into
+owner (2026-12-02); R7 and R8 were added by the owner on 2026-12-03. The rest are engineering rules that put them into
 practice. If a rule conflicts with an owner instruction, ask. Do not pick one
 yourself.
 
@@ -136,6 +136,44 @@ After **every** decision and **every** change:
 
 - Work only inside `PERSONAL_PROJECTS/DollyVertigoff/`. Do not read, modify,
   or copy from sibling projects (the owner's other apps) unless the owner asks.
+
+## R7. Keep every relevant document current, after every change
+
+*(Owner instruction, 2026-12-03: "make it dev rule. to make sure update the log
+and other relevant docs .md files")*
+
+After each change or decision, before moving on, update **every** document it
+touches, not only the log:
+
+| Document | Update when |
+|---|---|
+| `DEVELOPMENT_LOG.md` | always (R2) |
+| `DECISIONS.md` | anything was decided, changed, or superseded |
+| `ARCHITECTURE.md` | a file, type, data flow, or layout rule was added, removed, or renamed |
+| `MEMORY.md` | the current state, next step, or a lesson changed |
+| `OPEN_QUESTIONS.md` | a question was raised or answered |
+| `PLAN.md` | a stage's scope or status changed |
+| `SOURCES.md` / `RESEARCH.md` | anything was looked up |
+| `AUDIT_LOG.md` | an audit ran, or an audit finding was fixed |
+| `TODO.md` | a task started or finished (R8) |
+
+A change is not done until its documents are. If a session ends early, the
+documents must already describe what happened.
+
+## R8. Plan, then keep a to-do list on disk and tick it off as you go
+
+*(Owner instruction, 2026-12-03: "after planning, make a todo list, after
+completing each task mark it as done, so if the model token limit has reached
+on the next 5hour refresh it would pick up where it left off")*
+
+- After planning a request, write its tasks to `docs/TODO.md` **before**
+  starting work: one line per task, in order, with the request it comes from.
+- Mark a task done (`[x]`) **as soon as** it is finished and verified, in the
+  same step. Mark the task being worked on with `[~]`.
+- A new session reads `docs/TODO.md` first and continues from the first task
+  that is not done. It does not start over and does not redo finished tasks.
+- When every task of a request is done, move that request's list to the
+  "Done" section with its date, so the file stays short.
 
 ---
 

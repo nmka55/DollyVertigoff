@@ -8,9 +8,8 @@ decision ID, and log it.
 
 | ID | Question | Blocks | Raised |
 |---|---|---|---|
-| Q-36 | If someone refuses **microphone** access, record without sound (current, D-071), or block recording like Photos (D-056)? | Nothing (provisional behaviour in place) | Session 9 |
-| Q-37 | Record button: cancel during the countdown and stop early during a take (current, D-070). OK? | Nothing (provisional) | Session 9 |
-| Q-38 | Default markers Start 2× → End 1× (zoom out while walking forward, D-066). OK? | Nothing (provisional) | Session 9 |
+| Q-40 | Should Dolly Vertigoff open straight from the Lock Screen, Control Center and the Action button, like Apple's Camera app? It needs a second small program inside the app (a "capture extension"). While it is opened from the Lock Screen it can record, but it cannot show past takes or Settings until the phone is unlocked. Recommendation: not now; add it after the gallery and the core are checked on your phone, because it doubles the places a bug can hide. | Stage 6.2 | 2026-12-03 |
+| Q-41 | Should "smart assist" (the app follows the subject and corrects the zoom by itself during the take) be built now, or after you have checked normal takes on your phone? The plan agreed it is optional and comes "only after the core works". Recommendation: after your test takes. | Stage 6.5 | 2026-12-03 |
 
 ---
 
@@ -58,3 +57,7 @@ decision ID, and log it.
 | Q-39 | Hide Motion JPEG | D-084 |
 | Q-40 | Object Outline by default, with more visible lines | D-085 |
 | Q-41 | Yes: 720p, 1080p, 4K | D-079 |
+| Q-36 | Record without sound, with a warning at the bottom of the screen | D-071, D-096 |
+| Q-37 | Yes | D-070 |
+| Q-38 | Yes | D-066 |
+| Q-39 | "do it" after the recommendation: the selfie camera stops at the same zoom as the back camera (6× on the 17e) | D-109 |

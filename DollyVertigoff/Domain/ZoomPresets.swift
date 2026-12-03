@@ -34,6 +34,11 @@ nonisolated enum ZoomPresets {
         presets.first { abs($0.displayFactor - 1) < 0.001 } ?? presets.first
     }
 
+    /// "0.5", "1", "2": a preset's plain number, as the Camera app shows inactive lenses.
+    static func number(forDisplayFactor factor: Double, locale: Locale) -> String {
+        factor.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+    }
+
     /// "0.5×", "1×", "2×", formatted for the interface locale.
     static func label(forDisplayFactor factor: Double, locale: Locale) -> String {
         factor.formatted(.number.precision(.fractionLength(0...1)).locale(locale)) + "×"

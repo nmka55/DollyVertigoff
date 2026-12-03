@@ -40,7 +40,16 @@ final class CameraModel {
         case saving
     }
 
-    private(set) var phase: Phase = .idle
+    private(set) var phase: Phase = .idle {
+        didSet {
+            // The Camera Control works only while idle (AUDIT_LOG G-01).
+            guard (oldValue == .idle) != (phase == .idle) else { return }
+            controlsRequest += 1
+            let enabled = phase == .idle, generation = controlsRequest
+            Task { await service.setCameraControlsEnabled(enabled, generation: generation) }
+        }
+    }
+    @ObservationIgnored private var controlsRequest = 0
     /// Seconds recorded so far in the current take; drives the draining bars (D-036).
     private(set) var recordedSeconds: Double = 0
     /// Zoom at the start and end of the take, in device units (D-066: set both ends).
@@ -51,8 +60,11 @@ final class CameraModel {
         didSet {
             guard editingMarker != oldValue else { return }
             Task { await applyZoom(markerZoom(editingMarker), smoothly: true) }
+            syncCameraControls()
         }
     }
+    /// The Camera Control's overlay fills the screen; the app's own controls step aside (D-111).
+    private(set) var isCameraControlFullscreen = false
     /// Microphone access was refused, so takes have no sound (D-071, provisional).
     private(set) var isRecordingWithoutSound = false
     /// Shown when Photos access is missing; recording needs it (D-056).
@@ -94,6 +106,7 @@ final class CameraModel {
     private(set) var frameGuideStyle: FrameGuidance = .none
     /// The preview's rotation angle, so the guide frame is upright like the preview.
     @ObservationIgnored private var previewAngle: Double = 90
+    @ObservationIgnored private var previewPixelWidth: Double = 1179
     @ObservationIgnored private var biasAtDragStart: Double = 0
     @ObservationIgnored private var zoomAtPinchStart: Double?
     @ObservationIgnored private var hideIndicatorTask: Task<Void, Never>?
@@ -144,7 +157,10 @@ final class CameraModel {
         await service.start()
     }
 
+    /// Stops the camera (app in the background, gallery open). The torch goes out with the
+    /// session, so it is switched off first and the flash button shows it (B-04).
     func stop() async {
+        if isTorchOn { await toggleTorch() }
         await service.stop()
     }
 
@@ -208,7 +224,8 @@ final class CameraModel {
             longPress: { [weak self] view, device in Task { await self?.lockFocus(at: view, device: device) } },
             exposureDrag: { [weak self] translation, state in self?.exposureDrag(translation: Double(translation), state: state) ?? false },
             pinch: { [weak self] scale, state in self?.pinch(scale: Double(scale), state: state) },
-            previewAngle: { [weak self] angle in self?.previewAngle = Double(angle) }
+            previewAngle: { [weak self] angle in self?.previewAngle = Double(angle) },
+            previewPixelWidth: { [weak self] width in if width > 0 { self?.previewPixelWidth = Double(width) } }
         )
     }
 
@@ -328,12 +345,22 @@ final class CameraModel {
 
     // MARK: Recording
 
-    /// The record button: starts a take; during the countdown cancels it; during a take
-    /// stops it early, keeping what was recorded (D-070, provisional).
+    /// The record button: starts a take; while it prepares or counts down, cancels it; during
+    /// a take stops it early, keeping what was recorded (D-070).
     func recordButtonTapped(settings: AppSettings, takes: TakeLibrary) {
         switch phase {
         case .idle:
-            takeTask = Task { await runTake(settings: settings, takes: takes) }
+            if let takeTask {
+                // Still preparing (permissions, start zoom, first frame): the phase is idle
+                // until the countdown starts, so a second tap cancels instead of starting a
+                // second take in parallel (AUDIT_LOG A-02).
+                takeTask.cancel()
+            } else {
+                takeTask = Task {
+                    await runTake(settings: settings, takes: takes)
+                    takeTask = nil
+                }
+            }
         case .countdown:
             takeTask?.cancel()
         case .recording:
@@ -364,6 +391,7 @@ final class CameraModel {
 
         editingMarker = .start
         await applyZoom(startZoom, smoothly: true)  // Glides during the countdown; the take snaps exactly before recording.
+        guard !Task.isCancelled else { return }
 
         // Countdown with sound and visual cues (D-038, D-039).
         if settings.countdown != .off {
@@ -381,7 +409,15 @@ final class CameraModel {
 
         // Frame guidance (D-080): keep the first frame on screen during the take.
         frameGuideStyle = settings.frameGuidance
-        frameGuide = await service.grabFrameGuide(style: settings.frameGuidance, rotationAngle: previewAngle)
+        let outline = OutlineStyle(color: settings.outlineColor, widthPixels: settings.outlineWidthPixels, outputWidthPixels: previewPixelWidth)
+        frameGuide = await service.grabFrameGuide(style: settings.frameGuidance, outline: outline, rotationAngle: previewAngle)
+        // A tap during the last second of the countdown or while the first frame is taken
+        // cancels the take; before the audit this was not checked (AUDIT_LOG A-02).
+        guard !Task.isCancelled else {
+            phase = .idle
+            frameGuide = nil
+            return
+        }
 
         phase = .recording
         recordedSeconds = 0
@@ -422,10 +458,12 @@ final class CameraModel {
             await TakeLog.append(failure: error, plan: plan)
             #endif
         }
-        phase = .idle
         recordedSeconds = 0
         frameGuide = nil
         await applyZoom(markerZoom(editingMarker), smoothly: true)
+        // Last, with no await after it: the take task is cleared right after this returns,
+        // so a tap on the shutter as soon as it turns red starts a new take (AUDIT_LOG A-10).
+        phase = .idle
     }
 
     private static func requestMicrophoneAccess() async -> Bool {
@@ -469,10 +507,74 @@ final class CameraModel {
                 await applyFormat(saved, remember: false)
             }
             status = .running
+            await installCameraControls()
         } catch {
             status = .failed
         }
     }
+
+    // MARK: Camera Control (D-111)
+
+    /// Puts zoom, Start/End and duration on the Camera Control (iPhone 16 and later), with
+    /// titles in the app's language. Called after each camera change and language change.
+    func installCameraControls() async {
+        // Not tied to `status`: a language change during an interruption must still update
+        // the titles (AUDIT_LOG G-05). The service checks for a camera itself.
+        guard let settings else { return }
+        let locale = settings.interfaceLocale
+        let titles = CameraControlTitles(
+            marker: String(localized: LocalizedStringResource("Zoom Marker", locale: locale, comment: "Accessibility label of the Start/End switch that chooses which end of the take the zoom control edits.")),
+            start: String(localized: LocalizedStringResource("Start", locale: locale, comment: "Camera Control picker choice: set the zoom at the start of the take.")),
+            end: String(localized: LocalizedStringResource("End", locale: locale, comment: "Camera Control picker choice: set the zoom at the end of the take.")),
+            duration: String(localized: LocalizedStringResource("Duration", locale: locale, comment: "Accessibility label of the take-duration control.")),
+            secondsFormat: String(localized: LocalizedStringResource("%@ s", locale: locale, comment: "Camera Control duration value, like 3.5 s. Keep %@ (the number); s is seconds."))
+        )
+        let actions = CameraControlActions(
+            zoomChanged: { [weak self] factor in self?.cameraControlZoomed(to: factor) },
+            markerChanged: { [weak self] marker in
+                guard let self, self.canEditShot else { return }
+                self.editingMarker = marker
+            },
+            durationChanged: { [weak self] seconds in
+                guard let self, self.canEditShot else { return }
+                self.settings?.shotDuration = ShotDuration(snapping: seconds)
+            },
+            fullscreenChanged: { [weak self] fullscreen in self?.isCameraControlFullscreen = fullscreen }
+        )
+        await service.installCameraControls(
+            titles: titles,
+            marker: editingMarker,
+            duration: settings.shotDuration.seconds,
+            actions: actions
+        )
+    }
+
+    /// Keeps the Camera Control's picker and duration in step with the screen.
+    func syncCameraControls() {
+        guard let settings else { return }
+        let marker = editingMarker
+        let duration = settings.shotDuration.seconds
+        Task { await service.syncCameraControls(marker: marker, duration: duration) }
+    }
+
+    /// Apple's zoom slider already moved the zoom; the app only follows it and stores it as
+    /// the marker being set. Ignored during a take (the controls are off then anyway).
+    private func cameraControlZoomed(to factor: Double) {
+        guard canEditShot else { return }
+        // Apple's slider uses the camera's own range; the app's may be smaller (the selfie
+        // camera's cap, D-109). Past the cap, the zoom is moved back (AUDIT_LOG G-02).
+        let range = camera?.zoomRange ?? factor...factor
+        let allowed = DollyZoomMath.clamp(factor, to: range)
+        if allowed != factor { Task { await applyZoom(allowed) } }
+        zoomFactor = allowed
+        switch editingMarker {
+        case .start: startZoom = allowed
+        case .end: endZoom = allowed
+        }
+    }
+
+    /// Idle and no take being prepared: the shot's settings may change.
+    private var canEditShot: Bool { phase == .idle && takeTask == nil }
 
     private func applyZoom(_ factor: Double, smoothly: Bool = false) async {
         let applied = smoothly ? try? await service.rampZoom(to: factor) : try? await service.setZoom(factor)

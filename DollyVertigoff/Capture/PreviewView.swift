@@ -16,6 +16,8 @@ struct PreviewTouchHandlers {
     /// Pinch scale relative to the start, and the gesture state.
     var pinch: (CGFloat, UIGestureRecognizer.State) -> Void = { _, _ in }
     var previewAngle: (CGFloat) -> Void = { _ in }
+    /// The preview's width in screen pixels, for drawing the outline at screen resolution.
+    var previewPixelWidth: (CGFloat) -> Void = { _ in }
 }
 
 /// A UIView backed by `AVCaptureVideoPreviewLayer`. SwiftUI cannot host layers directly,
@@ -47,6 +49,11 @@ final class PreviewUIView: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError("Not used from storyboards") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        handlers.previewPixelWidth(bounds.width * traitCollection.displayScale)
+    }
 
     private func devicePoint(_ point: CGPoint) -> CGPoint {
         previewLayer.captureDevicePointConverted(fromLayerPoint: point)

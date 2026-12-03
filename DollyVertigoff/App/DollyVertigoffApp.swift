@@ -7,6 +7,7 @@ struct DollyVertigoffApp: App {
 
     init() {
         TemporaryTakes.removeLeftovers()
+        CameraTips.configure()
     }
 
     var body: some Scene {
