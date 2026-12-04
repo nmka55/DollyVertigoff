@@ -251,7 +251,8 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] `docs/APP_STORE.md`: listing text and review notes for build 4
 - [x] Commit, push, tag `v1.0-build4`
 - [x] Listing read through the API (Session 49); checklist in `docs/APP_STORE.md`
-- [ ] App Store Connect: attach build 4, add the 6.9" screenshots, replace the description and review notes, then submit
+- [x] App Store Connect: build 4 attached (owner), description and review notes replaced (API), copyright full name
+- [ ] Owner: submit for review
 - [ ] Owner: revoke the API key when it is no longer needed
 
 ## Now: Session 47, folder layout (2026-12-05)

@@ -45,6 +45,11 @@ key file is (outside the repository), its key ID and issuer ID.
   Session 24's (outline color settings; a paragraph about the Camera app likeness, 5.2.5);
   the review notes name a language setting and frame guidance in Settings. The owner's
   fuller review notes were kept and corrected in `docs/APP_STORE.md`.
+- **Owner:** switched to build 4; App Store Connect no longer takes 6.9" screenshots (slots:
+  iPhone, iPhone Duo, iPad, Apple Watch); "description: can you change? … fix the
+  reviewnote too. my full name for copyright pls." Description and review notes replaced
+  with PATCH requests and read back identical (2,072 and 2,880 characters); build 4
+  attached and valid; copyright already the owner's full name, left as it is.
 
 ---
 

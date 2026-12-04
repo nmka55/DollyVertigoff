@@ -9,14 +9,17 @@ Matches this file: name, subtitle, promotional text, keywords, support and priva
 categories, age rating (every question answered None: 4+), iPad 13" screenshots.
 To fix before submitting:
 
-- [ ] **Build:** version 1.0 has build **1** attached; choose build **4**
-- [ ] **iPhone screenshots:** only the 6.3" set (1206 × 2622) is uploaded; add the 6.9" set
-  (1320 × 2868) from `assets/app-store/screenshots/iphone-6.9in-1320x2868/`
-- [ ] **Description:** replace with the one below (the current one promises outline color,
-  thickness and opacity settings, which are gone, and a "familiar from the first tap"
-  paragraph that points at the likeness to Apple's Camera app, guideline 5.2.5)
-- [ ] **Review notes:** replace with the ones at the end (the current ones name a language
-  setting and frame guidance in Settings)
+- [x] **Build:** build 4 attached (the owner switched it from build 1)
+- [x] **iPhone screenshots:** App Store Connect now offers iPhone, iPhone Duo, iPad and Apple
+  Watch slots and no longer takes the 6.9" size; the iPhone slot holds the 6.3" set
+  (1206 × 2622). If submission asks for iPhone Duo screenshots, `tools/Screenshots.swift`
+  can render that size
+- [x] **Description:** replaced through the API with the one below (the old one promised
+  outline color, thickness and opacity settings, which are gone, and had a "familiar from
+  the first tap" paragraph pointing at the likeness to Apple's Camera app, guideline 5.2.5)
+- [x] **Review notes:** replaced through the API with the ones at the end
+- [x] **Copyright:** the owner's full name (owner's choice)
+- [ ] **Submit for review** (the owner)
 
 ## Product page
 
