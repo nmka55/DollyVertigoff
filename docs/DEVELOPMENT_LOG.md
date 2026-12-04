@@ -56,6 +56,13 @@ camera" in the past-takes viewer.
 - **Pushed** `28d5bfb`. Then **Audit 12** (AUDIT_LOG): all checks clean; the code review
   found six older bugs (AB-01 to AB-06), all fixed; D-163 records the two behaviour changes
   (controls hidden while a take is prepared; no preview touches during a take).
+- **Owner: "yes build4, and yes republish".** Build 1.0 (4): `CURRENT_PROJECT_VERSION = 4`
+  (all six), archived (`en.lproj`, `howto-1…4.mp4`, no DEBUG strings), App Store export
+  succeeded (`build/Export/1.0-4/`), copied to `~/Library/Developer/Xcode/Archives/2026-12-05/`
+  and opened in the Organizer. Website: `site/privacy.html` without the language setting,
+  effective date December 5, 2026; published to `gh-pages` as `81afca6` (a commit built
+  from `site/` with git plumbing, `main` untouched). The first push failed: in zsh,
+  `$COMMIT:refs` reads `:r` as a modifier; `${COMMIT}:refs/…` works.
 
 ---
 

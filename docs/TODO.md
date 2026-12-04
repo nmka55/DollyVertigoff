@@ -106,7 +106,7 @@ Owner: "remove the mongolian language support from every place. I changed my min
 - [ ] Owner: build 3? republish the website? commit and push?
 - [x] Installed on the 17e and launched (also carries the D-127 timing fix); clean device build ships `en.lproj` only
 - [x] Website: privacy page no longer mentions a language setting (local `site/`)
-- [ ] Republish the `gh-pages` branch when the owner says so (E4)
+- [x] Republished the `gh-pages` branch (Session 45)
 - [x] Docs (R7): rule R5, CLAUDE.md, README, DECISIONS D-128, PLAN, ARCHITECTURE, MEMORY, OPEN_QUESTIONS, log, L-22
 - [x] App Store texts: replacement lines given to the owner (description, review notes)
 
@@ -280,7 +280,8 @@ Owner: "Then do another code analysis checking all the things i told from previo
 - [x] App preview, iPhone, 25.4 s, from the owner's screen recording
 - [x] Product page header (3840 × 1646) and search result image (3840 × 2560), D-159
 - [ ] Owner: upload the screenshots (only those, D-162) in App Store Connect
-- [ ] Owner: build 4 for TestFlight with the Audit 11 fixes? Republish the privacy page?
+- [x] Build 1.0 (4) archived and in the Organizer; privacy page republished (owner: "yes build4, and yes republish")
+- [ ] Owner: upload build 4 (Distribute App → App Store Connect) and add it to the TestFlight group
 
 ## Now: Session 43, Audit 11 before pushing (2026-12-04)
 
@@ -315,7 +316,7 @@ etc. Make sure it is complying all the apple guidelines and rules."
 - [x] Full tests 107/108 + accessibility UI tests 3/3 on re-run (Simulator failures only); Release build clean
 - [x] Build 3 archived, exported, opened in the Organizer
 - [ ] Owner: upload build 3 (Distribute App → App Store Connect), fill in TestFlight test information
-- [ ] Republish the `gh-pages` privacy page when the owner says so (live page still mentions a language setting)
+- [x] Republished the `gh-pages` privacy page (Session 45)
 - [x] Owner chose to keep the wait after stopping as it is (Q-48, D-155)
 
 ## Now: Session 41, haptics after a take (2026-12-04)

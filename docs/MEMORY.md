@@ -172,6 +172,8 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
 - **Audit 12 (Session 45):** clean checks; six older bugs fixed (AB-01 to AB-06): controls
   hidden while a take is prepared, no preview touches during a take (D-163), manual shutter
   fitted to the format, marker race, old camera kept on a failed connect, failed takes deleted.
+  **Build 1.0 (4)** in the Organizer for TestFlight; privacy page republished (no language
+  setting, effective December 5, 2026).
 - **Waiting on the owner:** Q-43, Q-44; one
   take on the device to check layout, dial, guide, outline widths, gallery,
   buttons, tips, haptics.
