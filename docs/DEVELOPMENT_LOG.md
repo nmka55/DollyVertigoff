@@ -30,6 +30,23 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-05 — Session 50: submitted, checked, sealed
+
+**Owner:** "i gave it for review. check the app store connect again for the final time. Then
+reflect the changes to github and push it for the final time too. I want to finalize and
+sealed all up until now".
+
+- **App Store Connect, read back:** review submission **WAITING_FOR_REVIEW** (submitted
+  2026-12-04 16:02 UTC); version 1.0 with build 4 (valid); release automatically after
+  approval; subtitle, promotional text, keywords, description and review notes identical
+  to `docs/APP_STORE.md`; support and privacy URLs correct; 8 iPhone (1206 × 2622) and 8
+  iPad (2064 × 2752) screenshots.
+- **Sealed:** docs updated (listing checklist, README status, plan, memory, to-do, this
+  log), pushed, tagged `v1.0-submitted` (the build itself is `v1.0-build4`). The temporary
+  API token was deleted; the key stays with the owner, to revoke when no longer needed.
+
+---
+
 ## 2026-12-05 — Session 49: the App Store listing, read through the API
 
 **Owner:** "how to connect app store connect here so you can read what the app store

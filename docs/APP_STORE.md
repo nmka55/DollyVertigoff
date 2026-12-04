@@ -19,7 +19,9 @@ To fix before submitting:
   the first tap" paragraph pointing at the likeness to Apple's Camera app, guideline 5.2.5)
 - [x] **Review notes:** replaced through the API with the ones at the end
 - [x] **Copyright:** the owner's full name (owner's choice)
-- [ ] **Submit for review** (the owner)
+- [x] **Submitted for review** by the owner: **Waiting for Review** since 2026-12-04 16:02 UTC,
+  build 4, released automatically after approval. Read back after submitting: all text
+  above matches App Store Connect word for word; 8 iPhone and 8 iPad screenshots
 
 ## Product page
 

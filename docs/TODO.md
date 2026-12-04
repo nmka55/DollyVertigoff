@@ -244,6 +244,14 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] Docs (D-147, D-148, L-29)
 - [x] Tests 107/107 (unit + UI), clean Release build, installed on the 17e
 
+## Now: Session 50, submitted and sealed (2026-12-05)
+
+- [x] Final App Store Connect check: Waiting for Review, build 4, listing matches the docs
+- [x] Docs, push, tag `v1.0-submitted`
+- [ ] Owner: revoke the App Store Connect API key when it is no longer needed
+- [ ] If App Review writes: answer it (paste the message in the next session)
+- [ ] After approval: the app goes live automatically; check the public page
+
 ## Now: Session 48, sealed for App Store review (2026-12-05)
 
 - [x] Metadata check of every image and video; the owner keeps everything (D-165)
@@ -252,7 +260,7 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] Commit, push, tag `v1.0-build4`
 - [x] Listing read through the API (Session 49); checklist in `docs/APP_STORE.md`
 - [x] App Store Connect: build 4 attached (owner), description and review notes replaced (API), copyright full name
-- [ ] Owner: submit for review
+- [x] Submitted for review: Waiting for Review (2026-12-04 16:02 UTC), checked through the API
 - [ ] Owner: revoke the API key when it is no longer needed
 
 ## Now: Session 47, folder layout (2026-12-05)

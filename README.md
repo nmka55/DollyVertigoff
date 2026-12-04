@@ -7,7 +7,7 @@
 Make the **vertigo effect** with your iPhone or iPad. You walk, the app zooms.
 Every feature is free. No ads, no account, no tracking.
 
-**Status:** build 1.0 (4), ready for App Store review.
+**Status:** version 1.0 (build 4) submitted to the App Store, waiting for review.
 
 <p align="center">
   <img src="assets/app-store/screenshots/iphone-6.9in-1320x2868/03-every-control.png" alt="Every control, from minute one" width="190">
