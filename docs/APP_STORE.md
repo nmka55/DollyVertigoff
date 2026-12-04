@@ -3,6 +3,21 @@
 The text and settings for App Store Connect, matching build 1.0 (4). Every claim describes what
 the app does today. Character limits are Apple's.
 
+## Check of App Store Connect (2026-12-05, read through the API)
+
+Matches this file: name, subtitle, promotional text, keywords, support and privacy URLs,
+categories, age rating (every question answered None: 4+), iPad 13" screenshots.
+To fix before submitting:
+
+- [ ] **Build:** version 1.0 has build **1** attached; choose build **4**
+- [ ] **iPhone screenshots:** only the 6.3" set (1206 × 2622) is uploaded; add the 6.9" set
+  (1320 × 2868) from `assets/app-store/screenshots/iphone-6.9in-1320x2868/`
+- [ ] **Description:** replace with the one below (the current one promises outline color,
+  thickness and opacity settings, which are gone, and a "familiar from the first tap"
+  paragraph that points at the likeness to Apple's Camera app, guideline 5.2.5)
+- [ ] **Review notes:** replace with the ones at the end (the current ones name a language
+  setting and frame guidance in Settings)
+
 ## Product page
 
 **Name** (30): `Dolly Vertigoff`
@@ -57,7 +72,8 @@ FREE AND PRIVATE
 Every feature is free. No ads, no subscriptions, no account. Nothing leaves your device: no tracking, no data collection. The source code is public on GitHub.
 ```
 
-**Copyright:** `2026 nmka55`
+**Copyright:** the year and the owner's name, as entered in App Store Connect (`2026` and the
+owner's legal name; `2026 nmka55` would also do).
 
 ## URLs
 
@@ -71,12 +87,13 @@ Every feature is free. No ads, no subscriptions, no account. Nothing leaves your
 
 | Setting | Value |
 |---|---|
-| Category | Photo & Video |
+| Category | Photo & Video (secondary: Entertainment) |
 | Price | Free |
 | Age rating | 4+ (no objectionable content) |
 | App Privacy label | Data Not Collected |
 | Encryption | Uses no non-exempt encryption (declared in the app, `ITSAppUsesNonExemptEncryption = NO`) |
 | Sign-in | Not required |
+| Release | Automatically after approval (as set) |
 
 ## Screenshots
 
@@ -87,16 +104,57 @@ and 2 show a Winnie the Pooh plush; the owner chose to keep them (D-158, D-165).
 
 ## Notes for App Review
 
+The notes in App Store Connect, corrected for build 4 (the earlier version named a language
+setting and frame guidance in Settings, both gone):
+
 ```
-No account is needed. Dolly Vertigoff is a camera app, so please test it on a device: the Simulator has no camera.
+Dolly Vertigoff records "dolly zoom" (vertigo effect) videos: the camera zooms
+automatically over a short take while the person filming walks toward or away from
+the subject, so the subject keeps its size while the background stretches or shrinks.
 
-To film a dolly zoom:
-1. Allow the camera, Photos and the microphone when asked. Photos is needed because every take is saved there; without the microphone, takes are recorded without sound.
-2. At the bottom of the camera screen, tap Start and pick a zoom (for example 2× with the lens buttons). Tap End and pick 1×.
-3. Tap the red record button. After the 3-second countdown, walk slowly toward something in front of you while the app zooms out. The bars on both sides show the time left.
-4. The take plays in a preview and is saved to Photos. The round thumbnail at the bottom left opens your past takes.
+NO ACCOUNT NEEDED
+There is no sign-in, no account, no in-app purchase, no subscription, no ads and no
+tracking. Every feature is free. Nothing is sent over the network; all processing
+happens on the device. The only links (Settings > Privacy Policy, Source Code on GitHub)
+open Safari.
 
-The ? button left of the record button opens a short how-to. The button with six dots opens the controls: format, focus, exposure, white balance, stabilization and guides. The volume buttons also start a take.
+PLEASE TEST ON A DEVICE WITH A CAMERA
+The app needs a real iPhone or iPad camera. In Simulator it shows "No Camera Available".
 
-All features are free; there are no in-app purchases, ads or tracking.
+FIRST LAUNCH
+1. Three short intro pages explain the effect (Next or Skip).
+2. "Before You Start" explains the three permissions; Continue shows the system prompts:
+   - Camera: required to record.
+   - Photos: required to record, because every take is saved to the Photos library.
+     Limited access works: the app only reads back the takes it recorded itself.
+   - Microphone: optional. If declined, takes are recorded without sound and the app
+     says so on screen.
+   If a permission is declined, the app keeps working and explains how to allow it.
+
+HOW TO RECORD A DOLLY ZOOM (about 1 minute)
+1. On the camera screen, tap START in the pill at the bottom, then choose a zoom with
+   the zoom buttons (for example 2x). Swiping sideways or holding on the zoom buttons
+   opens a circular zoom dial.
+2. Tap END and choose another zoom (for example 1x).
+3. Optional: the stopwatch icon at the top sets the take length (default 3 s), the timer
+   icon sets the countdown (default 3 s).
+4. Point at a person or object a few meters away and tap the red record button (the
+   volume buttons also work). After the countdown, walk slowly and steadily toward the
+   subject while the app zooms; bars on both sides show the remaining time, and a short
+   hint above the controls says which way to walk.
+5. When the take ends it is saved to Photos and plays in a preview. The round thumbnail
+   at the bottom left opens the gallery of past takes (view only; swipe down to close).
+
+OTHER FEATURES
+- "?" button left of the record button: How to Film, four short animated guides.
+- Six-dots button (or swipe up): format (resolution, frame rate, color, codec), focus,
+  exposure, white balance, stabilization and guides (Rule of Thirds, Golden Ratio; with
+  stabilization off also an outline or see-through copy of the take's first frame).
+- On iPhones with more than one back camera: a lens button at the top and a Lens
+  Switching setting in the six-dots panel.
+- Settings (gear icon): preview after capture, sound cues during recording, privacy
+  policy, source code.
+- On iPhone models with Camera Control, pressing it records, and its overlay offers
+  zoom, Start/End and duration.
+- iPad is supported in all orientations.
 ```

@@ -30,6 +30,24 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-05 — Session 49: the App Store listing, read through the API
+
+**Owner:** "how to connect app store connect here so you can read what the app store
+listing look like so far?" Then created a team API key (App Manager) and shared where the
+key file is (outside the repository), its key ID and issuer ID.
+
+- **Access:** a 20-minute ES256 token signed with CryptoKit, GET requests only; the key and
+  the token were never printed, and the helper lives outside the repository.
+- **Matches `docs/APP_STORE.md`:** name, subtitle, promotional text, keywords, support and
+  privacy URLs, categories, age rating (4+), iPad 13" screenshots.
+- **To fix before submitting** (checklist at the top of `docs/APP_STORE.md`): build 1 is
+  attached, not build 4; only the 6.3" iPhone screenshots are uploaded; the description is
+  Session 24's (outline color settings; a paragraph about the Camera app likeness, 5.2.5);
+  the review notes name a language setting and frame guidance in Settings. The owner's
+  fuller review notes were kept and corrected in `docs/APP_STORE.md`.
+
+---
+
 ## 2026-12-05 — Session 48: metadata check, listing text, sealed for review
 
 **Owner:** "does the screenshots i supplied have any meta data … what device … where and
