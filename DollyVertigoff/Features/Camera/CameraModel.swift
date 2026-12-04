@@ -129,6 +129,8 @@ final class CameraModel {
 
     @ObservationIgnored private let cues = CueSound()
     @ObservationIgnored private var takeTask: Task<Void, Never>?
+    /// A take is being prepared or running (observed, unlike the task) (AB-01).
+    private(set) var isTakeInProgress = false
     @ObservationIgnored private var captureCoordinator: AVCaptureDevice.RotationCoordinator?
 
     @ObservationIgnored let service = CaptureService()
@@ -212,8 +214,9 @@ final class CameraModel {
     /// The preview glides there with Apple's zoom ramp instead of jumping (D-074).
     func setZoom(_ factor: Double) async {
         guard canEditShot else { return }  // not while a take is prepared or running (AA-02)
+        let marker = editingMarker  // the marker chosen now, even if Start/End changes meanwhile (AB-03)
         await applyZoom(factor, smoothly: true)
-        switch editingMarker {
+        switch marker {
         case .start: startZoom = zoomFactor
         case .end: endZoom = zoomFactor
         }
@@ -242,7 +245,7 @@ final class CameraModel {
         await applyZoom(markerZoom(editingMarker), smoothly: true)
         // The format change resets device modes; re-apply the pro controls.
         try? await service.setFocus(focus)
-        try? await service.setExposure(exposure)
+        if let applied = try? await service.setExposure(exposure) { exposure = applied }  // fits the new format (AB-02)
         try? await service.setWhiteBalance(whiteBalance)
     }
 
@@ -275,7 +278,8 @@ final class CameraModel {
 
     /// Tap: focus and expose there, keep adjusting automatically (like the stock Camera app).
     func tapToFocus(at viewPoint: CGPoint, device devicePoint: CGPoint) async {
-        guard status == .running else { return }
+        // Not during a take: it would undo manual focus and exposure mid-shot (AB-04).
+        guard status == .running, canEditShot else { return }
         focus = .auto
         exposure = .auto(bias: 0)
         exposureBias = 0
@@ -286,7 +290,7 @@ final class CameraModel {
 
     /// Press and hold: focus and expose there once, then lock both (AE/AF Lock).
     func lockFocus(at viewPoint: CGPoint, device devicePoint: CGPoint) async {
-        guard status == .running else { return }
+        guard status == .running, canEditShot else { return }  // not during a take (AB-04)
         hideIndicatorTask?.cancel()
         focus = .locked
         exposure = .locked
@@ -299,7 +303,7 @@ final class CameraModel {
     /// Camera app. 100 points ≈ 1 EV.
     @discardableResult
     private func exposureDrag(translation: Double, state: UIGestureRecognizer.State) -> Bool {
-        guard focusIndicator != nil else { return false }
+        guard focusIndicator != nil, canEditShot || isAdjustingExposure else { return false }  // not during a take (AB-04)
         if state == .began { biasAtDragStart = exposureBias }
         guard state == .began || state == .changed else {
             isAdjustingExposure = false
@@ -355,7 +359,8 @@ final class CameraModel {
         focusIndicator = nil
         exposure = setting
         if case .auto(let bias) = setting { exposureBias = bias }
-        try? await service.setExposure(setting)
+        // The camera may narrow a manual setting to its range; show what it applied (AB-02).
+        if let applied = try? await service.setExposure(setting), applied != setting { exposure = applied }
     }
 
     func setWhiteBalance(_ setting: WhiteBalanceSetting) async {
@@ -428,9 +433,11 @@ final class CameraModel {
                 // instead of starting a second take (A-02).
                 takeTask.cancel()
             } else {
+                isTakeInProgress = true
                 takeTask = Task {
                     await runTake(settings: settings, takes: takes)
                     takeTask = nil
+                    isTakeInProgress = false
                 }
             }
         case .countdown:
@@ -536,14 +543,17 @@ final class CameraModel {
         let (stream, continuation) = AsyncStream<Double>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let progressTask = followProgress(stream, plan: plan, soundCues: settings.playsSoundCuesDuringRecording)
         let angle = Double(captureCoordinator?.videoRotationAngleForHorizonLevelCapture ?? 90)
+        var recorded: URL?
         do {
             let take = try await service.record(plan: plan, rotationAngle: angle, progress: continuation)
+            recorded = take.url
             progressTask.cancel()
             phase = .saving
             try await save(take, plan: plan, settings: settings, takes: takes)
         } catch {
             progressTask.cancel()
             lastTakeFailed = true
+            if let recorded { TemporaryTakes.remove(recorded) }  // not kept when saving failed (AB-06)
             #if DEBUG
             await TakeLog.append(failure: error, plan: plan)
             #endif
@@ -592,6 +602,7 @@ final class CameraModel {
     }
 
     func switchCamera() async {
+        guard canEditShot else { return }  // not while a take is prepared (AB-01)
         if isTorchOn { await toggleTorch() }
         await configure(position: position == .back ? .front : .back)
     }
@@ -644,6 +655,8 @@ final class CameraModel {
             await applyStabilizationForFormat()
             status = .running
             await installCameraControls()
+        } catch CaptureError.keptPreviousCamera {
+            // The new camera could not connect; the one in use carries on (AB-05).
         } catch {
             status = .failed
         }
@@ -717,8 +730,9 @@ final class CameraModel {
         }
     }
 
-    /// Idle and no take being prepared: the shot's settings may change.
-    private var canEditShot: Bool { phase == .idle && takeTask == nil }
+    /// Idle and no take being prepared: the shot's settings may change, and the screen shows
+    /// the controls that change them (AB-01).
+    var canEditShot: Bool { phase == .idle && !isTakeInProgress }
 
     private func applyZoom(_ factor: Double, smoothly: Bool = false) async {
         let applied = smoothly ? try? await service.rampZoom(to: factor) : try? await service.setZoom(factor)

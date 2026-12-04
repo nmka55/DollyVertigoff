@@ -6,6 +6,8 @@ nonisolated enum CaptureError: Error {
     case cannotAddInput
     case cannotAddOutput
     case alreadyRecording
+    /// The new camera could not be connected; the one in use was kept (AB-05).
+    case keptPreviousCamera
 }
 
 /// Result of a finished take.
@@ -113,20 +115,26 @@ actor CaptureService {
         }
         guard let device else { throw CaptureError.noCamera }
         let input = try AVCaptureDeviceInput(device: device)
-        lensMultiplier = multiplier
-        zoomRangeCache = nil
 
         defer { keepHapticsWithMicrophone() }  // runs after the commit below (D-151)
         session.beginConfiguration()
         defer { session.commitConfiguration() }
-        if let videoInput {
-            session.removeInput(videoInput)
-            self.videoInput = nil
-        }
+        let previous = videoInput
+        if let previous { session.removeInput(previous) }
         session.sessionPreset = .high  // a starting point; applyFormat sets the chosen format (D-034)
-        guard session.canAddInput(input) else { throw CaptureError.cannotAddInput }
+        guard session.canAddInput(input) else {
+            // Keep the camera that worked rather than none (AB-05).
+            if let previous, session.canAddInput(previous) {
+                session.addInput(previous)
+                throw CaptureError.keptPreviousCamera
+            }
+            videoInput = nil
+            throw CaptureError.cannotAddInput
+        }
         session.addInput(input)
         videoInput = input
+        lensMultiplier = multiplier
+        zoomRangeCache = nil
         videoPosition = position
         releaseLensLock(of: device)  // a lock left from a failed release never outlives a reconnect (P-07)
         if !session.outputs.contains(movieOutput) {
@@ -505,7 +513,9 @@ actor CaptureService {
         }
     }
 
-    func setExposure(_ setting: ExposureSetting) throws {
+    /// Applies an exposure setting; returns it as applied, inside what the camera allows.
+    @discardableResult
+    func setExposure(_ setting: ExposureSetting) throws -> ExposureSetting {
         guard let device = videoInput?.device else { throw CaptureError.noCamera }
         try device.lockForConfiguration()
         defer { device.unlockForConfiguration() }
@@ -514,14 +524,22 @@ actor CaptureService {
             if device.isExposureModeSupported(.continuousAutoExposure) { device.exposureMode = .continuousAutoExposure }
             let clamped = min(max(Float(bias), device.minExposureTargetBias), device.maxExposureTargetBias)
             device.setExposureTargetBias(clamped, completionHandler: nil)
+            return .auto(bias: Double(clamped))
         case .locked:
             if device.isExposureModeSupported(.locked) { device.exposureMode = .locked }
+            return setting
         case .manual(let iso, let seconds):
-            guard device.isExposureModeSupported(.custom) else { return }
+            guard device.isExposureModeSupported(.custom) else { return setting }
             let format = device.activeFormat
             let clampedISO = min(max(Float(iso), format.minISO), format.maxISO)
-            let duration = CMTime(seconds: seconds, preferredTimescale: 1_000_000)
-            device.setExposureModeCustom(duration: duration, iso: clampedISO, completionHandler: nil)
+            // Within this format's range and one frame, so a format change never lowers the
+            // frame rate or passes a duration the camera rejects (AB-02).
+            let shortest = format.minExposureDuration.seconds
+            let oneFrame = device.activeVideoMinFrameDuration.seconds
+            let longest = max(shortest, min(format.maxExposureDuration.seconds, oneFrame > 0 ? oneFrame : .infinity))
+            let clampedSeconds = min(max(seconds, shortest), longest)
+            device.setExposureModeCustom(duration: CMTime(seconds: clampedSeconds, preferredTimescale: 1_000_000), iso: clampedISO, completionHandler: nil)
+            return .manual(iso: Double(clampedISO), seconds: clampedSeconds)
         }
     }
 
@@ -602,6 +620,7 @@ actor CaptureService {
                         let finishedAt = CACurrentMediaTime()
                         let timings = await self?.finishTimeline(take: take) ?? TakeTimings()
                         if let error, !RecordingDelegate.finishedSuccessfully(error) {
+                            TemporaryTakes.remove(url)  // a failed take leaves no file behind (AB-06)
                             continuation.resume(throwing: error)
                         } else {
                             continuation.resume(returning: RecordedTake(

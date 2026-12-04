@@ -244,6 +244,23 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] Docs (D-147, D-148, L-29)
 - [x] Tests 107/107 (unit + UI), clean Release build, installed on the 17e
 
+## Now: Session 45b, Audit 12 (2026-12-05)
+
+Owner: "Then do another code analysis checking all the things i told from previous sessions".
+
+- [x] Requirements since Audit 11 (Sessions 44–45) against the code
+- [x] Warnings (Debug, Release), static analyzer, Thread Sanitizer
+- [x] Secrets and personal data: tree, whole git history, media
+- [x] Privacy manifest, Info.plist, private APIs, network code, DEBUG code absent from Release
+- [x] iOS 26: every API available (compiler), no deprecated calls
+- [x] Dead code and leftovers
+- [x] Readability: long functions, nesting, file sizes
+- [x] Comments follow D-156 (new code too)
+- [x] Apple rules: HIG (tap targets, Large Content Viewer, Reduce Motion, VoiceOver) for the new screens
+- [x] Manual read: concurrency in the new code
+- [x] Security review; code review (high) over the whole app
+- [x] Fix findings AB-01 to AB-06; full tests 109/109, Release build, installed; docs; commit and push
+
 ## Now: Session 45, How to Film, gallery swipe, design files, Audit 12 (2026-12-04)
 
 - [x] ChatGPT prompts for the mascot and four videos

@@ -7,6 +7,52 @@ finding is fixed.
 
 ---
 
+## Audit 12: 2026-12-05 (Session 45), after How to Film and the gallery swipe
+
+Owner: "Then do another code analysis checking all the things i told from previous sessions".
+Same checklist as Audits 1, 6 and 11 (D-108), with readability, comments (D-156), Apple rules
+and iOS 26.
+
+### Requirements since Audit 11
+
+| Request | Status |
+|---|---|
+| App Store screenshots, three sizes (D-158) | ✅ only these are uploaded (D-162) |
+| Header, search image, app preview (D-158, D-159) | made; not uploaded (owner: too soft) |
+| "?" button and How to Film with Pip and Toffee; intro on the same steps (D-160) | ✅ audited, four pages |
+| Swipe down closes the past-takes viewer (D-161) | ✅ built; device check by the owner |
+| Art, original videos, old intro videos and screenshots in the repo (D-162) | ✅ `Design/` |
+
+### Checks
+
+| Check | Result |
+|---|---|
+| Compiler warnings, Debug and Release | ✅ zero |
+| Static analyzer | ✅ no issues |
+| Thread Sanitizer (unit tests) | ✅ 103/103, no races |
+| Secrets and personal data: tree, whole history, new media | ✅ none (only the iOS "Screenshot" XMP note and a VLC encoder tag) |
+| Private or dynamic APIs, network code, DEBUG code in Release | ✅ none |
+| iOS 26 | ✅ one `#available(iOS 27)` with an iOS 26 path; zoom transition is iOS 18 |
+| Dead code | ✅ only system-called names |
+| Readability | the DEBUG launch flags moved out of the camera screen's `body` into `DebugLaunchHooks` (114 → 101 lines, a flat list) |
+| Comments (D-156) | one new "owner" mention removed |
+| HIG on the new screens | ✅ 47 pt "?" with label and Large Content Viewer; How to Film scales with the text size, follows Reduce Motion, audit passes |
+| Security review (a153261 → now) | ✅ no findings |
+| Code review (high), whole app | 6 findings, all older than this session (below) |
+
+### Findings
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| AB-01 | Pre-existing | While a take was being prepared (permissions, One Lens lock), flip, gallery, Settings and "?" stayed on screen; flipping changed the camera under the take, the gallery stopped the session under the countdown | Fixed: the model publishes `isTakeInProgress`; the screen hides those controls while a take is prepared or running; `switchCamera` is blocked; the zoom dial resets then |
+| AB-02 | Pre-existing | A manual shutter was re-applied after a format change without fitting the new format: a lower frame rate, or an exception the app cannot catch | Fixed: limited to the format's range and one frame; the model keeps the value applied |
+| AB-03 | Pre-existing | A zoom could be stored into the other marker if Start/End changed during the zoom's await | Fixed: the marker is read before the await |
+| AB-04 | Pre-existing | A tap, hold or sun drag on the picture during a take reset manual focus and exposure to auto mid-shot | Fixed: ignored during a take, like every other control (D-163) |
+| AB-05 | Pre-existing | If a new camera could not be connected, the old one had already been removed: no camera at all | Fixed: the old input is put back and the camera carries on |
+| AB-06 | Pre-existing | A take that failed to record or to save stayed in the temporary folder until the next launch | Fixed: its file is removed |
+
+---
+
 ## Audit 11: 2026-12-04 (Session 43), third full analysis before pushing
 
 Owner: "do the code analysis again just like prevous2 times, check for everything i said also

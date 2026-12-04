@@ -53,6 +53,9 @@ camera" in the past-takes viewer.
 - **Gallery (D-161):** Apple's zoom transition from the thumbnail; swipe down closes it.
 - **Design files (D-162):** `Design/` with a README; the four images were recovered from
   the conversation (pasted, not on disk) at 1254² and 1774 × 887.
+- **Pushed** `28d5bfb`. Then **Audit 12** (AUDIT_LOG): all checks clean; the code review
+  found six older bugs (AB-01 to AB-06), all fixed; D-163 records the two behaviour changes
+  (controls hidden while a take is prepared; no preview touches during a take).
 
 ---
 

@@ -44,7 +44,8 @@ struct CameraScreen: View {
     private var isLive: Bool { model.status == .running }
     /// The Camera Control's overlay fills the screen: only the shutter stays (HIG [S-18], D-111).
     private var isOverlayShown: Bool { model.isCameraControlFullscreen }
-    private var isIdle: Bool { model.phase == .idle }
+    /// No take being prepared or running (AB-01).
+    private var isIdle: Bool { model.canEditShot }
     /// A card is on screen; the bottom controls step aside for it (D-104).
     private var isCardShown: Bool { openCard != nil && isLive && isIdle }
     /// The shot controls show: camera live, no take running, no Camera Control overlay.
@@ -72,7 +73,7 @@ struct CameraScreen: View {
         }
         .fullScreenCover(isPresented: $isShowingGallery, onDismiss: reloadGallery) {
             // Apple's zoom transition: grows from the thumbnail, and a swipe down shrinks it back
-            // into it, like Photos (owner, D-161).
+            // into it, like Photos (D-161).
             TakeGalleryView(assets: galleryAssets)
                 .navigationTransition(.zoom(sourceID: "lastTake", in: galleryZoom))
         }
@@ -114,6 +115,7 @@ struct CameraScreen: View {
         // A take or a stopped camera removes the zoom control mid-drag, so its drag never ends;
         // the dial and cards are reset here (A-08, A-12).
         .onChange(of: model.phase) { _, _ in isZoomDialing = false }
+        .onChange(of: model.canEditShot) { _, _ in isZoomDialing = false }  // a take being prepared hides it too (AB-01)
         .onChange(of: isLive) { _, live in
             if !live {
                 isZoomDialing = false
@@ -145,20 +147,7 @@ struct CameraScreen: View {
         .onChange(of: model.zoomFactor) { _, _ in zoomChanged() }
         .animation(.easeInOut(duration: 0.3), value: isShowingQualityNote)
         #if DEBUG
-        // For accessibility audits and screenshots: launch with `-debugShowHowTo YES`.
-        .task {
-            if UserDefaults.standard.bool(forKey: "debugShowHowTo") { isShowingHowTo = true }
-        }
-        // For screenshot checks: launch with `-debugOpenCard countdown`.
-        .task(id: isLive) {
-            guard isLive, openCard == nil, let name = UserDefaults.standard.string(forKey: "debugOpenCard") else { return }
-            let kinds: [String: CameraCardKind] = ["countdown": .countdown, "duration": .duration, "lens": .lens, "format": .format, "controls": .controls]
-            // With `-debugOpenCard controls`, `-debugPanelTile exposure` opens that card in the panel.
-            if let tileName = UserDefaults.standard.string(forKey: "debugPanelTile") {
-                panelTile = ControlsPanel.Tile.allCases.first { "\($0)" == tileName }
-            }
-            openCard = kinds[name]
-        }
+        .modifier(DebugLaunchHooks(isLive: isLive, openCard: $openCard, panelTile: $panelTile, isShowingHowTo: $isShowingHowTo))
         #endif
         .onChange(of: openCard) { _, card in
             if card == .controls { ControlsTip().invalidate(reason: .actionPerformed) }
@@ -686,5 +675,33 @@ struct CameraScreen: View {
     CameraScreen()
         .environment(AppSettings.preview())
         .environment(TakeLibrary(defaults: UserDefaults(suiteName: "DollyVertigoff.preview") ?? .standard))
+}
+#endif
+
+#if DEBUG
+/// Launch flags for screenshot checks and accessibility audits, DEBUG builds only:
+/// `-debugShowHowTo YES` opens How to Film; `-debugOpenCard countdown|duration|lens|format|controls`
+/// opens that card once the camera runs, and with `controls`, `-debugPanelTile exposure` opens
+/// that card in the panel.
+private struct DebugLaunchHooks: ViewModifier {
+    let isLive: Bool
+    @Binding var openCard: CameraCardKind?
+    @Binding var panelTile: ControlsPanel.Tile?
+    @Binding var isShowingHowTo: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .task {
+                if UserDefaults.standard.bool(forKey: "debugShowHowTo") { isShowingHowTo = true }
+            }
+            .task(id: isLive) {
+                guard isLive, openCard == nil, let name = UserDefaults.standard.string(forKey: "debugOpenCard") else { return }
+                let kinds: [String: CameraCardKind] = ["countdown": .countdown, "duration": .duration, "lens": .lens, "format": .format, "controls": .controls]
+                if let tileName = UserDefaults.standard.string(forKey: "debugPanelTile") {
+                    panelTile = ControlsPanel.Tile.allCases.first { "\($0)" == tileName }
+                }
+                openCard = kinds[name]
+            }
+    }
 }
 #endif
