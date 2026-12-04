@@ -1,20 +1,31 @@
 import SwiftUI
 
-/// Shows the first-launch language choice until a language is picked, then the camera
-/// screen. The chosen language is applied through `interfaceLocale()`; sheets apply it
-/// again themselves (RESEARCH §8; spike result in DEVELOPMENT_LOG, Session 6).
+/// First launch (D-120, D-128): intro pages → permissions page → camera. Each step is
+/// remembered, so it shows once. The app is English only (D-128).
 struct RootView: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    enum Step: Equatable { case intro, permissions, camera }
+
+    private var step: Step {
+        if !settings.introCompleted { return .intro }
+        // Shown only if something has not been asked yet; a returning person whose
+        // permissions are already answered goes straight to the camera.
+        if !settings.permissionsStepCompleted, PermissionRequests.anyUndetermined { return .permissions }
+        return .camera
+    }
 
     var body: some View {
         Group {
-            if settings.language == nil {
-                LanguageSelectionView()
-            } else {
-                CameraScreen()
+            switch step {
+            case .intro: IntroView { settings.introCompleted = true }
+            case .permissions: PermissionsView { settings.permissionsStepCompleted = true }
+            case .camera: CameraScreen()
             }
         }
-        .interfaceLocale()
+        .transition(.opacity)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: step)
     }
 }
 
@@ -25,9 +36,3 @@ struct RootView: View {
 }
 #endif
 
-#if DEBUG  // previews use debug-only sample settings (AppSettings.preview)
-#Preview("Mongolian") {
-    RootView()
-        .environment(AppSettings.preview(language: .mongolian))
-}
-#endif

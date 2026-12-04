@@ -55,6 +55,34 @@ nonisolated enum CameraCatalog {
         return nil
     }
 
+    // MARK: Lenses (D-129)
+
+    /// The lenses of the back camera when it has more than one; empty otherwise (single-lens
+    /// phones such as the iPhone 17e, and the selfie camera, get no lens choice).
+    static func lensOptions() -> [LensOption] {
+        guard let camera = bestDevice(for: .back), camera.isVirtualDevice else { return [] }
+        return LensMath.options(
+            kinds: camera.constituentDevices.map { lensKind($0.deviceType) },
+            displayMultiplier: Double(camera.displayVideoZoomFactorMultiplier),
+            switchOverFactors: camera.virtualDeviceSwitchOverVideoZoomFactors.map(\.doubleValue)
+        )
+    }
+
+    /// The one physical lens behind a choice, taken from the multi-lens camera.
+    static func lensDevice(_ choice: LensChoice) -> AVCaptureDevice? {
+        guard choice != .auto, let camera = bestDevice(for: .back), camera.isVirtualDevice else { return nil }
+        return camera.constituentDevices.first { lensKind($0.deviceType) == choice }
+    }
+
+    static func lensKind(_ type: AVCaptureDevice.DeviceType) -> LensChoice? {
+        switch type {
+        case .builtInUltraWideCamera: .ultraWide
+        case .builtInWideAngleCamera: .wide
+        case .builtInTelephotoCamera: .telephoto
+        default: nil
+        }
+    }
+
     static var hasAnyCamera: Bool {
         bestDevice(for: .back) != nil || bestDevice(for: .front) != nil
     }
@@ -85,31 +113,38 @@ nonisolated enum CameraCatalog {
         }
     }
 
-    /// The zoom range the app offers: what the camera allows right now, capped at Apple's
-    /// recommended range for the active format, the range the Camera app and the system zoom
-    /// slider use (D-105, owner: "cap the maximum zoom"). Apple lists "Digital zoom up to 6x"
-    /// for video on the iPhone 17e [S-42]; the device reports 123.75 as its raw maximum [S-40].
-    static func zoomRange(of device: AVCaptureDevice) -> ClosedRange<Double> {
+    /// The zoom range the app offers: what the camera allows, capped at Apple's recommended
+    /// range for the active format, as the Camera app does (D-105, [S-42]). `lensMultiplier`:
+    /// for one lens used alone, the zoom it is labelled with (D-129).
+    static func zoomRange(of device: AVCaptureDevice, lensMultiplier: Double? = nil) -> ClosedRange<Double> {
         let lower = Double(device.minAvailableVideoZoomFactor)
         var upper = Double(device.maxAvailableVideoZoomFactor)
-        if let cap = recommendedMaximum(for: device) {
+        if let cap = recommendedMaximum(for: device, lensMultiplier: lensMultiplier) {
             upper = min(upper, cap)
         }
         return lower...max(lower, upper)
     }
 
-    /// Apple's recommended maximum for the active format. The selfie camera has none on the
-    /// iPhone 17e [S-46]; it then stops at the same shown zoom as the back camera, read from
-    /// the back camera's format of the same size (owner, Q-39 → D-109). `nil` only when
-    /// neither camera has a recommendation; then the camera's own limit applies.
-    static func recommendedMaximum(for device: AVCaptureDevice) -> Double? {
-        if let range = device.activeFormat.systemRecommendedVideoZoomRange {
-            return Double(range.upperBound)
-        }
-        guard device.position == .front, let back = bestDevice(for: .back) else { return nil }
-        // The back formats most like the selfie camera's: same size, then same top frame rate,
-        // then not binned. High-frame-rate and binned formats can recommend much less (B-03).
-        let active = device.activeFormat
+    /// Apple's recommended maximum for the active format. A selfie camera without one stops at
+    /// the back camera's limit for the same size (D-109, [S-46]). `nil` when neither has one.
+    static func recommendedMaximum(for device: AVCaptureDevice, lensMultiplier: Double? = nil) -> Double? {
+        let own = device.activeFormat.systemRecommendedVideoZoomRange.map { Double($0.upperBound) }
+        // The back camera's limit also caps one back lens used alone (D-133) and a selfie
+        // camera without its own recommendation (D-109).
+        let usesBackLimit = lensMultiplier != nil || (device.position == .front && own == nil)
+        guard usesBackLimit, let back = bestDevice(for: .back), back.uniqueID != device.uniqueID,
+              let backMaximum = matchingRecommendedMaximum(on: back, like: device.activeFormat) else { return own }
+        let cameraApp = ZoomCap.matchingShownZoom(
+            backMaximum: backMaximum,
+            backDisplayMultiplier: Double(back.displayVideoZoomFactorMultiplier),
+            displayMultiplier: lensMultiplier ?? Double(device.displayVideoZoomFactorMultiplier)
+        )
+        return ZoomCap.lensAloneMaximum(own: own, cameraApp: cameraApp)
+    }
+
+    /// The back camera's recommended maximum for the formats most like `active` (same size,
+    /// frame rate, not binned), taking the lowest so the cap is never looser (B-03).
+    private static func matchingRecommendedMaximum(on back: AVCaptureDevice, like active: AVCaptureDevice.Format) -> Double? {
         let size = CMVideoFormatDescriptionGetDimensions(active.formatDescription)
         let sameSize = back.formats.filter {
             let other = CMVideoFormatDescriptionGetDimensions($0.formatDescription)
@@ -118,30 +153,26 @@ nonisolated enum CameraCatalog {
         let sameRate = sameSize.filter { abs(topFrameRate($0) - topFrameRate(active)) < 0.5 }
         let candidates = sameRate.isEmpty ? sameSize : sameRate
         let unbinned = candidates.filter { !$0.isVideoBinned }
-        // The lowest of what is left, so the cap is never looser than the back camera's own.
-        let backMaximum = (unbinned.isEmpty ? candidates : unbinned)
+        let maximum = (unbinned.isEmpty ? candidates : unbinned)
             .compactMap { $0.systemRecommendedVideoZoomRange?.upperBound }.min()
             ?? back.activeFormat.systemRecommendedVideoZoomRange?.upperBound
-        guard let backMaximum else { return nil }
-        return ZoomCap.matchingShownZoom(
-            backMaximum: Double(backMaximum),
-            backDisplayMultiplier: Double(back.displayVideoZoomFactorMultiplier),
-            displayMultiplier: Double(device.displayVideoZoomFactorMultiplier)
-        )
+        return maximum.map { Double($0) }
     }
 
     private static func topFrameRate(_ format: AVCaptureDevice.Format) -> Double {
         format.videoSupportedFrameRateRanges.map(\.maxFrameRate).max() ?? 0
     }
 
-    static func descriptor(for device: AVCaptureDevice, position: CameraPosition) -> CameraDescriptor {
+    /// `lensMultiplier`: for one lens used alone, the zoom it is labelled with, worked out
+    /// from the multi-lens camera, so its buttons read 5× rather than 1× (D-129).
+    static func descriptor(for device: AVCaptureDevice, position: CameraPosition, lensMultiplier: Double? = nil) -> CameraDescriptor {
         CameraDescriptor(
             uniqueID: device.uniqueID,
             position: position,
             deviceType: device.deviceType.rawValue,
             switchOverFactors: device.virtualDeviceSwitchOverVideoZoomFactors.map(\.doubleValue),
-            displayMultiplier: Double(device.displayVideoZoomFactorMultiplier),
-            zoomRange: zoomRange(of: device),
+            displayMultiplier: lensMultiplier ?? Double(device.displayVideoZoomFactorMultiplier),
+            zoomRange: zoomRange(of: device, lensMultiplier: lensMultiplier),
             secondaryNativeFactors: device.activeFormat.secondaryNativeResolutionZoomFactors.map { Double($0) },
             hasTorch: device.hasTorch,
             upscaleThreshold: Double(device.activeFormat.videoZoomFactorUpscaleThreshold)

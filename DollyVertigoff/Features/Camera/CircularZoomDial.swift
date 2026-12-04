@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// The circular zoom dial shown while swiping or holding on the zoom buttons, like the
-/// Camera app (D-097): a dark disc whose ticks slide round the arc under a fixed yellow
-/// pointer, with the current zoom in yellow. The dial only draws; the drag is handled by
-/// `ZoomControl`, which moves the zoom by the same amount the ticks move under the finger.
+/// The circular zoom dial, like the Camera app's (D-097): ticks slide round the arc under a
+/// fixed yellow pointer. It only draws; `ZoomControl` handles the drag.
 struct CircularZoomDial: View {
     /// Current zoom in device units.
     let zoom: Double
@@ -11,8 +9,7 @@ struct CircularZoomDial: View {
     let zoomRange: ClosedRange<Double>
     let presets: [ZoomPreset]
 
-    /// Measured from the owner's screenshot: the disc's edge drops ~123 pt over half the
-    /// screen width, so r ≈ 215 pt; "2" sits ~35° from "1", matching 130 pt per doubling.
+    /// Measured from the Camera app: r ≈ 215 pt, and 130 pt of arc per doubling of zoom.
     static let radius: CGFloat = 215
     /// The disc's top edge sits this far below the top of the view; the pointer hangs inside it.
     static let topMargin: CGFloat = 8
@@ -41,8 +38,7 @@ struct CircularZoomDial: View {
                 tick.move(to: point(centre, outer, angle))
                 tick.addLine(to: point(centre, inner, angle))
                 context.stroke(tick, with: .color(.white.opacity(major ? 0.95 : 0.45)), lineWidth: major ? 2 : 1)
-                // Numbers near the pointer would sit under the yellow value, so the Camera
-                // app leaves them out there (owner's screenshot); so does this dial.
+                // No numbers near the pointer, under the yellow value, as in the Camera app.
                 if major, abs(angle) > 0.2 {
                     let at = point(centre, inner - 16, angle)
                     var label = context
@@ -78,8 +74,7 @@ struct CircularZoomDial: View {
         CGPoint(x: centre.x + radius * CGFloat(sin(angle)), y: centre.y - radius * CGFloat(cos(angle)))
     }
 
-    /// Ten fine ticks per doubling (1, 1.1, 1.2 … 1.9, then 2, 2.2 … ), like the Camera app's
-    /// dial in the owner's screenshot; display values, inside the range.
+    /// Ten fine ticks per doubling (1, 1.1 … 1.9, then 2, 2.2 …), like the Camera app's dial.
     private var tickValues: [Double] {
         var values: [Double] = []
         for exponent in -3...8 {

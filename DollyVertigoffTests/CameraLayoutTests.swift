@@ -2,7 +2,7 @@ import SwiftUI
 import Testing
 @testable import DollyVertigoff
 
-/// D-102: positions measured from the owner's iOS 27 Camera screenshot (390 × 844 pt).
+/// D-102: positions measured from the Camera app on a 390 × 844 pt iPhone.
 struct CameraLayoutTests {
     private func iPhone(top: CGFloat) -> CameraLayout {
         CameraLayout(
@@ -59,8 +59,8 @@ struct CameraLayoutTests {
     }
 }
 
-/// Every iPhone and iPad screen iOS 18 runs on, portrait and (iPad) landscape, with the
-/// status bar shown or hidden. Sizes are Apple's published points; the safe-area insets are
+/// Every iPhone and iPad screen size since iOS 18 (more than iOS 26 needs), portrait and
+/// (iPad) landscape, with the status bar shown or hidden. Sizes are Apple's published points; the safe-area insets are
 /// typical values for each family (approximate: the layout must hold for any of them).
 struct CameraLayoutAllScreensTests {
     struct Screen: CustomTestStringConvertible, Sendable {

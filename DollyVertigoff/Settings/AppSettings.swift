@@ -6,24 +6,20 @@ import Observation
 @Observable
 final class AppSettings {
     private enum Key {
-        static let language = "appLanguage"
         static let opensPreviewAfterCapture = "opensPreviewAfterCapture"
         static let playsSoundCuesDuringRecording = "playsSoundCuesDuringRecording"
         static let shotDuration = "shotDurationSeconds"
         static let countdown = "countdownSeconds"
         static let formatSelections = "formatSelections"
         static let frameGuidance = "frameGuidance"
-        static let outlineColor = "outlineColor"
-        static let outlineWidth = "outlineWidthPixels"
-        static let outlineOpacity = "outlineOpacity"
+        static let introCompleted = "introCompleted"
+        static let permissionsStepCompleted = "permissionsStepCompleted"
+        static let lensChoice = "lensChoice"
+        static let lensSwitching = "lensSwitching"
+        static let stabilizationChoice = "stabilizationChoice"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
-
-    /// `nil` until the person picks a language on the first-launch screen (D-004).
-    var language: AppLanguage? {
-        didSet { defaults.set(language?.rawValue, forKey: Key.language) }
-    }
 
     /// Show the preview sheet right after a take. On by default (D-030, D-040).
     var opensPreviewAfterCapture: Bool {
@@ -51,49 +47,52 @@ final class AppSettings {
         didSet { defaults.set(try? JSONEncoder().encode(formatSelections), forKey: Key.formatSelections) }
     }
 
-    /// What stays on screen during a take: nothing, the first frame semi-transparent, or its
-    /// outline (D-080). Default: object outline (D-085, owner).
+    /// The guide over the camera picture (D-080, D-145): Rule of Thirds by default; the
+    /// first-frame guides only count while stabilization is off (`FrameGuidance.effective`).
     var frameGuidance: FrameGuidance {
         didSet { defaults.set(frameGuidance.rawValue, forKey: Key.frameGuidance) }
     }
 
-    /// Outline look, shown in Settings when Object Outline is selected (D-100).
-    var outlineColor: OutlineColor {
-        didSet { defaults.set(outlineColor.rawValue, forKey: Key.outlineColor) }
+    /// The first-launch intro pages were seen or skipped (D-120).
+    var introCompleted: Bool {
+        didSet { defaults.set(introCompleted, forKey: Key.introCompleted) }
     }
 
-    /// 3–11 screen pixels in steps of 2 (D-100, AUDIT_LOG A-09).
-    var outlineWidthPixels: Int {
-        didSet { defaults.set(outlineWidthPixels, forKey: Key.outlineWidth) }
+    /// The permissions page was shown and answered (D-120).
+    var permissionsStepCompleted: Bool {
+        didSet { defaults.set(permissionsStepCompleted, forKey: Key.permissionsStepCompleted) }
     }
 
-    /// 0.2–1 (D-100).
-    var outlineOpacity: Double {
-        didSet { defaults.set(outlineOpacity, forKey: Key.outlineOpacity) }
+    /// The back lens: Auto (the camera picks) or one lens alone (D-129). Only offered on
+    /// phones with more than one back lens.
+    var lensChoice: LensChoice {
+        didSet { defaults.set(lensChoice.rawValue, forKey: Key.lensChoice) }
     }
 
-    static let outlineOpacityRange: ClosedRange<Double> = 0.2...1
+    /// With the lens on Auto: switch lenses during a take, or stay on one (D-129).
+    var lensSwitching: LensSwitching {
+        didSet { defaults.set(lensSwitching.rawValue, forKey: Key.lensSwitching) }
+    }
+
+    /// The stabilization picked in the controls panel; nil means the strongest the format
+    /// supports (D-146). Kept across camera flips and relaunches (S-05).
+    var stabilizationChoice: StabilizationOption? {
+        didSet { defaults.set(stabilizationChoice?.rawValue, forKey: Key.stabilizationChoice) }
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        language = defaults.string(forKey: Key.language).flatMap(AppLanguage.init(rawValue:))
         opensPreviewAfterCapture = defaults.object(forKey: Key.opensPreviewAfterCapture) as? Bool ?? true
         playsSoundCuesDuringRecording = defaults.object(forKey: Key.playsSoundCuesDuringRecording) as? Bool ?? false
         shotDuration = (defaults.object(forKey: Key.shotDuration) as? Double).map(ShotDuration.init(snapping:)) ?? .standard
         countdown = (defaults.object(forKey: Key.countdown) as? Int).flatMap(CountdownOption.init(rawValue:)) ?? .standard
-        frameGuidance = defaults.string(forKey: Key.frameGuidance).flatMap(FrameGuidance.init(rawValue:)) ?? .outline
-        outlineColor = defaults.string(forKey: Key.outlineColor).flatMap(OutlineColor.init(rawValue:)) ?? .green
-        outlineWidthPixels = (defaults.object(forKey: Key.outlineWidth) as? Int).map(OutlineStyle.drawableWidth)
-            ?? OutlineStyle.defaultWidth
-        outlineOpacity = (defaults.object(forKey: Key.outlineOpacity) as? Double).map {
-            min(max($0, AppSettings.outlineOpacityRange.lowerBound), AppSettings.outlineOpacityRange.upperBound)
-        } ?? 0.9
+        frameGuidance = defaults.string(forKey: Key.frameGuidance).flatMap(FrameGuidance.init(rawValue:)) ?? .standard
+        introCompleted = defaults.bool(forKey: Key.introCompleted)
+        permissionsStepCompleted = defaults.bool(forKey: Key.permissionsStepCompleted)
+        stabilizationChoice = (defaults.object(forKey: Key.stabilizationChoice) as? Int).flatMap(StabilizationOption.init(rawValue:))
+        lensChoice = defaults.string(forKey: Key.lensChoice).flatMap(LensChoice.init(rawValue:)) ?? .auto
+        lensSwitching = defaults.string(forKey: Key.lensSwitching).flatMap(LensSwitching.init(rawValue:)) ?? .auto
         formatSelections = defaults.data(forKey: Key.formatSelections)
             .flatMap { try? JSONDecoder().decode([String: FormatSelection].self, from: $0) } ?? [:]
-    }
-
-    /// The locale the interface uses: the chosen language with the phone's region settings.
-    var interfaceLocale: Locale {
-        (language ?? .preselected).locale()
     }
 }

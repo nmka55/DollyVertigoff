@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Which card is open. Every card opens at the bottom of the screen, in one place (D-096).
 enum CameraCardKind: Equatable {
-    case countdown, duration, format, controls
+    case countdown, duration, lens, format, controls
 }
 
 /// A top-bar control: a bare SF Symbol with, where useful, the current value under it, all
@@ -44,9 +44,8 @@ struct TopBarButton: View {
     }
 }
 
-/// Resolution names go through the string catalog like every other label (R5, AUDIT_LOG
-/// A-13), so the owner's translation pass sees them. Their keys ("720p", "HD", "4K") are
-/// added to the catalog by hand, because they come from data, not from a literal.
+/// Resolution names go through the String Catalog like every label (R5, A-13); their keys
+/// ("720p", "HD", "4K") are added by hand, since they come from data.
 enum FormatText {
     static func resolutionName(_ resolution: Resolution) -> Text {
         Text(LocalizedStringKey(resolution.label))
@@ -108,8 +107,7 @@ struct CountdownCard: View {
     }
 }
 
-/// DURATION card: the take length big, with − and + to change it in 0.5 s steps between
-/// 1 and 20 s (D-022, D-035, D-096).
+/// DURATION card: the take length and one slider from 1 to 20 s, in whole seconds (D-135).
 struct DurationCard: View {
     @Bindable var settings: AppSettings
     let close: () -> Void
@@ -118,44 +116,76 @@ struct DurationCard: View {
     var body: some View {
         CameraCard(title: Text("Duration", comment: "Accessibility label of the take-duration control."), leading: .close(close)) {
             VStack(spacing: 12) {
-                HStack(spacing: 24) {
-                    stepButton(systemImage: "minus", label: Text("Shorter", comment: "Accessibility label of the button that shortens the take by half a second.")) {
-                        settings.shotDuration = ShotDuration(snapping: settings.shotDuration.seconds - ShotDuration.step)
-                    }
-                    .disabled(settings.shotDuration.seconds <= ShotDuration.range.lowerBound)
-                    Text(verbatim: ShotFormat.secondsText(settings.shotDuration.seconds, locale: locale))
-                        .font(CameraStyle.valueFont)
-                        .foregroundStyle(.white)
-                        .frame(minWidth: 120)
-                    stepButton(systemImage: "plus", label: Text("Longer", comment: "Accessibility label of the button that lengthens the take by half a second.")) {
-                        settings.shotDuration = ShotDuration(snapping: settings.shotDuration.seconds + ShotDuration.step)
-                    }
-                    .disabled(settings.shotDuration.seconds >= ShotDuration.range.upperBound)
+                CardBigValue(text: Text(verbatim: ShotFormat.secondsText(settings.shotDuration.seconds, locale: locale)))
+                    .accessibilityHidden(true)  // the slider speaks the value
+                // No `step:`: iOS draws a tick per step under the slider; the value snaps
+                // to whole seconds instead.
+                Slider(
+                    value: Binding(get: { settings.shotDuration.seconds }, set: { settings.shotDuration = ShotDuration(snapping: $0) }),
+                    in: ShotDuration.range
+                ) {
+                    Text("Duration", comment: "Accessibility label of the take-duration control.")
+                } minimumValueLabel: {
+                    Text(verbatim: ShotFormat.secondsText(ShotDuration.range.lowerBound, locale: locale))
+                } maximumValueLabel: {
+                    Text(verbatim: ShotFormat.secondsText(ShotDuration.range.upperBound, locale: locale))
                 }
-                .accessibilityElement(children: .contain)
-                .sensoryFeedback(.selection, trigger: settings.shotDuration)
+                .font(CameraStyle.footnoteFont.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .tint(CameraStyle.accent)
+                .sensoryFeedback(.selection, trigger: settings.shotDuration)  // a tick per second
+                .accessibilityValue(Text(verbatim: ShotFormat.secondsText(settings.shotDuration.seconds, locale: locale)))
                 .accessibilityAdjustableAction { direction in
                     let step = direction == .increment ? ShotDuration.step : -ShotDuration.step
                     settings.shotDuration = ShotDuration(snapping: settings.shotDuration.seconds + step)
                 }
-                Text("From 1 to 20 seconds, in half-second steps.", comment: "Footnote on the Duration card explaining the allowed take lengths.")
-                    .font(CameraStyle.footnoteFont)
-                    .foregroundStyle(.secondary)
+            }
+            .cardContentInsets()
+        }
+    }
+}
+
+/// LENS card (D-129): Auto, or one back lens alone, labelled like the Camera app's lens
+/// buttons; only on phones with more than one back lens. A chosen lens turns switching off.
+struct LensCard: View {
+    let model: CameraModel
+    let close: () -> Void
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let choice = model.lensChoice
+        CameraCard(title: Text("Lens", comment: "Top bar button and card title: which back lens the camera uses."), leading: .close(close)) {
+            CardValuePicker(
+                value: LensText.name(choice, options: model.lensOptions, locale: locale),
+                options: [(id: LensChoice.auto.rawValue, label: LensText.auto)]
+                    + model.lensOptions.map { (id: $0.choice.rawValue, label: Text(verbatim: ZoomPresets.label(forDisplayFactor: $0.displayFactor, locale: locale))) },
+                selectedID: choice.rawValue,
+                footnote: choice == .auto
+                    ? Text("The camera switches lenses as you zoom. Choosing a lens turns automatic lens switching off.", comment: "Footnote on the Lens card while the lens is Auto.")
+                    : Text("Automatic lens switching is off. The whole take uses this lens; zoom past it is digital.", comment: "Footnote on the Lens card while one lens is chosen.")
+            ) { id in
+                guard let new = LensChoice(rawValue: id) else { return }
+                Task { await model.selectLens(new) }
             }
         }
     }
+}
 
-    private func stepButton(systemImage: String, label: Text, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.title3.weight(.medium))
-                .foregroundStyle(.white)
-                .frame(width: 48, height: 48)
-                .background(Circle().fill(Color(white: 0.2)))
+enum LensText {
+    static var auto: Text { Text("Auto", comment: "Pro control option: automatic.") }
+
+    /// "Auto" or the lens's zoom, like "5×".
+    static func name(_ choice: LensChoice, options: [LensOption], locale: Locale) -> Text {
+        guard let option = options.first(where: { $0.choice == choice }) else { return auto }
+        return Text(verbatim: ZoomPresets.label(forDisplayFactor: option.displayFactor, locale: locale))
+    }
+
+    /// The same as a plain string, for the top-bar button's small value line.
+    static func shortName(_ choice: LensChoice, options: [LensOption], locale: Locale) -> String {
+        guard let option = options.first(where: { $0.choice == choice }) else {
+            return String(localized: "Auto", comment: "Pro control option: automatic.")
         }
-        .buttonStyle(.plain)
-        .buttonRepeatBehavior(.enabled)
-        .accessibilityLabel(label)
+        return ZoomPresets.label(forDisplayFactor: option.displayFactor, locale: locale)
     }
 }
 
@@ -170,9 +200,7 @@ enum ShotFormat {
     }
 
     static func countdownText(_ option: CountdownOption, locale: Locale) -> Text {
-        option == .off
-            ? Text("Off", comment: "Option that turns a feature off: no countdown, or no stabilization.")
-            : Text(verbatim: secondsText(Double(option.seconds), locale: locale))
+        Text(verbatim: secondsText(Double(option.seconds), locale: locale))
     }
 }
 
@@ -239,9 +267,8 @@ struct RecordingOverlay: View {
                     .accessibilityHidden(true)
             }
             if phase == .recording {
-                // The screen gives this overlay the straight part of the screen edge, inside
-                // the safe area (CameraLayout.barsTop/barsBottom), so the start of the drain
-                // is never hidden under a rounded corner (D-098, owner).
+                // Placed on the straight part of the screen edge (CameraLayout.barsTop/
+                // barsBottom), so no rounded corner hides the drain (D-098).
                 HStack {
                     DrainingBar(fraction: remainingFraction)
                     Spacer()

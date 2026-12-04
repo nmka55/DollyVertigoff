@@ -3,10 +3,8 @@ import Observation
 import Photos
 import UIKit
 
-/// The gallery's list of past takes (Stage 5.4; D-044, D-051, D-053): the app's own takes
-/// that still exist in Photos, newest first, and a thumbnail of the newest. A take deleted
-/// in Photos simply drops out. Read-only: sharing, deleting and editing happen in the Photos
-/// app (D-055).
+/// The app's own takes that still exist in Photos, newest first, with a thumbnail of the
+/// newest (D-044, D-110). Read-only; editing happens in Photos (D-055).
 @Observable
 final class TakeGallery {
     private(set) var assets: [PHAsset] = []

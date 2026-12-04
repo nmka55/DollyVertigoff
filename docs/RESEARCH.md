@@ -608,7 +608,7 @@ permission prompt exists.
 | RI-8 | Whether App Store Connect supports Mongolian metadata | Stage 8 |
 | RI-9 | LiDAR: can the LiDAR camera run alongside the multi-lens camera (`supportedMultiCamDeviceSets`)? How long does switching inputs between framing and recording take? Is depth reliable at typical shooting distances? | Stage 2 spike (device with LiDAR) |
 | RI-10 | How each aspect ratio and container is produced: **closed by D-034**: system-offered only, so no cropping and MOV only | — |
-| RI-11 | Haptics during audio recording: are they audible in the recorded audio when allowed? | Stage 3 device test |
+| RI-11 | Haptics during audio recording: are they audible in the recorded audio when allowed? | Stage 3 device test. Note (2026-12-04, D-151): the allow flag must be set after the capture configuration commit, or it is undone |
 | RI-12 | Locale distance formatting per region. **Done**: `DistanceFormattingTests` (D-059) | Stage 1 ✅ |
 | RI-13 | Name of the documented Info.plist key that stops iOS's automatic limited-Photos-access reminder (the Apple article mentions it; its page could not be found) | When convenient |
 | RI-14 | Does the session accept a video-data output next to the movie output on each test device (frame guidance, D-080)? Read from the take log (`frameGuide=… available=…`) | Stage 4 device check |

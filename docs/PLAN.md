@@ -25,7 +25,7 @@ Legend: ✅ done · 🔄 in progress · ⏳ not started · ⛔ blocked by an ope
 | F10 | User sets zoom level and camera lens | 2–3 |
 | F11 | If the zoom range needs a lens change during capture, make the transition seamless | 3 |
 | F12 | Pressing capture automatically zooms in or out over the chosen duration | 3 |
-| F13 | English and Mongolian, chosen on first launch | 1 |
+| F13 | ~~English and Mongolian, chosen on first launch~~ **Withdrawn: English only** (owner, 2026-12-03, D-128) | 1 |
 | F14 | Follow Apple's guidelines; use native libraries and UI | all |
 
 Added from the owner's answers (Session 2, 2026-12-02):
@@ -37,8 +37,8 @@ Added from the owner's answers (Session 2, 2026-12-02):
 | F17 | LiDAR distance (only on devices with LiDAR) shown at the bottom, above the capture button, in the phone's region units. No manual input | 2–3 | D-023 |
 | F18 | Lens-boundary question (switch with a hiccup vs. stay with lower quality) + a camera-screen control "switch automatically / stay on lens" | 3 | D-024 |
 | F19 | Record audio | 2 | D-025 |
-| F20 | iPhone + iPad, iOS 18+ | all | D-026 |
-| F21 | Language changeable in the app's Settings | 1 | D-028 |
+| F20 | iPhone + iPad, iOS 26+ (was 18+) | all | D-026, D-140 |
+| F21 | ~~Language changeable in the app's Settings~~ **Withdrawn** (D-128) | 1 | D-028 |
 | F22 | Auto-save every take to Photos | 5 | D-029 |
 | F23 | Settings toggle: open the preview after capture automatically | 5 | D-030 |
 | F24 | Controls fixed in portrait; icons rotate with the device; video follows the device orientation | 2 | D-031 |
@@ -50,11 +50,11 @@ Added from the owner's answers (Session 3, 2026-12-02):
 | # | Requirement | Stage | Decision |
 |---|---|---|---|
 | F27 | Format lists = exactly what the system offers; container MOV | 4 | D-034 |
-| F28 | Duration Stepper, 0.5 s steps, default 3 s | 3–4 | D-035 |
+| F28 | Duration slider only, whole seconds, default 3 s | 3–4 | D-035, D-130, D-135 |
 | F29 | While recording: semi-transparent progress bars on both sides that drain over the take; no other guidance; distance measured only before the take | 3 | D-036 |
 | F30 | Lens-boundary answer remembered; default "switch automatically" | 3 | D-037 |
 | F31 | Sound cues only in the countdown; Settings toggle "sound cues during recording" (off) | 3 | D-038 |
-| F32 | Countdown Off / 3 s (default) / 5 s / 10 s | 3 | D-039 |
+| F32 | Countdown 3 s (default) / 5 s / 10 s; no Off (D-131) | 3 | D-039, D-131 |
 | F33 | Pro manual controls in a retractable panel opened by a six-grid button | 4 | D-042 |
 | F34 | Preview is view-only | 5 | D-043 |
 | F35 | In-app gallery of past takes | 5 | D-044 |
@@ -70,7 +70,13 @@ Added from the owner's answers (Session 4, 2026-12-02):
 | F40 | Gallery reads past takes from Photos (Photos access; Limited is enough) | 5 | D-051 |
 | F41 | Six-grid button uses SF Symbol `square.grid.3x2` | 4 | D-052 |
 | F42 | Gallery opens like in Apple's Camera app (last-take thumbnail) | 5 | D-053 |
-| F43 | Language buttons in their own script: "English" / "Монгол" | 1 | D-054 |
+| F43 | ~~Language buttons in their own script~~ **Withdrawn** (D-128) | 1 | D-054 |
+| F44 | Default zooms: start on the highest lens button, end on 1× | 3 | D-129 |
+| F45 | Lens choice in the top bar (Auto or one lens), multi-lens phones only; turns lens switching off | 4 | D-129 |
+| F46 | Lens switching in the controls panel: Auto or One Lens | 4 | D-129 |
+| F47 | Flash button hidden while capturing | 3 | D-132 |
+| F48 | Guides in the controls panel: Rule of Thirds (default), Golden Ratio, Off; Outline and Transparent Frame only with stabilization Off; magenta, thin, 90% | 4 | D-145 |
+| F49 | Default stabilization: the strongest the format supports | 4 | D-146 |
 
 ---
 
@@ -84,7 +90,11 @@ Added from the owner's answers (Session 4, 2026-12-02):
   `LocalizationTests` passed; the built app contains `mn.lproj` and
   `PrivacyInfo.xcprivacy`.
 
-## Stage 1: App shell, language, settings, maths 🔄 (all tasks done; iOS 18 check pending)
+## Stage 1: App shell, language, settings, maths ✅ (the iOS 18 check fell away with D-140)
+
+> **Session 27 (D-128):** the language parts of this stage (1.1 spike, 1.2 language
+> screen, language in 1.4 Settings) were removed at the owner's request. The app is
+> English only. The text below is kept as history.
 
 **Unblocked.** English is preselected (D-045). The buttons read "English"
 and "Монгол", each in its own script and never translated (D-054). **Strings:** English only, each with a
@@ -284,7 +294,7 @@ Unblocked (Q-30 answered: D-052).
   the owner's screenshots (D-086, D-096); cards at the bottom (D-096, D-104);
   measured bottom-anchored layout (D-102); circular dial (D-097); one font set
   and aligned columns (D-103); outline colour/width/opacity (D-100); zoom cap at
-  Apple's recommended range (D-105, Q-39 for the selfie camera); walking guide
+  Apple's recommended range (D-105, Q-42 for the selfie camera); walking guide
   (D-106). First audit done (AUDIT_LOG, D-108). Device checks pending.
 
 ## Stage 5: Review sheet and export 🔄 (gallery built in Session 17; device check pending)
@@ -332,21 +342,24 @@ Unblocked (Q-30 answered: D-052).
 - 6.1 ✅ Volume buttons and Camera Control press = shutter; Camera Control
   zoom, Start/End and duration where the phone has one (D-111). Whether the
   17e has a Camera Control is read from the device report.
-- 6.2 ❓ Q-40 (Lock Screen launch needs an extension target).
+- 6.2 ❓ Q-43 (Lock Screen launch needs an extension target).
 - 6.3 ✅ Three first-use tips (D-113).
 - 6.4 ✅ Haptics for idle moments (D-112; RI-11 device check), Large Content
   Viewer, Reduce Motion, accessibility audit as a UI test (D-114). Landscape:
   iPad landscape covered by `CameraLayout` (D-102); iPhone stays portrait (D-031).
-- 6.5 ❓ Q-41 (smart assist now or after test takes).
+- 6.5 ❓ Q-44 (smart assist now or after test takes).
 - Not verified on the device yet: buttons, Camera Control, tips, haptics.
+- **Session 22 (owner request): first-launch onboarding** (D-120): intro pages,
+  language, permissions page; automatic stabilization by default (D-121). The
+  intro pictures come from the owner (Gemini); built-in animations stand in.
 
-## Stage 7: Quality pass ⏳
+## Stage 7: Quality pass 🔄 (audits 1–11 done; device matrix needs more iPhones)
 
 7.1 UI tests with a stand-in camera mode, so the flows run in the Simulator.
 7.2 Device matrix across lens configurations: single-lens, dual, triple, and
     front.
 7.3 Performance and thermal behaviour over repeated takes. Memory and leaks.
-7.4 Full pass in both languages. Light and dark mode where relevant.
+7.4 Full pass (English only since D-128). Light and dark mode where relevant.
     Accessibility audit.
 
 ## Stage 8: App Store release ⏳
@@ -357,9 +370,8 @@ Hosting decided: GitHub Pages or a similar free host (D-047).
 8.2 App icon (Icon Composer). Launch screen per the HIG. **Icon done in Session 20 (D-118); launch screen still to check.**
 8.3 Privacy policy and support URLs. Privacy label ("Data Not Collected" if
     still true). Final privacy manifest check.
-8.4 **The owner's Mongolian translation pass** of every string with Google
-    Gemini (D-048). Then screenshots from real devices (2.3.3), and metadata
-    in en, plus mn if App Store Connect supports it (RI-8).
+8.4 ~~The owner's Mongolian translation pass~~ (withdrawn, D-128). Screenshots
+    from real devices (2.3.3), and metadata in English.
 8.5 Remove all placeholder content (2.1). TestFlight. Submit.
 
 **Status (Session 21, 2026-12-03):**
@@ -367,9 +379,21 @@ Hosting decided: GitHub Pages or a similar free host (D-047).
   (D-119). The owner uploads it.
 - 8.1 ⏳ Re-read the "summary only" App Review sections before submitting.
 - 8.2 ✅ Icon (D-118). Launch screen: generated, plain (HIG: no text).
-- 8.3 ⏳ Privacy policy and support URLs (GitHub Pages, D-047) are **required**
-  in App Store Connect before review; privacy label "Data Not Collected"
-  (no data leaves the phone).
-- 8.4 ⏳ **Mongolian: 4 of 110 app texts and 0 of 3 permission texts translated**
-  (owner's pass, D-048). Fine for TestFlight; finish before submitting.
+- 8.3 🔄 Privacy policy and support pages published (D-122):
+  https://nmka55.github.io/DollyVertigoff/privacy.html and
+  https://nmka55.github.io/DollyVertigoff/support.html. **Still needed:** a
+  "Privacy Policy" link inside the app (5.1.1(i) [S-51]) and a new build.
+  Privacy label: "Data Not Collected".
+- 8.4 ✅ Translation pass no longer needed: English only (D-128). Screenshots ⏳ (owner).
 - 8.5 ✅ No placeholder content found (scan); debug-only code excluded from Release.
+
+**Status (Session 43, 2026-12-04):**
+- 8.3 ✅ "Privacy Policy" link inside the app (D-126). The live privacy page still mentions
+  the removed language setting; the fixed page waits in `site/` for the owner's OK to
+  republish.
+- 8.5 🔄 **Build 1.0 (3)** archived and opened in the Organizer for TestFlight public
+  testing (Session 42). The owner uploads it and fills in the test information; the first
+  external build goes through Beta App Review [S-53].
+- Audit 11 before pushing (readability, comments, Apple rules, iOS 26 APIs).
+- iOS 26: the minimum is 26.0 and every API used exists there (compiler check, zero
+  warnings). Not run on an iOS 26 Simulator: the owner chose compiler checks only.

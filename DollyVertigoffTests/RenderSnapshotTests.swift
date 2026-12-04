@@ -2,7 +2,7 @@ import SwiftUI
 import Testing
 @testable import DollyVertigoff
 
-/// Renders camera-screen pieces to PNGs for a visual check against the owner's iOS 27 Camera
+/// Renders camera-screen pieces to PNGs for a visual check against the iOS Camera app's
 /// screenshots (D-096). The camera itself cannot run in Simulator [S-11], so the pieces are
 /// rendered with sample values. Files go to SNAPSHOT_DIR (see `render`) or a temporary folder.
 @MainActor
@@ -30,7 +30,7 @@ struct RenderSnapshotTests {
                 CardOptionRow(label: Text(verbatim: "Frame Rate"), options: [("24", Text(verbatim: "24")), ("30", Text(verbatim: "30")), ("60", Text(verbatim: "60"))], selectedID: "60") { _ in }
                 CardOptionRow(label: Text(verbatim: "Color"), options: [("sdr", Text(verbatim: "SDR")), ("hdr", Text(verbatim: "HDR")), ("log", Text(verbatim: "Apple Log"))], selectedID: "log") { _ in }
                 CardOptionRow(label: Text(verbatim: "Codec"), options: [("hevc", Text(verbatim: "HEVC")), ("h264", Text(verbatim: "H.264")), ("prores", Text(verbatim: "ProRes 422 HQ"))], selectedID: "hevc") { _ in }
-                CardSliderRow(label: Text(verbatim: "Temperature"), value: 0.4, range: 0...1, valueText: "5200 K") { _ in }
+                CardBareSlider(label: Text(verbatim: "Temperature"), value: 0.4, range: 0...1, readout: "5200 K") { _ in }
             }
         }
         .padding(.horizontal, 8)
@@ -47,6 +47,41 @@ struct RenderSnapshotTests {
         #expect(FileManager.default.fileExists(atPath: try render("countdown", card).path(percentEncoded: false)))
     }
 
+    @Test func durationCard() throws {
+        let name = "RenderSnapshotTests.\(UUID().uuidString)"
+        let settings = AppSettings(defaults: UserDefaults(suiteName: name)!)
+        settings.shotDuration = ShotDuration(snapping: 4)
+        let card = DurationCard(settings: settings) {}.padding(.horizontal, 8)
+        #expect(FileManager.default.fileExists(atPath: try render("duration", card).path(percentEncoded: false)))
+    }
+
+    @Test func lensCards() throws {
+        let lens = CameraCard(title: Text(verbatim: "Lens"), leading: .close({})) {
+            CardValuePicker(value: Text(verbatim: "5×"),
+                            options: [("auto", Text(verbatim: "Auto")), ("uw", Text(verbatim: "0.5×")), ("w", Text(verbatim: "1×")), ("t", Text(verbatim: "5×"))],
+                            selectedID: "t",
+                            footnote: Text(verbatim: "Automatic lens switching is off. The whole take uses this lens; zoom past it is digital.")) { _ in }
+        }
+        let switching = CameraCard(title: Text(verbatim: "Lens Switching"), leading: .back({})) {
+            CardValuePicker(value: Text(verbatim: "Off"),
+                            options: [("auto", Text(verbatim: "Auto")), ("one", Text(verbatim: "One Lens"))],
+                            selectedID: nil,
+                            footnote: Text(verbatim: "Off while a lens is chosen in the top bar. Set the lens to Auto to use this."),
+                            isDisabled: true) { _ in }
+        }
+        let view = VStack(spacing: 16) { lens; switching }.padding(.horizontal, 8)
+        #expect(FileManager.default.fileExists(atPath: try render("lens", view).path(percentEncoded: false)))
+    }
+
+    @Test func guides() throws {
+        let size = CGSize(width: 195, height: 347)
+        let view = HStack(spacing: 0) {
+            GuideGrid(kind: .thirds).frame(width: size.width, height: size.height).background(Color(white: 0.25))
+            GuideGrid(kind: .goldenRatio).frame(width: size.width, height: size.height).background(Color(white: 0.25))
+        }
+        #expect(FileManager.default.fileExists(atPath: try render("guides", view).path(percentEncoded: false)))
+    }
+
     @Test func panelTiles() throws {
         let panel = CameraCard(title: nil, showsGrabber: true) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 3), spacing: 22) {
@@ -55,6 +90,7 @@ struct RenderSnapshotTests {
                 CircleTile(caption: Text(verbatim: "Exposure"), systemImage: "plusminus", isActive: true, rotation: 0) {}
                 CircleTile(caption: Text(verbatim: "White Balance"), systemImage: "thermometer.medium", rotation: 0) {}
                 CircleTile(caption: Text(verbatim: "Stabilization"), systemImage: "gyroscope", rotation: 0) {}
+                CircleTile(caption: Text(verbatim: "Lens Switching"), systemImage: "arrow.triangle.2.circlepath.camera", isActive: true, rotation: 0) {}
             }
         }
         .padding(.horizontal, 8)
@@ -62,7 +98,7 @@ struct RenderSnapshotTests {
     }
 
     /// The whole bottom of the screen on a 390 × 844 pt iPhone, placed by CameraLayout, with
-    /// the video as a grey block, to compare with the owner's screenshot (D-102).
+    /// the video as a grey block, to compare with the Camera app (D-102).
     @Test func screenLayout() throws {
         let layout = CameraLayout(safeSize: CGSize(width: 390, height: 844 - 47 - 34), insets: EdgeInsets(top: 47, leading: 0, bottom: 34, trailing: 0))
         let presets = ZoomPresets.make(switchOverFactors: [], secondaryNativeFactors: [2], displayMultiplier: 1, zoomRange: 1...123.75)

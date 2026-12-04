@@ -25,6 +25,9 @@ nonisolated enum WhiteBalanceSetting: Equatable, Sendable {
 nonisolated enum StabilizationOption: Int, CaseIterable, Sendable {
     case off = 0, standard = 1, cinematic = 2, cinematicExtended = 3, previewOptimized = 4
     case cinematicExtendedEnhanced = 5, lowLatency = 6, auto = -1
+
+    /// Strongest first, for the default (D-146).
+    static let strongestFirst: [StabilizationOption] = [.cinematicExtendedEnhanced, .cinematicExtended, .cinematic, .standard]
 }
 
 /// What the active camera and format allow.

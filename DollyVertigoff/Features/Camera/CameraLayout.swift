@@ -1,15 +1,10 @@
 import CoreGraphics
 import SwiftUI
 
-/// Where everything sits on the camera screen, measured from the owner's iOS 27 Camera
-/// screenshot (D-102). Everything is anchored to the bottom: the bottom band (Start/End pill
-/// and flip button) sits a fixed distance above the home indicator, the video ends a fixed
-/// distance above that band, and the shutter, zoom buttons and zoom dial are placed from the
-/// video's bottom edge. So the pill never overlaps the video, and the dial ends exactly at it.
-///
-/// Measured on a 390 × 844 pt iPhone (Apple's screenshot, 3× pixels ÷ 3): video 53 → 746 pt;
-/// mode switcher centred at 786 pt; shutter centre at 690 pt; dial top at 511 pt; six-dots and
-/// flip buttons centred 58 pt from the right edge, 47 pt across.
+/// Where everything sits on the camera screen, measured from the Camera app (D-102). Everything
+/// is anchored to the bottom: the bottom band sits above the home indicator, the video ends
+/// above the band, and the shutter, zoom buttons and dial are placed from the video's bottom.
+/// On a 390 × 844 pt iPhone: video 53 → 746 pt, band at 786 pt, shutter at 690 pt.
 nonisolated struct CameraLayout: Equatable {
     /// Whole screen, including the safe areas.
     let screen: CGSize
@@ -24,8 +19,7 @@ nonisolated struct CameraLayout: Equatable {
     static let videoAboveBand: CGFloat = 40
     /// Shutter centre above the video's bottom (Apple: 746 − 690).
     static let shutterAboveVideoBottom: CGFloat = 56
-    /// Zoom buttons' centre above the shutter centre (unchanged from the earlier layout,
-    /// which the owner accepted).
+    /// Zoom buttons' centre above the shutter centre.
     static let zoomRowAboveShutter: CGFloat = 80
     /// Zoom dial from its top edge down to the video's bottom (Apple: 746 − 511).
     static let dialHeight: CGFloat = 235
@@ -66,13 +60,11 @@ nonisolated struct CameraLayout: Equatable {
     var shutterCenterY: CGFloat { preview.maxY - Self.shutterAboveVideoBottom }
     var zoomRowCenterY: CGFloat { shutterCenterY - Self.zoomRowAboveShutter }
     var dialTop: CGFloat { preview.maxY - Self.dialHeight }
-    /// Warnings and the walking guide end just above the zoom buttons, which sit above the
-    /// shutter (owner, D-115). They were above the dial's top edge, near the screen's middle.
+    /// Warnings and the walking guide end just above the zoom buttons (D-115).
     var notesBottom: CGFloat { zoomRowCenterY - Self.zoomRowHeight / 2 - 8 }
     static let zoomRowHeight: CGFloat = 48
-    /// The brief quality note while the dial is open: just above the dial's top edge, where
-    /// the finger on the zoom buttons cannot cover it (owner, D-116). The warnings that
-    /// normally sit there are hidden while dialling (D-115).
+    /// The brief quality note while the dial is open: just above the dial, clear of the
+    /// finger (D-116).
     var dialNoteCenterY: CGFloat { dialTop - 22 }
     /// The top controls sit over the top of the video, like the Camera app's "HD / 60".
     var topBarCenterY: CGFloat { max(insets.top, preview.minY) + 28 }

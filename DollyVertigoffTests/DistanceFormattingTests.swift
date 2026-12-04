@@ -2,9 +2,8 @@ import Foundation
 import Testing
 @testable import DollyVertigoff
 
-/// The unit follows the region; the unit name follows the interface language (D-023,
-/// RI-12). Expected values were observed from Foundation's `.general` length usage on
-/// 2026-12-02 (DEVELOPMENT_LOG, Session 6).
+/// The unit follows the region (D-023, RI-12). Expected values were observed from
+/// Foundation's `.general` length usage.
 struct DistanceFormattingTests {
     @Test(arguments: [
         ("en_US", "6.6 ft"),

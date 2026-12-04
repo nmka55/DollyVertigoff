@@ -1,7 +1,7 @@
 import Testing
 @testable import DollyVertigoff
 
-/// Stage 5.4 (D-110): the gallery keeps the stored order and drops takes Photos no longer has.
+/// D-110: the gallery keeps the stored order and drops takes Photos no longer has.
 struct TakeOrderTests {
     private struct Item: Equatable { let id: String }
 

@@ -96,49 +96,31 @@ import CoreImage
 
 struct FrameGuideRendererTests {
     /// A white square on black, rendered at its own size so pixel positions stay meaningful.
-    private func outline(width: Int, color: OutlineColor = .green) throws -> CGImage {
+    private func outline() throws -> CGImage {
         let size = CGRect(x: 0, y: 0, width: 200, height: 200)
         let background = CIImage(color: .black).cropped(to: size)
         let square = CIImage(color: .white).cropped(to: CGRect(x: 50, y: 50, width: 100, height: 100))
-        let style = OutlineStyle(color: color, widthPixels: width, outputWidthPixels: 200)
-        return try #require(FrameGuideRenderer.outline(square.composited(over: background), style: style))
+        return try #require(FrameGuideRenderer.outline(square.composited(over: background), style: OutlineStyle(outputWidthPixels: 200)))
     }
 
-    @Test func outlineTracesEdgesInTheChosenColourAndLeavesFlatAreasClear() throws {
-        let image = try outline(width: 3)
+    /// D-145, D-147: white lines, 3 px wide, on edges only.
+    @Test func outlineTracesEdgesInWhiteAndLeavesFlatAreasClear() throws {
+        let image = try outline()
         let edge = (44...56).map { pixel(of: image, x: $0, y: 100) }.max { $0[3] < $1[3] }!
-        #expect(edge[3] > 230)                           // a solid line on the left edge
-        #expect(edge[0] < 30 && edge[1] > 220 && edge[2] < 30)  // chroma green (D-100)
-        #expect(pixel(of: image, x: 100, y: 100)[3] < 10) // inside the flat square
-        #expect(pixel(of: image, x: 15, y: 15)[3] < 10)   // flat background
-        #expect(pixel(of: image, x: 1, y: 100)[3] < 10)   // no false line along the border
-    }
-
-    /// D-100, AUDIT_LOG A-09: every offered width draws a different line, 2 px apart, and
-    /// the number shown in Settings is the width actually drawn.
-    @Test(arguments: [3, 5, 7, 9, 11])
-    func everyOfferedWidthIsDrawnAtThatWidth(_ width: Int) throws {
-        let image = try outline(width: width)
+        #expect(edge[3] > 230)                                  // a solid line on the left edge
+        #expect(edge[0] > 220 && edge[1] > 220 && edge[2] > 220)  // white
+        #expect(pixel(of: image, x: 100, y: 100)[3] < 10)        // inside the flat square
+        #expect(pixel(of: image, x: 15, y: 15)[3] < 10)          // flat background
+        #expect(pixel(of: image, x: 1, y: 100)[3] < 10)          // no false line along the border
         let drawn = (30...70).filter { pixel(of: image, x: $0, y: 100)[3] > 128 }.count
-        #expect(drawn == width)
+        #expect(drawn == OutlineStyle.widthPixels)
     }
 
-    @Test func widthsSnapToWhatCanBeDrawn() {
-        #expect(OutlineStyle.drawableWidth(1) == 3)
-        #expect(OutlineStyle.drawableWidth(2) == 3)
-        #expect(OutlineStyle.drawableWidth(4) == 5)
-        #expect(OutlineStyle.drawableWidth(10) == 11)
-        #expect(OutlineStyle.drawableWidth(99) == 11)
-    }
-
-    @Test func colourChoicesAreRareInNature() throws {
-        let cyan = try outline(width: 3, color: .cyan)
-        let edge = (44...56).map { pixel(of: cyan, x: $0, y: 100) }.max { $0[3] < $1[3] }!
-        #expect(edge[0] < 30 && edge[1] > 220 && edge[2] > 220)
-    }
-
-    @Test func noneProducesNoGuide() {
-        #expect(FrameGuideRenderer.render(CIImage(color: .white).cropped(to: CGRect(x: 0, y: 0, width: 8, height: 8)), style: .none) == nil)
+    @Test func gridsAreDrawnOnScreenNotFromAFrame() {
+        let image = CIImage(color: .white).cropped(to: CGRect(x: 0, y: 0, width: 8, height: 8))
+        #expect(FrameGuideRenderer.render(image, style: .thirds) == nil)
+        #expect(FrameGuideRenderer.render(image, style: .goldenRatio) == nil)
+        #expect(FrameGuideRenderer.render(image, style: .none) == nil)
     }
 
     private func pixel(of image: CGImage, x: Int, y: Int) -> [Int] {
@@ -152,13 +134,35 @@ struct FrameGuideRendererTests {
 
 @MainActor
 struct FrameGuidanceSettingsTests {
-    @Test func defaultsToObjectOutlineAndPersists() {
+    @Test func defaultsToRuleOfThirdsAndPersists() {
         let name = "FrameGuidanceSettingsTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
-        #expect(AppSettings(defaults: defaults).frameGuidance == .outline)  // D-085
-        AppSettings(defaults: defaults).frameGuidance = .transparent
-        #expect(AppSettings(defaults: defaults).frameGuidance == .transparent)
+        #expect(AppSettings(defaults: defaults).frameGuidance == .thirds)  // D-145
+        AppSettings(defaults: defaults).frameGuidance = .goldenRatio
+        #expect(AppSettings(defaults: defaults).frameGuidance == .goldenRatio)
+    }
+}
+
+/// D-145: the first-frame guides only without stabilization; grids always.
+struct FrameGuidanceRulesTests {
+    @Test func stabilizedVideoOffersOnlyTheGrids() {
+        #expect(FrameGuidance.available(stabilized: true) == [.thirds, .goldenRatio, .none])
+        #expect(FrameGuidance.available(stabilized: false) == [.thirds, .goldenRatio, .outline, .transparent, .none])
+    }
+
+    @Test func aSavedOutlineShowsAsThirdsWhileStabilizedAndComesBackWhenOff() {
+        #expect(FrameGuidance.outline.effective(stabilized: true) == .thirds)
+        #expect(FrameGuidance.transparent.effective(stabilized: true) == .thirds)
+        #expect(FrameGuidance.outline.effective(stabilized: false) == .outline)
+        #expect(FrameGuidance.goldenRatio.effective(stabilized: true) == .goldenRatio)
+    }
+
+    @Test func thirdsAreLinesAndGoldenRatioIsTheSpiral() {
+        #expect(FrameGuidance.thirds.gridFractions == [1.0 / 3, 2.0 / 3])
+        #expect(FrameGuidance.goldenRatio.gridFractions == nil)
+        #expect(FrameGuidance.goldenRatio.isDrawnOnScreen && FrameGuidance.thirds.isDrawnOnScreen)
+        #expect(!FrameGuidance.outline.isDrawnOnScreen)
     }
 }
 
@@ -178,20 +182,75 @@ struct SpreadFlowLayoutTests {
     }
 }
 
+/// D-146, S-05: the strongest mode first; the person's choice is remembered.
 @MainActor
-struct OutlineSettingsTests {
-    @Test func defaultsAndClamping() {
-        let name = "OutlineSettingsTests.\(UUID().uuidString)"
+struct StabilizationDefaultTests {
+    @Test func strongestModeComesFirst() {
+        #expect(StabilizationOption.strongestFirst.first == .cinematicExtendedEnhanced)
+        #expect(StabilizationOption.strongestFirst.last == .standard)
+    }
+
+    @Test func choiceIsRememberedAndStartsEmpty() {
+        let name = "StabilizationDefaultTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
-        let settings = AppSettings(defaults: defaults)
-        #expect(settings.outlineColor == .green)
-        #expect(settings.outlineWidthPixels == 3)
-        #expect(settings.outlineOpacity == 0.9)
-        defaults.set(99, forKey: "outlineWidthPixels")
-        defaults.set(0.01, forKey: "outlineOpacity")
-        let reloaded = AppSettings(defaults: defaults)
-        #expect(reloaded.outlineWidthPixels == 11)   // capped at the maximum (D-100, A-09)
-        #expect(reloaded.outlineOpacity == 0.2)
+        #expect(AppSettings(defaults: defaults).stabilizationChoice == nil)  // the strongest
+        AppSettings(defaults: defaults).stabilizationChoice = .off
+        #expect(AppSettings(defaults: defaults).stabilizationChoice == .off)
     }
 }
+
+/// D-147: the golden spiral is one continuous curve of quarter circles, each 1/φ the size of
+/// the one before, inside the golden rectangle.
+struct GoldenSpiralTests {
+    @Test func arcsJoinEndToStart() {
+        let arcs = GoldenSpiral.parts().arcs
+        for (previous, next) in zip(arcs, arcs.dropFirst()) {
+            #expect(abs(previous.end.x - next.start.x) < 1e-9)
+            #expect(abs(previous.end.y - next.start.y) < 1e-9)
+        }
+        #expect(abs(arcs[0].start.x) < 1e-9 && abs(arcs[0].start.y) < 1e-9)  // starts at the top-left corner
+    }
+
+    @Test func eachQuarterIsSmallerByTheGoldenRatio() {
+        let arcs = GoldenSpiral.parts().arcs
+        for (previous, next) in zip(arcs, arcs.dropFirst()) {
+            #expect(abs(previous.radius / next.radius - GoldenSpiral.phi) < 1e-6)
+        }
+    }
+
+    /// The curve turns one way all along: each quarter continues the previous one's angle.
+    @Test func theCurveTurnsSmoothlyInward() {
+        let arcs = GoldenSpiral.parts().arcs
+        for (previous, next) in zip(arcs, arcs.dropFirst()) {
+            #expect(abs(previous.endDegrees.truncatingRemainder(dividingBy: 360) - next.startDegrees.truncatingRemainder(dividingBy: 360)) < 1e-9)
+            #expect(next.endDegrees > next.startDegrees)
+        }
+    }
+
+    @Test func everythingStaysInsideTheRectangle() {
+        let parts = GoldenSpiral.parts()
+        for arc in parts.arcs {
+            for degrees in stride(from: min(arc.startDegrees, arc.endDegrees), through: max(arc.startDegrees, arc.endDegrees), by: 5) {
+                let point = arc.point(atDegrees: degrees)
+                #expect(point.x > -1e-9 && point.x < 1 + 1e-9)
+                #expect(point.y > -1e-9 && point.y < GoldenSpiral.phi + 1e-9)
+            }
+        }
+    }
+}
+
+/// D-150: the track stays; only the sun moves, up for a brighter image, inside the track.
+@MainActor
+struct ExposureTrackTests {
+    @Test func sunMovesAlongAFixedTrack() {
+        let side = FocusSquare.side
+        #expect(ExposureTrack.sunCentre(bias: 0, height: side) == side / 2)
+        #expect(ExposureTrack.sunCentre(bias: 1, height: side) == side / 2 - 12)   // brighter: higher
+        #expect(ExposureTrack.sunCentre(bias: -1, height: side) == side / 2 + 12)
+        // Capped at ±2 stops, with the whole sun still inside the track.
+        #expect(ExposureTrack.sunCentre(bias: 9, height: side) - ExposureTrack.sunSize / 2 >= 0)
+        #expect(ExposureTrack.sunCentre(bias: -9, height: side) + ExposureTrack.sunSize / 2 <= side)
+    }
+}
+

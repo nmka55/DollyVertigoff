@@ -99,36 +99,26 @@ After **every** decision and **every** change:
   hand.
 - **No third-party dependencies** (Swift packages, CocoaPods, binaries)
   without owner approval recorded in `DECISIONS.md`.
-- **Accessibility:** every control has a VoiceOver label in both languages.
+- **Accessibility:** every control has a VoiceOver label.
   Layouts work at large Dynamic Type sizes. Respect Reduce Motion where the
   UI animates (the recorded effect itself is the user's content).
 
-## R5. English and Mongolian, chosen on first launch
+## R5. English only
 
-*(Owner rule 6)*
+*(Owner rule 6, changed by the owner on 2026-12-03: "remove the mongolian language
+support from every place. I changed my mind." D-128. Until then: English and
+Mongolian, chosen on first launch, D-004.)*
 
-- Every user-facing string lives in `Localizable.xcstrings`, or
-  `InfoPlist.xcstrings` for purpose strings and the display name. Each one
-  has a **translator comment** explaining where it appears and what it
-  means, because the owner's translation pass depends on that context
-  (D-048).
+- The app is English only. No language screen, no language setting, no
+  other localizations. Do not add a language without the owner's decision.
+- Every user-facing string still lives in `Localizable.xcstrings`, or
+  `InfoPlist.xcstrings` for purpose strings and the display name, with a
+  comment explaining where it appears. That keeps a later translation cheap
+  and keeps text out of the code.
 - No hard-coded user-facing text. The only exception is the brand name,
   written with `Text(verbatim:)` (D-007).
-- On first launch the user picks English or Монгол before anything else
-  (D-004). The choice can be changed later in the app's own Settings
-  (D-028). How the switch works is settled by the Stage 1 spike
-  (RESEARCH §8).
-- **Translation workflow (D-048):** agents write English only. The owner
-  translates all Mongolian at the end with Google Gemini. Agents do not add
-  Mongolian, except the few strings needed to test language switching,
-  which stay `needs_review`. Never mark agent text as `translated`.
-- **Applying the language (D-057):** apply `.interfaceLocale()` at the root of
-  **every** `.sheet` and `.fullScreenCover`, because an open sheet keeps its old
-  locale otherwise (L-7). Strings built outside views use
-  `LocalizedStringResource(…, locale: settings.interfaceLocale)`, not plain
-  `String(localized:)`, which has no input for the in-app choice.
-- Test every screen in both languages. Mongolian text is often longer, so
-  check truncation.
+- Numbers, dates and distance units still follow the phone's region
+  (system formatters, D-059).
 
 ## R6. Leave other projects alone
 

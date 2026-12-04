@@ -30,6 +30,708 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-04 — Session 43: Audit 11, README and docs, then the push
+
+**Owner:** "push the code to github update the readme and all the docs", then "do the code
+analysis again just like prevous2 times … spagetti code … simple, short, cohesive comments …
+complying all the apple guidelines and rules", then "make sure code sdk, libraries are using,
+utilizing ios26+ apis … otherwise app will crash on ios26 but will say supports ios26".
+
+- **Order:** the push waits until the analysis is green (as in Session 23).
+- **Audit 11** (AUDIT_LOG): warnings, analyzer, Thread Sanitizer, personal data and secrets
+  (tree, history, media), privacy manifest, private APIs, dead code, requirements since
+  Audit 6, security review (no findings), code review (AA-01 to AA-06), HIG (AA-07, AA-08),
+  readability (AA-09 to AA-12), comments (D-156).
+- **iOS 26:** the minimum is 26.0 in every target; Swift refuses unguarded newer APIs and
+  warns on deprecated ones, and the build has neither; the one iOS 27 call has an iOS 26
+  path. No iOS 26 Simulator is installed; asked whether to download one (about 8 GB), the
+  owner chose compiler checks only.
+- **Docs:** README rewritten (status, features, requirements, privacy, doc table);
+  ARCHITECTURE folder map and capture sequence brought up to date (Sessions 26–43); PLAN
+  status; CLAUDE.md new-files rule names the UI-test folder.
+- **How to avoid:** keep comments to D-156 when writing them, not in a later sweep; give a
+  long function named steps as soon as it holds more than one stage.
+
+---
+
+## 2026-12-04 — Session 42: panel starts at the tiles; haptics between takes; the stop wait
+
+**Owner:** "STOPPING EARLY: RECORDING STOP WHEN PRESSED JUST AFTER PRESS ITS LOADING FOR 2
+SECONDS AND SHOWS PREVIEW LIKE SAVING. EXPOSURE IS GOOD NOW. OPTION ICONS - LEAVE AS IS, BUT
+WHEN MENU CARD IS CLOSED AND WHEN I PRESS GRID ICON BUTTON AGAIN IT SHOWS THE LAST MENU I WAS
+EDITING, I WANT THE ALL MENU SHOWN FORM BEGGINING."
+
+- **Panel (D-152):** the panel's open card moved from its own `@State` to the camera screen
+  (`panelTile`), cleared when the six-dots button opens the panel. Why the old view kept its
+  state is not proven (the card is inside an `if`, which should discard it; a removal
+  transition interrupted by reopening could keep it); the new way does not depend on it.
+- **Haptics between takes (D-153):** the early-stopped take logged
+  `hapticsAllowedAtFinish=false`, so they had been turned off again between the takes.
+  Re-allowed at more moments; the take log names the moment that found them off.
+- **The stop wait, measured** (take log, early stop at 1.3 s): file finished 0.860 s after
+  the tap (the strongest stabilization holds about 1.2 s of frames; they are the end of the
+  video), saved to Photos in 0.291 s, then the preview sheet slides up and the player starts.
+  In the debug build the take log ran before the preview; it now runs after, so the debug
+  build matches the App Store build. Options for a shorter wait asked as Q-48; the owner
+  chose to keep it as it is (D-155).
+- **Answers (D-154):** 1/3 stop per ruler tick and words for options are kept.
+- **Owner:** "grid button works now. WHEN THE RESULTS ARE OUT ARCHIVE ANOTHER BUILD. I WANT
+  TO GIVE IT TO TESTFLIGHT PUBLIC TESTING".
+- **Tests:** 107 of 108; `testFirstLaunchScreensPassTheAudit` failed with "Failed to
+  terminate com.nmka55.DollyVertigoff" (the Simulator could not close the app after the
+  permission reset; the audit never ran). After a Simulator restart, the first re-run did
+  not start ("Timed out waiting for AX loaded notification"); the second passed all three
+  accessibility UI tests. Release build clean.
+- **Build 3:** `CURRENT_PROJECT_VERSION = 3` (all six). Archived 1.0 (3) (`en.lproj`
+  only); the Release binary has none of the DEBUG strings (take log, debug launch keys,
+  haptics notes, capability report). App Store Connect export succeeded
+  (`build/Export/1.0-3/DollyVertigoff.ipa`). Copied to
+  `~/Library/Developer/Xcode/Archives/2026-12-04/` and opened in the Organizer; the owner
+  uploads with Distribute App → App Store Connect.
+- **Before public testing:** the live privacy page still mentions the removed language
+  setting (local `site/` is fixed; `gh-pages` not republished, needs the owner's OK).
+  External TestFlight needs test information (beta app description, feedback email,
+  contact details) and Beta App Review of the first external build [S-53].
+
+---
+
+## 2026-12-04 — Session 41: haptics lost after the first take
+
+**Owner:** "settings buttons lost the haptic feedback after capturing one video."
+
+- **Why:** the microphone is added at the first take (D-025) and stays. With a capture
+  session taking sound, iOS turns haptics off unless the app allows them [S-29]. The app
+  allowed them inside `addAudioInput`'s configuration block, before the deferred commit;
+  the commit sets up the app's audio and undid the setting (developers report the same
+  ordering problem [S-52]). Before the first take there was no microphone, so haptics worked.
+- **Fix (D-151):** `keepHapticsWithMicrophone()` after the commit (a `defer` declared before
+  the commit's), and again after `configure`, `applyFormat`, `start`, and each finished take.
+  Skipped while recording: changing it mid-recording can end the take [S-52].
+- **Evidence to collect:** the DEBUG take log now shows `hapticsAllowedAtFinish` and
+  `hapticsAllowedNow` per take. If `AtFinish` is false, recording itself resets it too, and
+  the re-set after each take is what brings the haptics back.
+- **How to avoid:** set audio-session options only after the capture session's configuration
+  is committed, and again after anything that sets up the audio.
+- **Installed** on the 17e. **Confirmed by the owner:** "haptics work now".
+- **Take log after one take:** `hapticsAllowedAtFinish=true hapticsAllowedNow=true`, so
+  recording does not reset the setting; the cause was only the order in `addAudioInput`.
+  The same line gives the stop timing asked for in Session 36: a take that ran its full
+  6 s finished its file 0.909 s after the stop and was saved to Photos in 0.252 s.
+- **Checks:** full tests 107 of 108; the one failure was the intro screens' accessibility
+  audit ("Dynamic Type partially unsupported"), on screens untouched since; it passed in the
+  two runs before and 3 of 3 re-runs after, so it is recorded as a flake (AUDIT_LOG note).
+  Release build passed, zero warnings.
+
+---
+
+## 2026-12-04 — Session 40: the sun moves, the track stays
+
+**Owner:** "tap and adjust exposure -> the fucking sun logo should go up and down but instead
+the whole sun and pole moving together."
+
+- **Why it was wrong:** `FocusSquare` built the sun and two 24 pt line pieces as one
+  `VStack` and moved the stack with `.offset(y:)`, so the line moved with the sun.
+- **Fix (D-150):** `ExposureTrack` draws a fixed line as tall as the square (a gap round the
+  sun) and positions only the sun. At rest the sun stands alone, as in the owner's stock
+  screenshot; the line fades in while dragging (`CameraModel.isAdjustingExposure`). The square
+  and sun redrawn at the measured sizes (square 74.7 pt with side ticks; sun 25.3 pt, 17.7 pt
+  right of the square). The drag is now limited to ±2 stops like the card's ruler, so the
+  sun never sits at the track's end while the brightness keeps changing.
+- **How to avoid:** anything that should stay still must not share a moved container with
+  what moves; draw the fixed part, then position the moving part inside it.
+- **Checks:** `ExposureTrackTests`; a 3× render measured against the stock screenshot (square
+  224 px, sun 76 px, offset 54 px vs 224 / 76 / 53).
+
+---
+
+## 2026-12-04 — Session 39: content area, no labels, home-bar clearance
+
+**Owner:** two more Camera screenshots (FILTER, RESOLUTION): "all top left chevrons have
+circle background … the content of cards shall not exceed the right side of chevrons buttons
+circle background edge … stock ios app dont do labels … when slider need to show up remove
+the label just show the slider -> questions should we add bottom padding so when user slide
+the slider it doesnt get confused with homebar switching between apps?" Then a FORMAT
+screenshot: "The format card should have the labels. just like this … make it like this."
+
+- **Measured:** the ‹ circle is present in both shots (25 grey on 31, 35 pt), even where the
+  eye misses it; D-148's "only while pressed" was an eye reading, now corrected. The FILTER
+  strip starts right after the circle (205 px).
+- **Changes (D-149):** circle always; `cardContentInsets()` (60.3 pt) for all non-row content;
+  `CardValuePicker` takes content below the options; `CardBigValue` and `CardBareSlider`
+  (no label, reading at the right); Focus / Exposure / White Balance rebuilt without labels;
+  Exposure on Auto keeps the ruler with the modes under it; Duration inside the content
+  area; FORMAT unchanged (stock labels). "Mode" and "EV" texts removed from the catalog.
+- **Home bar:** yes. The home indicator's swipe area is the bottom 34 pt on Face ID iPhones;
+  the card ends 8 pt above the edge, so its bottom padding is now 32 pt and the lowest slider
+  ends 47–58 pt above the edge.
+- **Checks:** renders at 390 pt, 3×: content 210–961 px (allowed 205–965); the circle at
+  100–205 px; FORMAT title, cross and rows within 1 px of the stock screenshot.
+
+---
+
+## 2026-12-04 — Session 38: matching the Camera app by measurement
+
+**Owner:** white lines like the Camera app; the golden ratio as a spiral; "Dont assume the
+width and color. Take official docs or screenshots and make it exactly the same"; eleven
+Camera screenshots (card text and options bigger than stock, grid, exposure slider, option
+icons, title and hint, back chevron); then "focus, format cards have fucking extra horizontal
+padding. in focus card the mode selecteion have bigger horizontal padding while when selected
+slider distabnce row have less padding thus rendered far left on the card. check again all
+the paddings of all cards".
+
+- **Method:** Apple documents none of these values, so they were measured. The screenshots
+  were taken from this session's transcript as full-resolution files (1170 × 2532, 3 px per
+  pt). `measure.swift` (job scratch) reads pixels: text bands, bounding boxes, peak colours,
+  and a blend fit for the grid (P = a·L + (1 − a)·B over 500+ rows). Fonts: Apple's system
+  font rendered at candidate sizes at 3× and measured the same way; the matching height wins.
+  My own cards: captured on the device (`devicectl device capture screenshot`, DEBUG
+  `-debugOpenCard` / `-debugPanelTile`) and rendered at 390 pt, then measured the same way.
+- **Results (D-148):** see the decision. Notable: the grid is white at 40% (why it looks
+  grey); the Camera app's numbers use a private, ~3–4% narrower font with a slashed zero, so
+  heights were matched; the ‹ sits lower than the title; options sit in equal slots of a
+  fixed 225 pt.
+- **Spiral (D-147):** first drawn with two quarter circles bulging the wrong way (seen in a
+  render); centres moved to the corners on the dividing lines; tests check the curve turns
+  one way and each quarter is 1/φ of the last.
+- **Padding bug (owner):** the new 34 pt row inset was put on option rows only; slider rows
+  (Distance, ISO, Shutter, Temperature) kept the old one and sat further left. Now one
+  `labelledRowInsets()` for every labelled row; right margin 42 pt as measured. FORMAT rows
+  now within 1 px of the stock card.
+- **Not measurable from stills:** how many EV one ruler tick is (1/3 used; asked the owner);
+  the Camera app's option icons are 22 pt, but this app's options are text (asked the owner).
+- **Avoid (L-29):** for "make it the same", measure the reference and the result the same
+  way, and check every variant of a component (options and sliders) after a layout change.
+
+---
+
+## 2026-12-04 — Session 37: grids by default; first-frame guides without stabilization
+
+**Owner:** "change of plans. clean up the code where matching the outlines on stabilized
+frames. the current 2 methods will work only when stabilization is off. The default method
+is display rule of thirds grid or golden ratio. add that to grid button settings, when
+stabilizaiton is off menu contianing grid and golden ration will also display the outline and
+transparent frame options. remove the option from settings. all the outline line width, color
+etc will be defualted to magenta, some px and 1,opacity 0.90. by default the highest
+stabilization will be on"
+
+- **Removed:** the zoom correction for stabilized frames (D-141, D-143), the DEBUG probe
+  (`GuideZoomProbe`, `-guideZoomProbe`), the DEBUG guide-frame and take-frame saving and the
+  guide diagnostics. Kept: the frame-time check (D-134), the clean-aperture cut (D-139), the
+  0.5 s early grab, and the stop timings in the take log (Session 36, still to read).
+- **Guides (D-145):** `FrameGuidance` gains Rule of Thirds (default) and Golden Ratio;
+  `available(stabilized:)` hides Outline and Transparent Frame while stabilized;
+  `effective(stabilized:)` shows a saved first-frame guide as Thirds then. `GuideGrid`
+  draws the lines on the preview. GUIDE tile and card in the controls panel; the controls
+  ring counts a guide other than Thirds. Settings lost the Frame Guidance and outline rows.
+  Fixed style: magenta, outline 3 px, grid 1 pt, 90%.
+- **Reading "some px and 1":** taken as a thin outline (3 px, the thinnest the edge filter
+  draws) and 1 pt grid lines; to confirm with the owner.
+- **Default stabilization (D-146):** the strongest supported mode instead of Automatic.
+- **Tests:** guide rules, magenta 3 px outline, Thirds default; outline width and colour
+  tests removed with their settings; the accessibility audit lists lost the removed rows.
+
+---
+
+## 2026-12-03 — Session 36: outline feed per stabilization mode; stop delay
+
+**Owner:** "its now working kinda corectly but the outline is drawn little bit right
+andabove the actual object"; "cant you just thake the screenshot from the fucking
+screen, ignore the capture button and run the edge detection on there?"; "does this
+fix will work on every phone?"; "while capturing when i press stop it takes 2 second
+delay to actually stop, and even just capturing normally when the timer runs out it
+takes 2 second delay too. investigate that"; "go".
+
+- **Screen copy:** viewed the saved copy: fully black. iOS does not let an app read the
+  camera picture off its own screen; only ReplayKit screen recording (a permission
+  prompt and a red indicator each time) could. Not usable before every take.
+- **Measured per mode** (DEBUG probe, 4K, iPhone 17e; `align.swift` on the Mac finds
+  scale and centre between frames by brute-force grey-level matching):
+  - **Off:** feed = video at 1× (error 1.2); feed zooms exactly 1.5×, 2×, 3×, centred.
+  - **Standard:** video crop 1.10×; feed stuck at 1× at 1.5× and at 2× above 2×.
+  - **Automatic (Cinematic Extended Enhanced):** video crop 1.23×; feed stuck at 1× /
+    2× like Standard and shifted about 7% right (centre 56–57.5%), the owner's "right".
+  - The video zooms continuously in every mode.
+- **Answer to "every phone?":** no. The stuck zoom follows the sensor's native crops and
+  the shift depends on the mode and the camera; Apple reports neither. Only a feed that
+  follows the zoom itself (stabilization Off measured so) works everywhere.
+- **Next probe (v4) built:** Automatic with a preview-sized feed (Apple treats it like a
+  preview) and Low Latency stabilization (iOS 26). Waiting for the phone to be unlocked.
+- **Stop delay (D-144):** the button kept the stop square until the Photos save ended;
+  it now turns round at once with a spinner. The take log times stop → file finished and
+  the save. The camera's ~1.2 s write-out is the measured stabilization delay.
+
+---
+
+## 2026-12-03 — Session 35: outline measured; feed follows the video's stabilization
+
+**Owner:** "now its wrong too but this time its enlarged". Then: "just take screen right
+before start shooting, detect edges and places detected edges/draw edges right where that
+pixels were".
+
+- **Why D-141 failed:** it enlarged by zoom ÷ the format's upscale threshold, read at
+  1080p as 2×; the owner films in 4K, where that threshold is 1×, so the outline was
+  enlarged 3.8×. The number was a guess from one format.
+- **Measured instead (DEBUG probe, `-guideZoomProbe YES`):** at 1×, 2×, 3×, 4× it saves
+  a frame from the outline's feed, the first frame of a short video, and the app's own
+  copy of its camera view.
+  - Screen copies: all black (identical 19 571-byte files). iOS does not let an app
+    copy the live camera picture, so the owner's "take the screen" cannot be done
+    directly; the feed is the only source.
+  - Stabilization off: feed and video match at 1×, 2× and 3× (the 4× pair showed only
+    the desk: the phone moved). So the feed does get the full zoom, as Apple's header
+    says.
+  - Earlier take with automatic stabilization: video about 2.3× tighter than the feed.
+- **Cause:** with stabilization on, the video and the screen get part of the zoom in
+  the stabilization stage, which the unstabilized feed skips.
+- **Fix (D-142):** the feed's connection gets the same stabilization mode as the video.
+  The zoom correction is withdrawn. A second probe with stabilization on is running to
+  confirm feed and video now match.
+- **D-142 broke the camera:** with stabilization set on both connections the camera
+  did not start (owner: "restartgin the phone the camera no longer starts"). Reverted at
+  once; reinstall waits for the owner to unlock the phone after the restart (devicectl
+  error 4016 until then). Avoid (L-28): never stabilize a second video output; check the
+  camera starts on the device after any session-configuration change.
+- **Measured with stabilization on (owner said "go"; phone on the desk):** Automatic
+  chose Cinematic Extended Enhanced. The feed's frames at 2×, 3× and 4× are identical:
+  it stops at 2×, the format's native crop zoom. Video ÷ feed: 1.27 at 2×, 1.8 at 3×,
+  2.6 at 4×, which is stabilization's own 1.23× crop times zoom ÷ 2.
+- **Fix (D-143):** while the video is stabilized and the start zoom is above the native
+  crop zoom, the outline's frame is enlarged by start zoom ÷ that zoom. The screen is not
+  stabilized (Apple's default for preview layers), so the 1.23× crop is not added: the
+  outline matches the screen, and the saved video is a little tighter than both.
+  Unit tests for the rule (100/100); installed. Waiting for the owner's zoom-out take.
+
+---
+
+## 2026-12-03 — Session 34: outline wrong on zoom-out takes (investigating)
+
+**Owner:** "edge detection not working from correct image when start zoom level is
+greater than end zoom level"
+
+- **Evidence:** take log + saved frames. The camera's picture area is the whole
+  buffer (2160×3840), so D-139 (cut to the picture area) changed nothing; the left
+  strip is inside the picture. The camera reported its zoom at the start (2× or 4×)
+  when the guide frame was taken.
+- **New hypothesis:** the frame feed the outline uses (`AVCaptureVideoDataOutput`)
+  might not be zoomed on this phone, although Apple's header says zoom applies "a
+  centered crop for all image outputs". It would explain the owner's finding
+  exactly: zoom-in takes start at 1×, so they look right; zoom-out takes do not.
+- **Next:** the DEBUG build saves the recorded video's first and last frames
+  (`take-start.jpg`, `take-end.jpg`) to compare with `guide-source.jpg` after one
+  zoom-out take. D-139 stays (harmless) until the cause is known.
+- **Result (owner's take, 3.92× → 1×):** the video's first frame is the outline's
+  frame enlarged about 2.3× at its centre: same moment, same place, less zoom. The
+  camera report gives 2× as the format's full-detail limit. So the outline's frame
+  feed stops at 2×; the screen and the video get the rest digitally (and the video a
+  little more from stabilization's crop). Zoom-in takes start at 1× and were never
+  affected, matching the owner's report exactly.
+- **Fix (D-141):** above the limit, enlarge the frame's centre by zoom ÷ limit before
+  tracing (`FrameGrabber.missingZoom`, `FrameGuideRenderer.zoomed`); tested. Owner's
+  request in the same change: the frame is taken 0.5 s before recording starts and
+  traced while the countdown ends.
+- **Why the earlier fixes missed (L-27):** D-134 and D-139 each fixed a real but
+  different thing; only comparing the outline's frame with the recorded video showed
+  the zoom gap. Compare against ground truth (the recorded video), not the app's own
+  report of its settings.
+
+---
+
+## 2026-12-03 — Session 33: outline, stop delay, zoom speed, iOS 26
+
+**Owner:** "it is still taking edges from 1x, it is really hard to keep the object in
+the same place when the outline is a lie, also when i press stop while recording its
+not stopping immidietly, it has a delay like 1-2 seconds. What is this?" Then: "also
+the fucking zoom acceleration is not consistent throughout the shoot, it gets super
+fast towards the ending 2-3 seconds." Then: "well bump up the minimum os to 26 and use
+that library".
+
+- **Evidence (take log + saved guide frame from the phone):** the guide frame was
+  captured 0.03 s before it arrived, after the zoom was set, with the camera at
+  3.98× (the start); a 3 s take is now 3.002 s (D-136 works). The saved frame is a
+  telephoto-looking picture, but a strip down its left edge, behind a black line,
+  shows an older, wider (1×) view.
+- **Outline (D-139):** the outline was traced from the whole camera buffer,
+  including pixels outside its picture area (clean aperture) left from an earlier
+  frame. Now traced from the picture area only (Core Image's clean-aperture option).
+  The DEBUG build also saves the whole buffer next to the cropped one, to confirm
+  with the next take.
+- **Stop delay (D-138):** the camera needs ~1.2 s (automatic stabilization) to
+  write the frames it already has; the video ends at the tap. The screen now shows
+  saving at once.
+- **Zoom speed (D-137):** linear zoom (D-014) looked ~4× faster at the end of a
+  4× → 1× take. Now the zoom changes by the same proportion every second, which is
+  also how Apple's zoom ramp moves; one steady ramp rate with a small correction.
+- **iOS 26 minimum (D-140):** deployment target 26.0; iOS 26 checks removed.
+
+---
+
+## 2026-12-03 — Session 32: outline still from 1×; takes 1.2 s too long
+
+**Owner:** "still the object edges are taken form 1x - from the end and not from the
+beginning zoom level"
+
+- **Evidence first:** pulled `Documents/take-log.txt` from the iPhone. The last take
+  (3 s planned, started from the End tab, 3.09× → 1×): recorder 4.152 s, file
+  4.152 s, started callback 0.126 s, first frame in the file 1.156 s after the
+  request; outline shown.
+- **Found: takes 1.15 s too long (D-136).** Since D-127 the take stopped when the
+  file held the duration; the frames still in the stabilized pipeline are written
+  after the stop anyway, so every take ended with ~1.15 s frozen at the end zoom.
+  Now it stops when its time is up. The same numbers show the file starts at the
+  request (answers M-01, P-03).
+- **Outline from the 1× picture: not yet explained.** D-134 (only frames captured
+  after the zoom was set) did not fix it. Rather than guess again, the DEBUG build
+  now saves the exact frame the outline is drawn from (`Documents/guide-source.jpg`)
+  and logs the zoom before and after the grab, whether a glide was running, the
+  clock used, the accepted frame's time, how late it arrived and how many frames
+  were skipped. Waiting for one take from the owner.
+- **Avoid (L-26):** when a fix for a device-only bug does not work, collect the
+  device's own evidence before the next change.
+
+---
+
+## 2026-12-03 — Session 31: duration slider only
+
+**Owner:** "remove - + button form duration just leave the fucking slider"
+
+- **What (D-135):** the DURATION card shows the value and the slider only. Take
+  length is whole seconds everywhere, the Camera Control slider included, because
+  the screen can no longer reach tenths; a saved 4.3 s reads as 4 s. VoiceOver
+  adjusts it by one second; a selection tick plays per second. "Shorter",
+  "Longer" and the old footnote are gone from the String Catalog.
+- **Why it was there:** − / + gave tenths (D-130), kept when the slider went to
+  whole seconds (D-134). Three changes to this card in one day: the owner wants
+  the simplest control.
+- **Checks:** unit tests 97/97 (step tests updated), card render looked at,
+  Release build clean, installed on the 17e.
+
+---
+
+## 2026-12-03 — Session 30: frame guide at the wrong zoom; duration slider
+
+**Owner:** "there is a grey line under duration slider, when start 3.9x and end 1x and
+press start when i was end tab a.k.a 1x. the object outline got the outline from 1x
+image not 3.9x image". Then, while it was being fixed: "dont do 0.1s on slider just to
+whole 1 second".
+
+- **Outline from the wrong zoom (D-134):**
+  - *Why it was there:* the guide used the first frame the frame output delivered
+    after it was switched on, without looking at when that frame was captured. The
+    zoom glides to the start quickly, but a frame from before (still in the
+    pipeline, or held back by stabilization, D-127) could be first.
+  - *Fix:* set the zoom exactly to the start, note the session clock, and accept
+    only a frame captured 0.1 s or more after it (`FrameGrabber.accepts`); wait up
+    to 3 s, else no guide. `setZoom` now ends any glide in progress.
+  - *Why this fix:* it does not depend on guessing the pipeline's delay.
+  - *Avoid (L-25):* when a frame must show a state, check its capture time, not its
+    arrival order.
+- **Grey line under the slider:** iOS 26 draws a tick for every step of a stepped
+  slider; 191 steps (1–20 s in tenths) blurred into a line. The slider no longer
+  has built-in steps; its value snaps when set.
+- **Whole seconds on the slider:** the slider rounds to whole seconds; − / + still
+  step by 0.1 s. The Camera Control duration slider stays in tenths so it always
+  matches the screen (Apple throws if a slider is given a value outside its steps'
+  range; kept simple).
+- **Found on the way (AUDIT_LOG Q-01):** Apple requires a Camera Control slider's
+  value and the picker's index to be changed on their action queue. The app's
+  answered on the main queue but were set from the capture queue. Their actions now
+  run on the capture queue and hop to the main actor.
+- **Checks:** tests for the frame-time rule; full tests and Release build. The guide
+  fix needs one take on the phone from the End tab to confirm.
+
+---
+
+## 2026-12-03 — Session 29: the zoom range follows the lens
+
+**Owner, first:** "does the camera control always shows 1x to maximum zoom? cant i
+set the min max value?" Answer: Apple's zoom slider on the Camera Control always
+uses Apple's recommended range for the format and has no range setting
+(AVCaptureSystemZoomSlider.h); only the app's own slider can.
+**Then:** "if specific lens is chosen the zoom range should only reflect that lens'
+capability, e.g if telephoto is chosen then min value is 3 or 4 or 5x whatever that
+lens's min value and up to whatever apple's stock camera app allows to zoom. if auto
+is chosen back then min value is 0.5 or 1x max is whatveer maxmimum of 2 or 3 lenses
+have"
+
+- **What (D-133):**
+  - Auto already matched: the screen and Apple's slider run from the widest lens to
+    the Camera app's limit. Unchanged.
+  - One lens alone: the top of its range is now its own recommended limit, never
+    above the Camera app's at the same shown zoom (`ZoomCap.lensAloneMaximum`).
+    Before, its own limit was used without that ceiling.
+  - One lens alone: the Camera Control's zoom is the app's own `AVCaptureSlider`
+    over exactly that range in shown zoom (5×…), marks at the lens buttons. The app
+    sets the zoom from it, keeps it in step when the zoom changes on screen, and
+    rebuilds it after a format change. The service now keeps the zoom and duration
+    sliders apart by name (before, it set "any slider" to the duration).
+- **Checks:** unit tests for the cap rule and the slider range; String Catalog
+  synced ("%@×" added; "Zoom" given one comment for its two uses).
+- **Found on the way:** the catalog check script from Session 28 could not match
+  `String(localized:)` texts, so its "nothing missing" was partly blind. Fixed; it
+  now finds all 126 texts.
+- **Avoid (L-24):** test a checking script on a case it must catch before trusting
+  an empty result.
+- **Not tried on hardware:** the one-lens parts need a multi-lens iPhone.
+
+---
+
+## 2026-12-03 — Session 28: default zooms, lens choice, fine duration, countdown, flash
+
+**Owner (one message, then three more while it was being built):**
+1. "the defualt initial settings should be start: maximum optical zoom and end should be 1x. Also add lens switching or stick to one lens option to grid button menu, also add lens selection to top menu - when specific lens is selected the lens switching auto is disabled, add that text to black bar options. the lens selection should be only available for multi camera models"
+2. "duration should be fine slider too"
+3. "countdown will only have 3,5,10 seconds. rmeove off option"
+4. "when capturing remove the flash button"
+
+- **Default zooms (D-129):** start on the highest lens button, end on 1×.
+  "Maximum optical zoom" is read as the highest lens button the Camera app would
+  show (optical lenses and optical-quality sensor crops, both reported by the
+  device). On the iPhone 17e that is 2×, the same as before; on a Pro it is the
+  telephoto instead of 2×.
+- **Lens choice (D-129):** a Lens button in the top bar (between duration and
+  format) opens the LENS card: Auto, or each back lens labelled 0.5× / 1× / 5×….
+  A chosen lens reconnects the camera to that physical lens alone, so it never
+  switches; its zoom labels are worked out from the multi-lens camera (lens zoom =
+  display multiplier × its switch-over zoom), because a single lens's own
+  multiplier is not documented to carry that. Where a single lens has no
+  recommended zoom limit, it stops at the same shown zoom as the multi-lens camera
+  (the D-109 rule). The footnote says choosing a lens turns lens switching off.
+- **Lens switching (D-129):** a LENS SWITCHING tile in the controls panel: Auto,
+  or One Lens. One Lens zooms to the wider of the two zooms, waits until the camera
+  has moved to a lens that covers it, then locks the lens (Apple: a locked camera
+  cannot zoom out past its lens), so the whole take stays on that lens; unlocked
+  after the take, on cancel and on failure. While a lens is chosen in the top bar,
+  the tile's card shows Off, dimmed choices and the reason.
+- **Only on multi-lens phones:** both appear only when the back camera has more
+  than one lens and the back camera is in use. **The owner's iPhone 17e has one
+  back lens, so neither appears there and neither could be tried on hardware.**
+- **Duration (D-130):** 0.1 s steps; − / + plus a slider in the DURATION card.
+  Rounding goes through tenths so values are exact (2.3, not 2.3000000000000003).
+- **Countdown (D-131):** 3 / 5 / 10 s; Off removed; a saved Off reads as 3 s. The
+  top-bar timer always shows its seconds.
+- **Flash (D-132):** hidden from the countdown until the take is saved.
+- **Checks:** unit tests for the lens list, the lens covering a zoom, the new
+  defaults, the settings, the finer duration and the countdown; renders of the
+  new cards and the six-tile panel looked at (the image tool cannot draw a
+  slider, so the duration card's slider shows as a placeholder there).
+- **Avoid (L-23):** a "locked" multi-lens camera cannot zoom out past the lens it
+  is on; lock on the lens for the *wider* zoom of a take, never the start zoom.
+
+---
+
+## 2026-12-03 — Session 27: Mongolian removed, English only
+
+**Owner:** "remove the mongolian language support from every place. I changed my mind."
+
+- **What:** the app is English only (D-128). Removed: the first-launch language
+  screen and the shared `LanguagePicker`; the language row in Settings;
+  `AppLanguage`, `.interfaceLocale()` and `AppSettings.language` /
+  `interfaceLocale`; the Mongolian strings (4) and the two language-only keys
+  ("Choose Your Language", "Language"); `mn` from the project's regions; the
+  Mongolian preview; the language unit and UI tests. Camera Control titles now
+  use plain `String(localized:)`. First launch: intro → permissions → camera.
+  The intro flow and accessibility UI tests now go straight to the permissions
+  page. The privacy page no longer lists language among the stored settings
+  (local `site/`; the live page changes when it is republished).
+- **Why it was there:** owner rule R5 / D-004 (English and Mongolian, chosen on
+  first launch). The owner changed the rule.
+- **How:** deleted the language-only files; the String Catalog rewritten in its
+  original JSON style so the diff shows only the removed entries; a clean build
+  confirmed that the app no longer ships `mn.lproj` (an incremental build had
+  left an empty one behind).
+- **Why this way:** strings stay in the String Catalog with comments, so a
+  language could come back later without touching the views.
+- **Avoid (L-22):** after removing a localization, check a *clean* build's
+  bundle; an incremental build keeps the old `.lproj` folder.
+- **Audit test, two changes:**
+  - Without the language section, "Source Code on GitHub" is on the first
+    Settings screen, and Apple's audit now reaches it and flags its text size
+    (seen in 1 of 5 runs). It was measured like the other lower rows: 52 → 217 pt
+    at the largest text size. Added to the growth test and to the documented
+    exceptions (D-114).
+  - In four back-to-back rounds, Apple's audit once stopped with "Audit failed to
+    complete in time" (code -56): a slow Simulator, not a finding. Only that
+    error is retried, once; any real issue still fails the test.
+- **Left on purpose:** the old `appLanguage` value stays in existing installs'
+  settings, unused and harmless. History in older log entries and decisions
+  stays as written (R2).
+
+---
+
+## 2026-12-03 — Session 26: zoom and bars held at the start of a take
+
+**Owner:** "zooming out is delayed for 1-2 seconds, is this intentional, also the
+vertical drop bar is held at the beginning too."
+
+- **What:** for the first 1–2 s of each take the zoom did not move and the bars
+  stayed full.
+- **Why it was there:** the timeline started on the recorder's "started"
+  callback and followed `recordedDuration` (D-068). That was fine without
+  stabilization, but Automatic stabilization (D-121) usually picks cinematic,
+  which Apple documents as adding "much more latency" to the capture pipeline.
+  The recorder then reports 0 s until the first frames come out of it, so the zoom
+  and the bars waited. In the file the zoom also started late and never reached
+  the end zoom.
+- **Fix (D-127):** `TakeTimeline`: the zoom and the bars follow the time since
+  recording was requested (a frame captured now lands at that time in the file);
+  `recordedDuration` only decides when the file is complete; the end zoom is held
+  while it catches up. Timer starts right after `startRecording`. Unit tests for
+  the three cases.
+- **Why this fix:** works for any stabilization mode, including one picked in the
+  panel. Turning stabilization off would hide the symptom but not fix the timing.
+- **Avoid (L-21):** a timeline driven by a recorder's own clock inherits every
+  delay added to the pipeline; when a capture setting changes (stabilization,
+  format), check the timing on the device.
+- **Related open question Q-45:** Standard stabilization adds less delay and crops
+  less than cinematic; a good default if the owner prefers it.
+
+---
+
+## 2026-12-03 — Session 24: App Store texts and the privacy policy website
+
+- **App Store texts** written in the replies: review notes, promotional text,
+  keywords (96/100), description (with a "familiar from the first tap" paragraph
+  that does not name Apple's Camera app), copyright "2026 nmka55" (as in LICENSE).
+- **App Review Guidelines re-read** (RI-7, [S-51]): 5.2.5 (nothing confusingly
+  similar to Apple products) means the listing should not advertise the
+  resemblance; **5.1.1(i) requires a privacy-policy link in App Store Connect and
+  inside the app**; 2.5.14 (consent and a visible indication when recording) is met.
+- **Website (D-122):** `site/` (index, privacy, support, style; no scripts) pushed
+  as an orphan `gh-pages` branch (built with git plumbing so `main` and the
+  working copy were untouched), GitHub Pages enabled from it with HTTPS.
+  A first push failed: zsh read `$COMMIT:r…` as a variable modifier and mangled
+  the refspec; fixed with `${COMMIT}`.
+- **Still to do:** "Privacy Policy" link in the app's Settings, then build 2.
+- **Owner: the six-dots tip had to be scrolled (D-123).** TipKit's own bubble did
+  not grow with the text. Replaced `.popoverTip` on all three tips with
+  `cameraTip` (a popover holding `TipView`, `ViewThatFits`: full height first,
+  scrolling only past 460 pt). Not visible in the Simulator (no camera, so no
+  controls); installed on the 17e and launched with the new DEBUG switch
+  `-resetTips YES` (passed after `--`, since devicectl otherwise reads it as its
+  own option). 85/85 unit tests, Release build clean.
+- **Owner: "default resolution is 1080p 60fps … haptic … the preview bottom sheet
+  plays the audio of the video but not the video … full height".** Done so far:
+  (1) the preview's player was created in `init`, which SwiftUI reruns on every
+  camera-screen update, so a new silent player replaced the picture while the
+  first kept playing sound; now made once in `@State`. (2) Sheet `.large` only.
+  (3) Default 1080p 60 fps when a camera has no saved choice. Built only; not yet
+  tested or installed. Haptics, docs, tests and build 2 remain (TODO.md): the
+  session hit the usage limit.
+- **Resumed (owner: "go"):** press haptics (D-125) through one button style on the
+  six-dots/flip buttons, tiles, card ‹/× and options; the option rows' selection
+  haptic removed so each tap gives one pulse. "Privacy Policy" link in Settings
+  (D-126). D-124 recorded.
+- Full suite: 90/91 at first; the audit flagged "About" and an unnamed element in
+  Settings for text size after the new row moved things down (the known
+  off-screen false alarm). The growth test now also measures "About" (40 → 83 pt)
+  and "Privacy Policy" (52 → 155 pt); unnamed text-size flags are accepted on the
+  Settings form only. UI tests 6/6; Release build clean.
+- Installed and launched on the 17e. **Build 2:** `CURRENT_PROJECT_VERSION = 2`,
+  archived 1.0 (2), App Store export succeeded (Cloud Managed Apple Distribution;
+  online again), copied to the Organizer.
+
+---
+
+## 2026-12-03 — Session 23: second full analysis, then the archive
+
+**Owner:** "when installing is done, before archiving, do code analysis again. Check
+for everything i asked you to do in the first code quality analysis again and fix
+the issues. only after code analysis goes green then archive".
+
+- Installed the onboarding build (with the three videos) on the 17e first.
+- Ran the Audit 1 checklist again (AUDIT_LOG Audit 6): warnings, analyzer, Thread
+  Sanitizer, secrets and personal data (tree, history, media), privacy and
+  Info.plist, dead code and leftovers, manual concurrency read, security review,
+  code review of the whole app, requirements since Audit 1.
+- Findings fixed in three review rounds: I-01 to I-07, J-01 to J-07, K-01 to K-09
+  (permissions-dependent UI tests, music paused by the intro or after it, unused
+  GIF code removed, a 803-line screen file split, a blank slot on video failure,
+  a too-small Skip button, a dark/light flash between onboarding screens, and
+  more). Q-45 asked: does automatic stabilization frame the take tighter than the
+  preview? (Apple: stabilized video has "a reduced field of view".)
+- **Mistake (L-20):** question numbers Q-39 to Q-41 had been reused since Session
+  16 for new questions; renumbered to Q-42 to Q-44.
+- Green: 91/91 tests, Release clean, all audits passing. Archived 1.0 (1); the
+  Organizer copy replaced. The App Store export check failed only because the Mac
+  was offline (`NSURLErrorDomain -1009`); the Organizer re-signs online at upload.
+- Owner: "install to my phone via usb, clear all cache so it will start as brand
+  new install". The app was uninstalled from the 17e (deleting its settings, its
+  list of take identifiers and the tips' state; the videos stay in Photos), then
+  the latest build was installed and launched, so the first-launch flow shows.
+
+---
+
+## 2026-12-03 — Session 22: first-launch onboarding, automatic stabilization
+
+**Request (before uploading the first build):** three intro pages with moving
+pictures (what the vertigo effect is, what the app gives, how to capture), then
+language, then permissions (camera, Photos, microphone) "if it's compliant for
+apple's rules", then the viewfinder; automatic stabilization by default; then a
+Gemini prompt for the pictures in a Tesla-visualization style. (The owner's
+pasted "reference" was a piece of an earlier reply, not the picture.)
+
+**What was done:**
+- `IntroView` (3 pages, Next / Get Started, Skip, page dots), `LoopingMedia`
+  (bundle `intro-N` as MP4/MOV, muted and to be shipped without a sound track so
+  the audio session is never touched, or GIF frames with their own delays; first
+  frame still with Reduce Motion), stand-in animations until the pictures exist
+  (a dolly-zoom "tunnel" drawn live, breathing symbols).
+- `PermissionsView`: explains camera, Photos (needed to record), microphone
+  (optional); one "Continue" → camera, Photos, microphone system prompts → camera
+  screen. Compliance per HIG [S-15] (one button, no "Allow", no skip) and checked
+  by a UI test. `PermissionRequests` shared helper.
+- `RootView` steps with saved flags (`introCompleted`, `permissionsStepCompleted`);
+  the permissions page is skipped when nothing is left to ask.
+- D-121: `setStabilization(.auto)` after each camera configure; the panel's
+  default (for the six-dots ring) is Auto.
+- Tests: `IntroFlowUITests` (order, compliance, Skip), the accessibility audit now
+  covers the three intro pages and the permissions page with no exceptions,
+  settings test for the saved flags. 91/91 tests; Release build checked (E3).
+
+**Fixes during the work:**
+- The permissions page could cut off text at the largest text sizes (audit):
+  now scrolls with Continue pinned below.
+- The language UI test became flaky: the new fade between steps meant it tapped
+  Settings before the camera screen had appeared. Test now waits for the button.
+  *Avoid:* when adding transitions, check UI tests that tap right after them.
+
+**Code review (L-15):** ten findings (AUDIT_LOG Audit 5, H-01 to H-10): seven
+fixed (large text, status bar in light mode, video resume and one-at-a-time,
+video sound track never played, GIF timing, GIF memory, one permission helper,
+translator note); Mongolian left to the owner's pass (D-048). A Swift 6 error on
+the first fix (a non-Sendable notification token in `deinit`) was solved with a
+selector-based observer, which iOS removes by itself.
+
+**After the fixes:** 91/91 tests, Release build clean. Installed on the 17e over
+USB (launch refused while locked). Archive rebuilt (1.0 (1), with onboarding and
+stand-in animations) and the copy in Xcode's Organizer replaced, so the older
+build cannot be uploaded by mistake. Gemini prompts for the three intro pictures
+given in the reply (MP4 preferred; any sound is stripped when added).
+**Intro pictures:**
+- Gemini's first video was not a dolly zoom (the figure shrank and grew while the
+  street barely changed); prompts rewritten to describe what must be *seen*
+  (figure fixed in size and place, only the background stretching), plus a
+  first-frame/last-frame method.
+- ChatGPT made correct GIFs for pages 1–2, but at ~300 px and 16 frames over 7 s
+  (blurry and choppy for a ~1080 px slot); the owner is regenerating them at
+  1024 px, 24 fps. ChatGPT refused page 3 for "nudity" (two featureless
+  mannequins); dressing the characters fixed it.
+- **Page 3 added:** `Resources/Intro/intro-3.mp4` (1024², 24 fps, 6 s, H.264, no
+  sound track, 712 KB, seamless loop): the filmmaker walks the dotted line and
+  the view cone widens as they approach. The picture slot now has rounded
+  corners, since the pictures come on their own dark squares.
+- Owner: "wait until i generate for the first 2", so no install or archive until
+  pages 1–2 arrive.
+- **Pages 1–2 added:** `intro-1.mp4` (the vertigo effect: figure fixed in size
+  while the street stretches and returns; 760 KB) and `intro-2.mp4` (the effect
+  on a phone inside the start/end rings, then the clip flies into the stack;
+  1.5 MB). Both 1024², 24 fps, 6 s, H.264, no sound track, seamless loop, checked
+  frame by frame. All three now share one flat illustrated style.
+- A stuck background UI-test run (page-3 screenshot) was stopped; the full run
+  replaces it.
+
+---
+
 ## 2026-12-03 — Session 21: first App Store build
 
 **Request:** "push to github main. Prepare for first app store build. build it i
@@ -66,6 +768,11 @@ Photo & Video; Mongolian texts before review.
 **Pushed to `main`** (owner's request): privacy scan of every changed file clean;
 the committed design picture (`Design/AppIcon-gemini-source.png`) contains no
 personal data, only Google's C2PA "AI-generated" content label.
+
+**Owner: "i needed archive and upload from xcode."** The archive was copied
+into Xcode's own Archives folder (`~/Library/Developer/Xcode/Archives/2026-12-03/`)
+and opened in the Organizer, so the owner uploads with Distribute App → App
+Store Connect. The `.ipa` export stays as an alternative (Transporter).
 
 ---
 
@@ -214,7 +921,7 @@ files clean; `origin/main` checked first (unchanged).
 
 **Request:** "do next stage" → Stage 6. Tasks in docs/TODO.md first (R8).
 6.2 (Lock Screen launch, a new extension target: the plan says ask first) and
-6.5 (smart assist: "only after the core works") became Q-40 and Q-41; the rest
+6.5 (smart assist: "only after the core works") became Q-43 and Q-44; the rest
 was built.
 
 **What was done:**
@@ -251,7 +958,7 @@ or asleep). **Not verified on the device:** hardware buttons, Camera Control
 haptics (RI-11).
 
 ### Open items carried forward
-- Q-40 (Lock Screen launch), Q-41 (smart assist now?).
+- Q-43 (Lock Screen launch), Q-44 (smart assist now?).
 - Install this build when the phone is reachable; pull the capability report
   (`supportsCameraControl`).
 - Owner: one take on the device; check buttons, tips, haptics, gallery.
@@ -261,9 +968,9 @@ haptics (RI-11).
 
 ## 2026-12-03 — Session 17: selfie zoom cap, gallery of past takes (Stage 5.4)
 
-**Request:** "do it", after a reply that recommended (1) answering Q-39 with
+**Request:** "do it", after a reply that recommended (1) answering Q-42 with
 "cap the selfie camera at the back camera's 6×", (2) a test take by the owner,
-and (3) starting the gallery. Read as: accept the Q-39 recommendation and build
+and (3) starting the gallery. Read as: accept the Q-42 recommendation and build
 the gallery. Not read as permission to push (E4 needs an explicit yes). Tasks
 written to docs/TODO.md first (R8).
 
@@ -343,7 +1050,7 @@ thumbnail (needs takes recorded by the owner).
 - **Zoom cap (D-105):** `CameraCatalog.zoomRange(of:)` caps at
   `systemRecommendedVideoZoomRange` [S-43]. Confirmed on the 17e: back camera
   1–6× [S-46], matching Apple's spec "Digital zoom up to 6x" for video [S-42].
-  The selfie camera has no recommendation → Q-39.
+  The selfie camera has no recommendation → Q-42.
 - **Walking guide (D-106).**
 - **Rules R7, R8 (D-107)** and `docs/TODO.md`.
 - **Audit (D-108, AUDIT_LOG.md):** requirements review; static analyzer
@@ -390,7 +1097,7 @@ Verification: 76/76 unit tests, 1/1 UI test, zero warnings; installed on the
 - **L-15:** a large UI rewrite gets a review pass before it is called done.
 
 ### Open items carried forward
-- Q-39: selfie-camera zoom cap.
+- Q-42: selfie-camera zoom cap.
 - Owner: one take on the device to check layout, dial (from 4.5×), guide text,
   outline width steps.
 - Not pushed to GitHub; push when the owner asks (E4).

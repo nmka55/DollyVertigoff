@@ -1,4 +1,5 @@
 import AVFoundation
+import QuartzCore
 
 nonisolated enum CaptureError: Error {
     case noCamera
@@ -12,6 +13,25 @@ nonisolated struct RecordedTake: Sendable {
     let url: URL
     /// What the recorder reported when it stopped.
     let recordedSeconds: Double
+    /// Seconds from the record request to the recorder's start callback and to the first
+    /// written frame (DEBUG take log, D-127).
+    var startedCallbackAfter: Double?
+    var firstFrameWrittenAfter: Double?
+    /// Seconds from the stop (tap or time up) to the finished file (DEBUG take log).
+    var finishedAfterStop: Double?
+    /// Whether haptics were allowed at the record request and at the end of the take
+    /// (DEBUG take log, D-151).
+    var hapticsAllowedAtStart: Bool?
+    var hapticsAllowedAtFinish: Bool?
+}
+
+/// Timings noted while a take ends, for the DEBUG take log.
+nonisolated private struct TakeTimings: Sendable {
+    var startedCallbackAfter: Double?
+    var firstFrameWrittenAfter: Double?
+    var stopRequestedAt: CFTimeInterval?
+    var hapticsAllowedAtStart: Bool?
+    var hapticsAllowedAtFinish: Bool?
 }
 
 /// Owns the AVFoundation capture session. All capture calls run on its own serial queue,
@@ -24,51 +44,91 @@ actor CaptureService {
     private let queue = DispatchSerialQueue(label: "DollyVertigoff.CaptureService")
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
+    // The camera
     private var videoInput: AVCaptureDeviceInput?
     private var videoPosition: CameraPosition?
     private var audioInput: AVCaptureDeviceInput?
     private let movieOutput = AVCaptureMovieFileOutput()
-    /// Supplies the first frame for frame guidance (D-080). Added only if the session
-    /// accepts it next to the movie output; checked at runtime, not assumed (RI-14).
+    /// Supplies the first frame for the Outline and Transparent guides (D-080); added only if
+    /// the session accepts it next to the movie output (RI-14).
     private let frameGuideOutput = AVCaptureVideoDataOutput()
     private let frameGrabber = FrameGrabber()
     private(set) var isFrameGuideAvailable = false
-
-    // Recording state
-    private var recordingDelegate: RecordingDelegate?
-    private var timeline: DispatchSourceTimer?
     /// Frame-guide requests waiting for a frame; the guide output runs while this is above 0.
     private var frameGrabsInFlight = 0
-    /// The zoom range for one camera and format. Working it out for the selfie camera looks
-    /// at the back camera's formats, too slow to repeat on every pinch step (B-05).
+    /// For one back lens used alone: the zoom it is labelled with (D-129).
+    private var lensMultiplier: Double?
+    /// The zoom range per camera and format, cached: working it out is too slow to repeat on
+    /// every pinch step (B-05).
     private var zoomRangeCache: (camera: String, format: ObjectIdentifier, range: ClosedRange<Double>)?
 
+    // The take being recorded
+    private var plan: ShotPlan?
+    private var progress: AsyncStream<Double>.Continuation?
+    private var recordingDelegate: RecordingDelegate?
+    private var timeline: DispatchSourceTimer?
+    /// When recording was asked to start (`CACurrentMediaTime`); the zoom follows it (D-127).
+    private var recordingStartedAt: CFTimeInterval?
+    /// The end zoom has been set exactly once for this take.
+    private var landedOnEnd = false
+    /// Stop was tapped before the recorder had started; it stops as soon as it does (P-02).
+    private var stopPending = false
+    /// The recorder's start callback has arrived for this take (S-04).
+    private var recorderStarted = false
+    /// Numbers each take, so a late clean-up never touches the next take (M-03).
+    private var takeNumber = 0
+
+    // Timings for the DEBUG take log
+    /// When the take was asked to stop (tap or time up).
+    private var stopRequestedAt: CFTimeInterval?
+    private var startedCallbackAfter: Double?
+    private var firstFrameWrittenAfter: Double?
+    private var hapticsAllowedAtStart: Bool?
+
+    /// The planned time is over and the file is still catching up (M-02).
+    var isFinishingTake: Bool {
+        guard let plan, let recordingStartedAt else { return false }
+        return TakeTimeline(duration: plan.duration.seconds).isFinishing(sinceStart: CACurrentMediaTime() - recordingStartedAt)
+    }
+
+    /// The zoom range for the active format, cached per camera and format (B-05).
     private func zoomRange(of device: AVCaptureDevice) -> ClosedRange<Double> {
         let format = ObjectIdentifier(device.activeFormat)
         if let cache = zoomRangeCache, cache.camera == device.uniqueID, cache.format == format { return cache.range }
-        let range = CameraCatalog.zoomRange(of: device)  // capped like the Camera app (D-105, D-109)
+        let range = CameraCatalog.zoomRange(of: device, lensMultiplier: lensMultiplier)  // capped like the Camera app (D-105, D-109)
         zoomRangeCache = (device.uniqueID, format, range)
         return range
     }
-    private var plan: ShotPlan?
-    private var progress: AsyncStream<Double>.Continuation?
 
     /// Connects the best camera at `position` and returns what it can do.
-    func configure(position: CameraPosition) throws -> CameraDescriptor {
-        guard let device = CameraCatalog.bestDevice(for: position) else { throw CaptureError.noCamera }
+    /// `lens`: on the back, Auto uses the multi-lens camera; another choice uses that one
+    /// lens alone, so the camera never switches lenses (D-129).
+    func configure(position: CameraPosition, lens: LensChoice = .auto) throws -> CameraDescriptor {
+        var device = CameraCatalog.bestDevice(for: position)
+        var multiplier: Double?
+        if position == .back, lens != .auto, let single = CameraCatalog.lensDevice(lens),
+           let option = CameraCatalog.lensOptions().first(where: { $0.choice == lens }) {
+            device = single
+            multiplier = option.displayFactor
+        }
+        guard let device else { throw CaptureError.noCamera }
         let input = try AVCaptureDeviceInput(device: device)
+        lensMultiplier = multiplier
+        zoomRangeCache = nil
 
+        defer { keepHapticsWithMicrophone() }  // runs after the commit below (D-151)
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         if let videoInput {
             session.removeInput(videoInput)
             self.videoInput = nil
         }
-        session.sessionPreset = .high  // Formats become user-selectable in Stage 4 (D-034).
+        session.sessionPreset = .high  // a starting point; applyFormat sets the chosen format (D-034)
         guard session.canAddInput(input) else { throw CaptureError.cannotAddInput }
         session.addInput(input)
         videoInput = input
         videoPosition = position
+        releaseLensLock(of: device)  // a lock left from a failed release never outlives a reconnect (P-07)
         if !session.outputs.contains(movieOutput) {
             guard session.canAddOutput(movieOutput) else { throw CaptureError.cannotAddOutput }
             session.addOutput(movieOutput)
@@ -80,43 +140,117 @@ actor CaptureService {
             frameGuideOutput.connection(with: .video)?.isEnabled = false
             isFrameGuideAvailable = true
         }
-        return CameraCatalog.descriptor(for: device, position: position)
+        return CameraCatalog.descriptor(for: device, position: position, lensMultiplier: multiplier)
+    }
+
+    // MARK: One lens for the take (D-129)
+
+    /// Keeps the multi-lens camera on the lens that covers `zoom` (the take's wider zoom)
+    /// until `unlockLens()`. A locked camera cannot zoom out past its lens [AVCaptureDevice.h],
+    /// so it zooms to `zoom` first to make that lens active. Returns whether it locked.
+    func lockLens(coveringZoom zoom: Double) async -> Bool {
+        guard let device = videoInput?.device, device.isVirtualDevice, device.constituentDevices.count > 1,
+              device.activePrimaryConstituentDeviceSwitchingBehavior != .unsupported else { return false }
+        let factors = device.virtualDeviceSwitchOverVideoZoomFactors.map(\.doubleValue)
+        let target = LensMath.lensIndex(covering: zoom, switchOverFactors: factors)
+        guard (try? setZoom(zoom)) != nil else { return false }
+        // The lens change takes a few frames: wait up to 0.5 s for the target lens, then accept
+        // a wider one too (in low light the camera may keep a wider lens) (P-04).
+        func activeIndex() -> Int? {
+            guard let active = device.activePrimaryConstituent else { return nil }
+            return device.constituentDevices.firstIndex { $0.uniqueID == active.uniqueID }
+        }
+        for step in 0..<30 {
+            if let index = activeIndex(), index == target || (index < target && step >= 10) { break }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        // Never lock a lens narrower than the wider zoom: the take could not zoom out to it
+        // and asking would raise a range exception. Then the take keeps switching normally.
+        guard let index = activeIndex(), index <= target, videoInput?.device.uniqueID == device.uniqueID,
+              (try? device.lockForConfiguration()) != nil else { return false }
+        device.setPrimaryConstituentDeviceSwitchingBehavior(.locked, restrictedSwitchingBehaviorConditions: [])
+        device.unlockForConfiguration()
+        zoomRangeCache = nil  // locking raised the lowest zoom; read it afresh
+        return true
+    }
+
+    /// Lets the multi-lens camera switch lenses again; retried, so a briefly busy camera never
+    /// stays on one lens (P-07).
+    func unlockLens() async {
+        guard let device = videoInput?.device else { return }
+        for _ in 0..<5 {
+            if releaseLensLock(of: device) { return }
+            // A detached wait, so it still waits when the take was cancelled (AA-01).
+            await Task.detached { try? await Task.sleep(for: .milliseconds(50)) }.value
+        }
+    }
+
+    /// Sets lens switching back to Auto if it is locked. Returns false only when the camera
+    /// could not be configured right now.
+    @discardableResult
+    private func releaseLensLock(of device: AVCaptureDevice) -> Bool {
+        guard device.isVirtualDevice, device.primaryConstituentDeviceSwitchingBehavior == .locked else { return true }
+        guard (try? device.lockForConfiguration()) != nil else { return false }
+        device.setPrimaryConstituentDeviceSwitchingBehavior(.auto, restrictedSwitchingBehaviorConditions: [])
+        device.unlockForConfiguration()
+        zoomRangeCache = nil  // locking narrowed the lowest zoom; read it afresh
+        return true
     }
 
     /// Adds the microphone once access is granted (D-025). Safe to call repeatedly.
     func addAudioInput() throws {
         guard audioInput == nil, let mic = AVCaptureDevice.default(for: .audio) else { return }
         let input = try AVCaptureDeviceInput(device: mic)
+        // Runs after the commit below (defers run in reverse), which resets the audio (D-151).
+        defer { keepHapticsWithMicrophone() }
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         guard session.canAddInput(input) else { throw CaptureError.cannotAddInput }
         session.addInput(input)
         audioInput = input
-        allowHapticsWithMicrophone()
     }
 
     func start() {
         if !session.isRunning { session.startRunning() }
-        if audioInput != nil { allowHapticsWithMicrophone() }
+        keepHapticsWithMicrophone()
     }
 
-    /// With the microphone attached, iOS silences haptics by default [S-29], so the
-    /// app's taps (zoom stops, options, countdown, take saved) would not be felt. They are
-    /// allowed; the app never plays a haptic **during** a take, so none can be recorded
-    /// (D-112, RI-11: to confirm on the device).
-    private func allowHapticsWithMicrophone() {
+    /// With the microphone attached, iOS silences haptics unless allowed [S-29]. Setting up the
+    /// audio resets this, so it is set again after each setup change and each take; never
+    /// during a take, where changing it can end the recording (D-151, [S-52]).
+    private func keepHapticsWithMicrophone() {
+        guard audioInput != nil, recordingDelegate == nil, !movieOutput.isRecording else { return }
         try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
     }
+
+    /// Re-allows haptics after events that may set up the audio again: the camera starting or
+    /// resuming, an audio change, a countdown (D-153). The DEBUG take log names the event.
+    func restoreHaptics(after event: String) {
+        guard audioInput != nil, recordingDelegate == nil, !movieOutput.isRecording else { return }
+        #if DEBUG
+        if !AVAudioSession.sharedInstance().allowHapticsAndSystemSoundsDuringRecording {
+            TakeLog.note("haptics were off after: \(event); allowed again")
+        }
+        #endif
+        keepHapticsWithMicrophone()
+    }
+
 
     // MARK: Camera Control (D-111)
 
     private var cameraControls: [AVCaptureControl] = []
+    private var durationSlider: AVCaptureSlider?
+    private var lensZoomSlider: AVCaptureSlider?
+    /// The range that slider was made with; `AVCaptureSlider` does not report it back.
+    private var lensZoomRange: ClosedRange<Double>?
     private var controlsDelegate: CameraControlsDelegate?
+    /// The newest enable/disable request applied, so a late, older one is ignored.
+    private var controlsGeneration = 0
 
     /// Puts the zoom slider, Start/End picker and duration slider on the Camera Control for
     /// the current camera. Returns `false` on phones without a Camera Control.
     @discardableResult
-    func installCameraControls(titles: CameraControlTitles, marker: ShotMarker, duration: Double, actions: CameraControlActions) -> Bool {
+    func installCameraControls(titles: CameraControlTitles, marker: ShotMarker, duration: Double, lensZoom: LensZoomSlider?, actions: CameraControlActions) -> Bool {
         guard session.supportsControls, let device = videoInput?.device else { return false }
         session.beginConfiguration()
         defer { session.commitConfiguration() }
@@ -127,27 +261,34 @@ actor CaptureService {
             controlsDelegate = delegate
         }
         cameraControls = []
-        for control in CameraControls.make(device: device, titles: titles, marker: marker, duration: duration, actions: actions)
-        where session.canAddControl(control) {
+        let made = CameraControls.make(device: device, titles: titles, marker: marker, duration: duration, lensZoom: lensZoom, actionQueue: queue, actions: actions)
+        for control in made.all where session.canAddControl(control) {
             session.addControl(control)
             cameraControls.append(control)
         }
+        durationSlider = made.duration
+        lensZoomSlider = made.lensZoom
+        lensZoomRange = made.lensZoom == nil ? nil : lensZoom?.shownRange
         return true
     }
 
-    /// Keeps the Camera Control in step with changes made on the screen.
+    /// Keeps the Camera Control in step with changes made on the screen. Runs on the capture
+    /// queue, the controls' action queue, as Apple requires (Q-01).
     func syncCameraControls(marker: ShotMarker, duration: Double) {
         for control in cameraControls {
             if let picker = control as? AVCaptureIndexPicker { picker.selectedIndex = marker == .start ? 0 : 1 }
-            if let slider = control as? AVCaptureSlider { slider.value = Float(duration) }
         }
+        durationSlider?.value = Float(duration)
     }
 
-    private var controlsGeneration = 0
+    /// Keeps the app's own zoom slider (one lens alone, D-133) on the zoom shown on screen.
+    func syncCameraControlZoom(shown: Double) {
+        guard let slider = lensZoomSlider, let range = lensZoomRange else { return }
+        slider.value = Float(min(max(shown, range.lowerBound), range.upperBound))
+    }
 
-    /// Off from the countdown until the take is saved, so the Camera Control cannot move the
-    /// framing or the markers then (D-111, AUDIT_LOG G-01). The model numbers its requests;
-    /// an older request arriving late is ignored.
+    /// Off from the countdown until the take is saved, so the Camera Control cannot change the
+    /// shot (D-111, G-01). Requests are numbered; a late, older one is ignored.
     func setCameraControlsEnabled(_ enabled: Bool, generation: Int) {
         guard generation > controlsGeneration else { return }
         controlsGeneration = generation
@@ -169,6 +310,7 @@ actor CaptureService {
         let range = zoomRange(of: device)
         let applied = DollyZoomMath.clamp(factor, to: range)
         try device.lockForConfiguration()
+        if device.isRampingVideoZoom { device.cancelVideoZoomRamp() }  // a set zoom wins over a glide in progress
         device.videoZoomFactor = CGFloat(applied)
         device.unlockForConfiguration()
         return applied
@@ -228,9 +370,15 @@ actor CaptureService {
 
     // MARK: Frame guidance (D-080)
 
-    /// Grabs the current frame, upright like the preview, and renders it as the guide.
-    func grabFrameGuide(style: FrameGuidance, outline: OutlineStyle, rotationAngle: Double) async -> CGImage? {
-        guard style != .none, isFrameGuideAvailable, let connection = frameGuideOutput.connection(with: .video) else { return nil }
+    /// Renders the take's first frame as the guide, upright like the preview: the zoom is set
+    /// to `startZoom` first and only a later frame is used (D-134).
+    func grabFrameGuide(style: FrameGuidance, outline: OutlineStyle, rotationAngle: Double, startZoom: Double) async -> CGImage? {
+        guard style.usesFirstFrame, isFrameGuideAvailable, let connection = frameGuideOutput.connection(with: .video) else { return nil }
+        _ = try? setZoom(startZoom)  // ends any glide; the take snaps here anyway
+        // Frames carry the session clock's time. A tenth of a second of margin covers the
+        // frames already being exposed when the zoom was set.
+        let clock = session.synchronizationClock ?? CMClockGetHostTimeClock()
+        let notBefore = CMTimeAdd(CMClockGetTime(clock), CMTime(seconds: 0.1, preferredTimescale: 600))
         if connection.isVideoRotationAngleSupported(rotationAngle) { connection.videoRotationAngle = rotationAngle }
         if connection.isVideoMirroringSupported {
             connection.automaticallyAdjustsVideoMirroring = false
@@ -238,14 +386,15 @@ actor CaptureService {
         }
         connection.isEnabled = true
         frameGrabsInFlight += 1
-        let image = await frameGrabber.nextImage(style: style, outline: outline)
+        // Offered only without stabilization, where this feed matches the screen (D-145).
+        let image = await frameGrabber.nextImage(style: style, outline: outline, notBefore: notBefore)
         frameGrabsInFlight -= 1
-        // Off only when no other request still waits for a frame (AUDIT_LOG A-11).
+        // Off only when no other request still waits for a frame (A-11).
         if frameGrabsInFlight == 0 { connection.isEnabled = false }
         return image
     }
 
-    // MARK: Formats (Stage 4, D-034)
+    // MARK: Formats (D-034)
 
     nonisolated struct FormatState: Sendable {
         let camera: CameraDescriptor
@@ -270,7 +419,7 @@ actor CaptureService {
             codec: codec
         )
         return FormatState(
-            camera: CameraCatalog.descriptor(for: device, position: position),
+            camera: CameraCatalog.descriptor(for: device, position: position, lensMultiplier: lensMultiplier),  // keep the lens's labels (P-01)
             selection: selection,
             formats: CameraCatalog.formats(of: device),
             codecs: CodecNames.visible(movieOutput.availableVideoCodecTypes.map(\.rawValue)),
@@ -285,6 +434,7 @@ actor CaptureService {
         guard let selection = FormatCatalog.normalized(requested, in: formats),
               let info = FormatCatalog.bestFormat(for: selection, in: formats) else { return try formatState() }
 
+        defer { keepHapticsWithMicrophone() }  // a new format sets up the audio again (D-151)
         session.beginConfiguration()
         // Needed so the session does not undo a manually chosen color space (AVCaptureSession.h).
         session.automaticallyConfiguresCaptureDeviceForWideColor = false
@@ -307,7 +457,7 @@ actor CaptureService {
 
         if let connection = movieOutput.connection(with: .video) {
             let available = movieOutput.availableVideoCodecTypes
-            // A hidden codec (D-084), for example one saved before it was hidden, is ignored.
+            // A hidden codec (D-084), such as one saved earlier, is ignored.
             if let raw = selection.codec, !CodecNames.hidden.contains(raw), let codec = available.first(where: { $0.rawValue == raw }) {
                 movieOutput.setOutputSettings([AVVideoCodecKey: codec], for: connection)
             }
@@ -315,7 +465,7 @@ actor CaptureService {
         return try formatState()
     }
 
-    // MARK: Pro controls (Stage 4, D-042)
+    // MARK: Pro controls (D-042)
 
     private func proCapabilities(device: AVCaptureDevice, frameRate: Int) -> ProCapabilities {
         let format = device.activeFormat
@@ -402,6 +552,14 @@ actor CaptureService {
               connection.isVideoStabilizationSupported,
               videoInput?.device.activeFormat.isVideoStabilizationModeSupported(mode) == true else { return }
         connection.preferredVideoStabilizationMode = mode
+        // Not on the guide's frame feed: stabilizing both stopped the camera starting (D-142).
+    }
+
+    /// Whether the active format supports this stabilization mode.
+    func supportsStabilization(_ option: StabilizationOption) -> Bool {
+        guard let format = videoInput?.device.activeFormat else { return false }
+        if option == .off { return true }
+        return AVCaptureVideoStabilizationMode(rawValue: option.rawValue).map(format.isVideoStabilizationModeSupported) ?? false
     }
 
     func currentStabilization() -> StabilizationOption? {
@@ -409,13 +567,11 @@ actor CaptureService {
         return StabilizationOption(rawValue: connection.preferredVideoStabilizationMode.rawValue)
     }
 
-    // MARK: Recording (Stage 3)
+    // MARK: Recording
 
-    /// Records one take: starts at the plan's start zoom and moves linearly to its end zoom
-    /// (D-014), driven smoothly by Apple's zoom ramp (D-074). The timeline follows the
-    /// recorder's own `recordedDuration`, so the zoom matches the recorded media and the take
-    /// stops only once the full duration is in the file (RESEARCH §5). `progress` receives
-    /// recorded seconds.
+    /// Records one take, zooming evenly from the plan's start zoom to its end zoom with Apple's
+    /// zoom ramp (D-074, D-137). The zoom, `progress` (the draining bars) and the stop follow
+    /// the time since the record request (D-127, D-136).
     func record(plan: ShotPlan, rotationAngle: Double, progress: AsyncStream<Double>.Continuation) async throws -> RecordedTake {
         guard !movieOutput.isRecording else { throw CaptureError.alreadyRecording }
         try setZoom(plan.startZoom)
@@ -426,32 +582,71 @@ actor CaptureService {
         movieOutput.maxRecordedDuration = CMTime(seconds: plan.duration.seconds + 2, preferredTimescale: 600)
         self.plan = plan
         self.progress = progress
+        hapticsAllowedAtStart = AVAudioSession.sharedInstance().allowHapticsAndSystemSoundsDuringRecording
         setCameraControlsEnabled(false)
 
         let url = TemporaryTakes.newURL()
         return try await withCheckedThrowingContinuation { continuation in
+            takeNumber += 1
+            let take = takeNumber
             let delegate = RecordingDelegate(
+                // The timeline starts at the request, not here: this callback comes late with
+                // stabilization (D-127). Its time is only for the DEBUG take log.
                 onStart: { [weak self] in
-                    guard let self else { return }
-                    Task { await self.startTimeline() }
+                    let at = CACurrentMediaTime()
+                    Task { await self?.noteStarted(at: at, take: take) }
                 },
                 onFinish: { [weak self] url, recorded, error in
-                    if let self { Task { await self.finishTimeline() } }
-                    if let error, !RecordingDelegate.finishedSuccessfully(error) {
-                        continuation.resume(throwing: error)
-                    } else {
-                        continuation.resume(returning: RecordedTake(url: url, recordedSeconds: recorded))
+                    Task {
+                        // Clean-up first, for this take only (M-03); then hand back the result.
+                        let finishedAt = CACurrentMediaTime()
+                        let timings = await self?.finishTimeline(take: take) ?? TakeTimings()
+                        if let error, !RecordingDelegate.finishedSuccessfully(error) {
+                            continuation.resume(throwing: error)
+                        } else {
+                            continuation.resume(returning: RecordedTake(
+                                url: url, recordedSeconds: recorded,
+                                startedCallbackAfter: timings.startedCallbackAfter,
+                                firstFrameWrittenAfter: timings.firstFrameWrittenAfter,
+                                finishedAfterStop: timings.stopRequestedAt.map { finishedAt - $0 },
+                                hapticsAllowedAtStart: timings.hapticsAllowedAtStart,
+                                hapticsAllowedAtFinish: timings.hapticsAllowedAtFinish
+                            ))
+                        }
                     }
                 }
             )
             recordingDelegate = delegate
             movieOutput.startRecording(to: url, recordingDelegate: delegate)
+            recordingStartedAt = CACurrentMediaTime()
+            landedOnEnd = false
+            stopPending = false
+            recorderStarted = false
+            stopRequestedAt = nil
+            startedCallbackAfter = nil
+            firstFrameWrittenAfter = nil
+            startTimeline()
         }
     }
 
     /// Ends the take now. The file keeps what was recorded so far.
     func stopRecording() {
-        if movieOutput.isRecording { movieOutput.stopRecording() }
+        guard plan != nil else { return }  // no take running
+        if stopRequestedAt == nil { stopRequestedAt = CACurrentMediaTime() }
+        // The zoom and the bars stop at the tap, not when the file closes (N-05).
+        timeline?.cancel()
+        timeline = nil
+        // Stop the camera's glide too, or the frames written after the tap keep zooming (S-01).
+        if let device = videoInput?.device, device.isRampingVideoZoom, (try? device.lockForConfiguration()) != nil {
+            device.cancelVideoZoomRamp()
+            device.unlockForConfiguration()
+        }
+        if movieOutput.isRecording || recorderStarted {
+            movieOutput.stopRecording()
+        } else {
+            // With stabilization the recorder can take 1–2 s to start; apply the tap then (P-02).
+            stopPending = true
+        }
     }
 
     private func startTimeline() {
@@ -468,31 +663,65 @@ actor CaptureService {
     }
 
     private func tick() {
-        guard let plan, movieOutput.isRecording, let device = videoInput?.device else { return }
+        guard let plan, let recordingStartedAt, let device = videoInput?.device else { return }
+        let clock = TakeTimeline(duration: plan.duration.seconds)
+        let sinceStart = CACurrentMediaTime() - recordingStartedAt
         let recorded = movieOutput.recordedDuration
-        let elapsed = recorded.isValid ? recorded.seconds : 0
-        progress?.yield(elapsed)
-        if elapsed >= plan.duration.seconds {
+        if firstFrameWrittenAfter == nil, recorded.isValid, recorded.seconds > 0 { firstFrameWrittenAfter = sinceStart }
+        progress?.yield(clock.shownElapsed(sinceStart: sinceStart))
+        switch clock.step(sinceStart: sinceStart) {
+        case .stop:
+            if stopRequestedAt == nil { stopRequestedAt = CACurrentMediaTime() }
             timeline?.cancel()
             timeline = nil
-            _ = try? setZoom(plan.endZoom)  // Land exactly on the end zoom; the ramp is already there or very close.
-            movieOutput.stopRecording()
-            return
+            landOnEnd(plan)
+            // The recorder still writes the frames captured until now, then closes (D-136).
+            if movieOutput.isRecording { movieOutput.stopRecording() } else { stopPending = true }
+        case .zoom(let elapsed):
+            let rate = ZoomRampControl.rate(elapsed: elapsed, actualZoom: Double(device.videoZoomFactor), plan: plan)
+            // Within the camera's range: a target past it raises an exception (M-04).
+            let target = DollyZoomMath.clamp(plan.endZoom, to: zoomRange(of: device))
+            guard (try? device.lockForConfiguration()) != nil else { return }
+            device.ramp(toVideoZoomFactor: CGFloat(target), withRate: Float(rate))
+            device.unlockForConfiguration()
         }
-        let rate = ZoomRampControl.rate(elapsed: elapsed, actualZoom: Double(device.videoZoomFactor), plan: plan)
-        guard (try? device.lockForConfiguration()) != nil else { return }
-        device.ramp(toVideoZoomFactor: CGFloat(plan.endZoom), withRate: Float(rate))
-        device.unlockForConfiguration()
     }
 
-    private func finishTimeline() {
+    /// Lands exactly on the end zoom, once; the ramp is already there or very close.
+    private func landOnEnd(_ plan: ShotPlan) {
+        guard !landedOnEnd else { return }
+        landedOnEnd = true
+        _ = try? setZoom(plan.endZoom)
+    }
+
+    private func noteStarted(at time: CFTimeInterval, take: Int) {
+        guard take == takeNumber, let recordingStartedAt else { return }
+        recorderStarted = true
+        startedCallbackAfter = time - recordingStartedAt
+        if stopPending { movieOutput.stopRecording() }  // stop was tapped while it was starting (P-02)
+    }
+
+    /// Ends the take's timeline; skipped if a newer take has started meanwhile (M-03).
+    /// Returns the timings for the DEBUG take log.
+    private func finishTimeline(take: Int) -> TakeTimings {
+        // Read before setting it again, for the take log (D-151).
+        let hapticsWereAllowed = AVAudioSession.sharedInstance().allowHapticsAndSystemSoundsDuringRecording
+        guard take == takeNumber else { return TakeTimings(hapticsAllowedAtFinish: hapticsWereAllowed) }
+        let stoppedAt = stopRequestedAt
+        stopRequestedAt = nil
         // The controls come back on only when the model is idle again (after saving).
         timeline?.cancel()
         timeline = nil
         progress?.finish()
         progress = nil
         plan = nil
+        recordingStartedAt = nil
         recordingDelegate = nil
+        keepHapticsWithMicrophone()  // the recorder has stopped: haptics are allowed again (D-151)
+        defer { hapticsAllowedAtStart = nil }
+        return TakeTimings(startedCallbackAfter: startedCallbackAfter, firstFrameWrittenAfter: firstFrameWrittenAfter,
+                           stopRequestedAt: stoppedAt, hapticsAllowedAtStart: hapticsAllowedAtStart,
+                           hapticsAllowedAtFinish: hapticsWereAllowed)
     }
 }
 

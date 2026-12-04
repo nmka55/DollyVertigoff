@@ -3,7 +3,7 @@
 A short snapshot for whoever picks this up next. Keep it current (R2). Details
 live in the linked docs. This file only points to them.
 
-_Last updated: 2026-12-03 (Session 21)_
+_Last updated: 2026-12-03 (Session 23)_
 
 ## What this is
 
@@ -21,10 +21,9 @@ access, Limited is enough: D-051). No flashlight with the selfie camera
 (D-049). The gallery and preview are view-only (D-043, D-055). Without
 Photos access the app does not record (D-056). Format options are exactly
 what the system offers (MOV container). Pro manual controls live in a
-retractable panel behind a six-grid button. Everything is free (D-002). English and
-Mongolian, chosen on first launch (English preselected) and changeable in
-Settings. **Agents write English only. The owner translates Mongolian at the
-end with Gemini** (D-048). Native Apple frameworks only.
+retractable panel behind a six-grid button. Everything is free (D-002). **English
+only** (D-128, Session 27: the owner dropped Mongolian; no language screen or
+setting). Native Apple frameworks only.
 
 Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
 "Dolly Zoom CAM", last updated in 2020 (`RESEARCH.md` §5).
@@ -68,14 +67,14 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   `docs/TODO.md` (D-107). **First audit** (AUDIT_LOG.md): fixed a possible hang
   (A-01) and a parallel-take race (A-02); the code-review skill found 8 more
   (A-07 to A-14), all fixed. 76/76 unit tests, 1/1 UI test, Thread Sanitizer clean.
-- **Session 17:** selfie camera capped at the back camera's 6× (D-109, Q-39
+- **Session 17:** selfie camera capped at the back camera's 6× (D-109, Q-42
   answered); **gallery of past takes built** (D-110, Stage 5.4): round
   thumbnail bottom-left, full-screen viewer, view-only. Code review found 6
   issues (AUDIT_LOG B-01 to B-06), all fixed. Selfie cap confirmed 1–6× on the 17e.
 - **Session 18 (Stage 6):** volume buttons and Camera Control press as the
   shutter; Camera Control zoom, Start/End and duration where available (D-111);
   idle-only haptics (D-112); first-use tips (D-113); accessibility audit as a UI
-  test, Large Content Viewer, Reduce Motion (D-114). 87/87 tests. Q-40 and Q-41
+  test, Large Content Viewer, Reduce Motion (D-114). 87/87 tests. Q-43 and Q-44
   open. Installed on the 17e over USB (Session 19). The 17e has **no Camera
   Control** [S-49]; its hardware shutter is the volume buttons. Warnings now sit
   just above the zoom buttons (D-115); the "zoom is digital" note shows only
@@ -88,7 +87,82 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
 - **Session 21:** first App Store package, version 1.0 (1), exported to
   `build/Export/DollyVertigoff.ipa` (D-119) for the owner to upload. Before
   review: privacy policy and support URLs, Mongolian texts, screenshots.
-- **Waiting on the owner:** Q-40, Q-41; one
+- **Session 22:** first-launch onboarding (intro → language → permissions →
+  camera, D-120) and automatic stabilization (D-121). Intro pictures pending
+  pictures added (owner's ChatGPT videos).
+- **Session 23:** second full analysis (AUDIT_LOG Audit 6), green after three
+  review rounds. Open: Q-43, Q-44, Q-45; Mongolian texts before App Review.
+- **Session 24–25:** App Store texts; privacy and support pages live on GitHub
+  Pages (D-122); tips sized to their text (D-123); default 1080p 60 fps, preview
+  picture fixed, full-height preview (D-124); press haptics (D-125); Privacy
+  Policy link in Settings (D-126). **Build 1.0 (2)** is the one to upload (it has
+  the in-app privacy link); it is in the Organizer.
+- **Session 26:** zoom and bars no longer hold 1–2 s at the start of a take
+  (D-127, `TakeTimeline`): they follow the time since the record request; the
+  recorder's clock only ends the take. Review fixes M-02 to M-05 (AUDIT_LOG
+  Audit 7). M-01 needs one device take: read `startedCallbackAfter` and
+  `firstFrameWrittenAfter` in `Documents/take-log.txt`.
+- **Session 27:** **English only** (D-128). Language screen, setting, in-app
+  locale, Mongolian strings and the `mn` region removed. First launch: intro →
+  permissions → camera. Build 2 still has the language screen and the start
+  delay, so a **build 3** is needed for review.
+- **Session 28:** default zooms = highest lens button → 1× (D-129); Lens card in
+  the top bar and Lens Switching tile in the controls panel, multi-lens phones
+  only, **not tried on hardware** (the 17e has one lens) (D-129); duration in
+  0.1 s with a slider (D-130); countdown 3/5/10 only (D-131); flash hidden while
+  capturing (D-132). Review Audit 8 fixed; N-08 (Camera Control zoom labels with
+  one lens alone) and the lens features need a multi-lens iPhone to check.
+- **Session 29:** zoom range follows the lens (D-133): Auto = widest lens to the
+  Camera app's limit (Apple's Camera Control slider); one lens alone = its own zoom
+  to its own limit, never above the Camera app's, with the app's own Camera
+  Control slider over that range. Review Audit 9 fixed (P-03 = M-01 still to
+  measure with one take).
+- **Session 30:** frame guide only from a frame captured at the start zoom (D-134);
+  duration slider in whole seconds, − / + in tenths, no tick line; Camera Control
+  sliders updated on their own queue (Q-01).
+- **Session 31:** duration card = value + slider only; whole seconds everywhere (D-135).
+- **Session 32:** takes stop on time (D-136; were 1.15 s long, frozen end). Outline
+  still from 1×: DEBUG build saves `Documents/guide-source.jpg` and logs the grab;
+  **waiting for one take from the End tab**, then pull and read.
+- **Session 33:** outline from the picture area only (D-139: an old 1× strip sat
+  outside it); saving shows at the stop tap (D-138); even zoom speed (D-137);
+  minimum iOS 26 (D-140). Next: one take to confirm the outline (DEBUG saves
+  `guide-source.jpg` and `guide-whole-buffer.jpg`).
+- **Session 34:** cause found: the outline's frame feed stops at the full-detail
+  zoom (2× on the 17e); the app now adds the rest (D-141). Frame taken 0.5 s before
+  the take. Waiting for one zoom-out take to confirm; then remove DEBUG image saving.
+- **Session 35:** measured: with stabilization on the outline's feed stops at the native
+  crop zoom (2×); D-143 enlarges by zoom ÷ 2 then. D-141 withdrawn (3.8× in 4K), D-142
+  withdrawn (stabilizing the feed stopped the camera). Waiting for a zoom-out take.
+- **Session 36:** measured per stabilization mode: only Off gives a frame feed that
+  matches the screen; the screen copy is black (iOS blocks it). Record button turns round
+  at the stop (D-144).
+- **Session 37:** guides = Rule of Thirds (default) / Golden Ratio / Off; Outline and
+  Transparent Frame only with stabilization Off (D-145); fixed magenta style; Settings rows
+  removed; strongest stabilization by default (D-146). All stabilized-frame matching code
+  removed.
+- **Session 38:** camera cards, grid and spiral measured from the owner's screenshots and
+  matched (D-147, D-148); exposure ruler; all labelled rows share one inset. 1/3 stop per
+  ruler tick and words for options kept (owner, D-154).
+- **Session 39:** content between the ‹ circle and its mirror; ‹ circle always; Focus /
+  Exposure / WB without labels (sliders show only their reading); FORMAT keeps stock labels;
+  32 pt bottom padding clears the home bar (D-149).
+- **Session 40:** the sun slides on a fixed track (shown only while dragging); focus square and
+  sun at measured stock sizes; tap-drag brightness limited to ±2 stops like the ruler (D-150).
+- **Session 41:** haptics died after the first take (mic attached, the allow flag set before
+  the commit). Now set after every setup commit and after each take, never during one (D-151).
+- **L-30:** audio-session options set inside a capture configuration block are undone by the
+  commit; set them after it, and again after anything that sets up the audio.
+- **Session 42:** the controls panel always opens at its tiles (D-152); haptics re-allowed
+  when the camera starts or resumes, on audio changes and before each countdown (D-153); the
+  stop wait measured (0.86 s finishing + 0.29 s Photos + the sheet); kept as it is (D-155).
+  **Build 1.0 (3)** archived for TestFlight public testing and opened in the Organizer.
+- **Session 43:** Audit 11 green (AA-01 to AA-12 fixed or answered); comment style D-156
+  (short, no owner quotes or session history in code); readability split (D-157); iOS 26 by
+  compiler checks only (owner). Pushed to `main`.
+- **L-31:** a comment pass can be proved safe: strip comments and whitespace from every file
+  before and after and compare; any difference is a code change.
+- **Waiting on the owner:** Q-43, Q-44; one
   take on the device to check layout, dial, guide, outline widths, gallery,
   buttons, tips, haptics.
 
@@ -104,7 +178,7 @@ UDID, full name) out of committed files.
 ## Settings in effect (all accepted)
 
 Bundle ID `com.nmka55.DollyVertigoff`, team `Z584JMNMJ5` (D-027).
-iPhone + iPad, iOS 18.0+ (D-026). iPhone interface locked to portrait with
+iPhone + iPad, iOS 26.0+ (D-140; was 18.0, D-026). iPhone interface locked to portrait with
 rotating icons; iPad all orientations (D-031, Q-24). Swift 6 mode with
 MainActor default isolation (D-011).
 
@@ -128,8 +202,8 @@ MainActor default isolation (D-011).
    off during audio recording by default (Q-21) [S-29].
 7. **The Simulator has no camera** [S-11]. **No iOS 18 Simulator runtime**
    is installed (only iOS 27.x).
-8. **Mongolian is not an iOS system language** [S-24], so the in-app choice
-   matters.
+8. **Mongolian is not an iOS system language** [S-24]. Only relevant if a
+   language choice ever comes back (it was removed, D-128).
 9. iPadOS 26 requires resizable windows. Orientation lock works only when the
    app is full screen [S-31, S-32].
 10. Privacy-manifest reasons: CA92.1 UserDefaults, E174.1 disk-space check,
@@ -153,6 +227,30 @@ MainActor default isolation (D-011).
   carried in `languageComponents.region`.
 - **L-7:** an open sheet keeps its old `locale`. Apply `.interfaceLocale()`
   at every sheet and cover root (R5).
+- **L-29:** for "make it the same", measure the reference and the result the same way
+  (pixels at 3 px/pt), and check every variant of a component after a layout change.
+- **L-28:** stabilizing a second video output (the outline's feed) stopped the camera
+  from starting on the 17e; after any session-configuration change, launch the app on
+  the device and see the camera run.
+- **L-27:** a camera's own zoom setting is not proof of what an output delivers;
+  compare an output's frames with the recorded video (the data output stops at the
+  full-detail zoom, D-141).
+- **L-26:** when a fix for a device-only bug does not work, collect the device's
+  own evidence (take log, saved frames) before the next change.
+- **L-25:** when a frame must show a particular state (zoom, lens), check its
+  capture time, not the order frames arrive in.
+- **L-24:** test a checking script on a case it must catch before trusting an
+  empty result (the catalog check missed every `String(localized:)` text).
+- **L-23:** a "locked" multi-lens camera cannot zoom out past the lens it is
+  on; for one lens through a take, lock the lens for the wider zoom.
+- **L-22:** after removing a localization, check a clean build's bundle; an
+  incremental build leaves the old `.lproj` folder in place.
+- **L-21:** a take timeline driven by the recorder's own clock inherits every
+  pipeline delay (cinematic stabilization: 1–2 s); follow the time since the
+  start request, and use the recorder's clock only to know the file is complete.
+- **L-20:** take each new ID (Q-, D-, S-, audit) from the highest existing one in
+  its file, not from the last one in view: Q-39 to Q-41 were reused for new
+  questions until Audit 6 caught it (now Q-42 to Q-44).
 - **L-19:** build the Release configuration too: `#Preview` code compiles in
   Release, and the first archive failed on debug-only preview settings (rule E3).
 - **L-18:** never search the whole disk (`find /`, the home folder): it makes

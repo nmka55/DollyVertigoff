@@ -1,42 +1,66 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "NSCameraUsageDescription": {
-      "comment": "Shown by iOS in the camera permission prompt. Explains why the app needs the camera.",
-      "extractionState": "extracted_with_value",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Dolly Vertigoff uses the camera to record dolly zoom videos."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dolly Vertigoff"
           }
         }
       }
     },
-    "NSMicrophoneUsageDescription": {
-      "comment": "Shown by iOS in the microphone permission prompt. Explains why the app records sound.",
-      "extractionState": "extracted_with_value",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Dolly Vertigoff records sound with your dolly zoom videos."
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "DollyVertigoff"
           }
         }
       }
     },
-    "NSPhotoLibraryUsageDescription": {
-      "comment": "Shown by iOS in the Photos permission prompt. Explains that takes are saved to Photos and read back for the in-app gallery.",
-      "extractionState": "extracted_with_value",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Dolly Vertigoff saves every take to Photos and shows your past takes in its gallery."
+    "NSCameraUsageDescription" : {
+      "comment" : "Shown by iOS in the camera permission prompt. Explains why the app needs the camera.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dolly Vertigoff uses the camera to record dolly zoom videos."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Shown by iOS in the microphone permission prompt. Explains why the app records sound.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dolly Vertigoff records sound with your dolly zoom videos."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "comment" : "Shown by iOS in the Photos permission prompt. Explains that takes are saved to Photos and read back for the in-app gallery.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dolly Vertigoff saves every take to Photos and shows your past takes in its gallery."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

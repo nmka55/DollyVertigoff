@@ -1,15 +1,11 @@
-import AVKit
 import Photos
 import SwiftUI
 import TipKit
 import UIKit
 
-/// The camera screen, laid out like the owner's iOS 27 Camera screenshots (D-061, D-096,
-/// D-102): the video ends just above a bottom band with the Start/End pill and the flip
-/// button; the shutter, zoom buttons and circular dial are placed from the video's bottom
-/// edge; the top controls sit over the top of the video. Every option card opens at the
-/// bottom, in one place, and hides the bottom controls while open (D-104). On iPhone the
-/// controls never move; only icons rotate (D-031).
+/// The camera screen, laid out like the Camera app (D-102): the controls are placed from the
+/// video's bottom edge, every card opens at the bottom (D-104), and on iPhone only the icons
+/// rotate (D-031).
 struct CameraScreen: View {
     @Environment(AppSettings.self) private var settings
     @Environment(TakeLibrary.self) private var takes
@@ -20,14 +16,16 @@ struct CameraScreen: View {
     @Environment(\.openURL) private var openURL
     @State private var lastPreviewURL: URL?
     @State private var openCard: CameraCardKind?
+    /// The controls panel's open card, cleared each time the panel opens (D-152).
+    @State private var panelTile: ControlsPanel.Tile?
     @State private var gallery = TakeGallery()
     @State private var isShowingGallery = false
     /// The takes as they were when the gallery opened; the list reloads when it closes (B-02).
     @State private var galleryAssets: [PHAsset] = []
-    /// Counts taps on the Start/End pill, for its haptic and tip (AUDIT_LOG G-04).
+    /// Counts taps on the Start/End pill, for its haptic and tip (G-04).
     @State private var markerTaps = 0
-    /// The "zoom is digital" note shows for a few seconds after the zoom changes past the
-    /// upscale point, then fades (owner, D-116).
+    /// The "zoom is digital" note shows for a few seconds after the zoom passes the upscale
+    /// point (D-116).
     @State private var isShowingQualityNote = false
     @State private var qualityNoteTask: Task<Void, Never>?
     static let qualityNoteSeconds = 5
@@ -44,8 +42,10 @@ struct CameraScreen: View {
     /// The Camera Control's overlay fills the screen: only the shutter stays (HIG [S-18], D-111).
     private var isOverlayShown: Bool { model.isCameraControlFullscreen }
     private var isIdle: Bool { model.phase == .idle }
-    /// A card is on screen; the bottom controls step aside for it (D-104, owner).
+    /// A card is on screen; the bottom controls step aside for it (D-104).
     private var isCardShown: Bool { openCard != nil && isLive && isIdle }
+    /// The shot controls show: camera live, no take running, no Camera Control overlay.
+    private var showsShotControls: Bool { isLive && isIdle && !isOverlayShown }
 
     var body: some View {
         GeometryReader { proxy in
@@ -54,21 +54,18 @@ struct CameraScreen: View {
                 .ignoresSafeArea()
         }
         .background(Color.black.ignoresSafeArea())
-        .statusBarHidden()  // like the Camera app in the owner's screenshot (D-102)
+        .statusBarHidden()  // like the Camera app (D-102)
         .environment(\.colorScheme, .dark)
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.3), value: openCard)
         .animation(.easeOut(duration: 0.15), value: isZoomDialing)
         .sheet(isPresented: $isShowingSettings) {
             SettingsView()
-                .interfaceLocale()
         }
         .sheet(item: $model.preview, onDismiss: removePreviewedFile) { item in
             TakePreviewView(url: item.url)
-                .interfaceLocale()
         }
         .fullScreenCover(isPresented: $isShowingGallery, onDismiss: reloadGallery) {
             TakeGalleryView(assets: galleryAssets)
-                .interfaceLocale()
         }
         .alert(Text("Photos Access Needed", comment: "Alert title when recording is blocked because Photos access is off."), isPresented: $model.isShowingPhotosAccessNeeded) {
             Button {
@@ -83,6 +80,7 @@ struct CameraScreen: View {
             Text("Every take is saved to Photos. Allow Photos access in Settings to record.", comment: "Alert message explaining why Photos access is needed before recording (D-056).")
         }
         .task {
+            IntroAudio.restoreDefault()  // after a first-launch intro (K-04)
             reloadGallery()
             await model.start(settings: settings)
         }
@@ -104,8 +102,8 @@ struct CameraScreen: View {
         .onChange(of: model.preview) { _, item in
             if let item { lastPreviewURL = item.url }
         }
-        // When a take starts or the camera stops, the zoom control disappears mid-gesture and
-        // its drag never ends, so the dial and cards are reset here (AUDIT_LOG A-08, A-12).
+        // A take or a stopped camera removes the zoom control mid-drag, so its drag never ends;
+        // the dial and cards are reset here (A-08, A-12).
         .onChange(of: model.phase) { _, _ in isZoomDialing = false }
         .onChange(of: isLive) { _, live in
             if !live {
@@ -119,19 +117,16 @@ struct CameraScreen: View {
             openCard = nil
             model.recordButtonTapped(settings: settings, takes: takes)
         })
-        // Keep the Camera Control in step with the screen and the app's language.
+        // Keep the Camera Control in step with the screen.
         .onChange(of: settings.shotDuration) { _, _ in model.syncCameraControls() }
-        .onChange(of: settings.language) { _, _ in Task { await model.installCameraControls() } }
         // Haptics only for idle moments, never during a take (D-112).
         .sensoryFeedback(trigger: model.phase) { old, new in
             CameraHaptics.feedback(from: old, to: new, failed: model.lastTakeFailed)
         }
-        // Only for taps on the Start/End pill: the take itself also switches to Start, and
-        // that must not buzz or close the tip (AUDIT_LOG G-04). The Camera Control's picker
-        // has its own system haptic.
+        // Taps on the Start/End pill only: the take's own switch to Start must not buzz (G-04).
         .sensoryFeedback(.selection, trigger: markerTaps)
         .onChange(of: model.isCameraControlFullscreen) { _, fullscreen in
-            if fullscreen { openCard = nil }  // the overlay replaces the app's own controls (AUDIT_LOG G-03)
+            if fullscreen { openCard = nil }  // the overlay replaces the app's own controls (G-03)
         }
         // A tip closes for good once its control is used (D-113).
         .onChange(of: isZoomDialing) { _, dialing in
@@ -140,6 +135,18 @@ struct CameraScreen: View {
         .onChange(of: markerTaps) { _, _ in MarkerTip().invalidate(reason: .actionPerformed) }
         .onChange(of: model.zoomFactor) { _, _ in zoomChanged() }
         .animation(.easeInOut(duration: 0.3), value: isShowingQualityNote)
+        #if DEBUG
+        // For screenshot checks: launch with `-debugOpenCard countdown`.
+        .task(id: isLive) {
+            guard isLive, openCard == nil, let name = UserDefaults.standard.string(forKey: "debugOpenCard") else { return }
+            let kinds: [String: CameraCardKind] = ["countdown": .countdown, "duration": .duration, "lens": .lens, "format": .format, "controls": .controls]
+            // With `-debugOpenCard controls`, `-debugPanelTile exposure` opens that card in the panel.
+            if let tileName = UserDefaults.standard.string(forKey: "debugPanelTile") {
+                panelTile = ControlsPanel.Tile.allCases.first { "\($0)" == tileName }
+            }
+            openCard = kinds[name]
+        }
+        #endif
         .onChange(of: openCard) { _, card in
             if card == .controls { ControlsTip().invalidate(reason: .actionPerformed) }
         }
@@ -151,8 +158,7 @@ struct CameraScreen: View {
             Color.black
             content(layout)
             if isCardShown, !isOverlayShown {
-                // Tapping anywhere else closes the open card; swipes work here too (D-094).
-                // Only while the card is visible, so it never swallows a tap (AUDIT_LOG A-12).
+                // A tap elsewhere closes the open card; only while one is shown (D-094, A-12).
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture { openCard = nil }
@@ -195,16 +201,21 @@ struct CameraScreen: View {
             // frame guide share its coordinates.
             ZStack {
                 CameraPreview(session: model.service.session, cameraID: model.camera?.uniqueID, handlers: previewHandlers)
-                // Frame guidance (D-080): the first frame stays on screen during the take.
+                // Grid guides stay on screen, before and during the take (D-145).
+                if isLive, case let shown = settings.frameGuidance.effective(stabilized: model.isStabilized), shown.isDrawnOnScreen {
+                    GuideGrid(kind: shown)
+                }
+                // First-frame guides (stabilization Off only): the first frame stays on screen
+                // during the take (D-080, D-145).
                 if model.phase == .recording, let guide = model.frameGuide {
                     Image(decorative: guide, scale: 1)
                         .resizable()
                         .scaledToFit()
-                        .opacity(model.frameGuideStyle == .outline ? settings.outlineOpacity : 0.35)  // D-100
+                        .opacity(model.frameGuideStyle == .outline ? OutlineStyle.opacity : 0.35)
                         .allowsHitTesting(false)
                 }
                 if let indicator = model.focusIndicator {
-                    FocusSquare(indicator: indicator, bias: model.exposureBias)
+                    FocusSquare(indicator: indicator, bias: model.exposureBias, showsTrack: model.isAdjustingExposure)
                         .allowsHitTesting(false)
                 }
             }
@@ -244,69 +255,89 @@ struct CameraScreen: View {
 
     // MARK: Top bar
 
-    /// Flash · countdown · duration · format · Settings, evenly spread like the Camera app's
-    /// top row (D-086, D-096).
+    /// Flash · countdown · duration · lens (multi-lens phones, D-129) · format · Settings,
+    /// evenly spread like the Camera app's top row (D-086, D-096).
     private var topBar: some View {
         HStack(spacing: 0) {
-                Group {
-                    if model.isTorchButtonVisible {
-                        TopBarButton(
-                            systemImage: model.isTorchOn ? "bolt.fill" : "bolt.slash.fill",
-                            isHighlighted: model.isTorchOn,
-                            rotation: model.iconRotation,
-                            accessibilityLabel: model.isTorchOn
-                                ? Text("Flash On", comment: "Accessibility label of the flash button while the flashlight is on.")
-                                : Text("Flash Off", comment: "Accessibility label of the flash button while the flashlight is off.")
-                        ) {
-                            Task { await model.toggleTorch() }
-                        }
-                    } else {
-                        Color.clear.frame(width: TopBarButton.size, height: TopBarButton.size)
-                    }
-                }
+            flashButton
                 .frame(maxWidth: .infinity)
-                if isLive, isIdle {
-                    TopBarButton(
-                        systemImage: countdownSymbol,
-                        value: settings.countdown == .off ? nil : ShotFormat.secondsText(Double(settings.countdown.seconds), locale: locale),
-                        isHighlighted: openCard == .countdown,
-                        rotation: model.iconRotation,
-                        accessibilityLabel: Text("Countdown", comment: "Accessibility label of the countdown button, and title of its options."),
-                        accessibilityValue: ShotFormat.countdownText(settings.countdown, locale: locale)
-                    ) { toggle(.countdown) }
-                    .frame(maxWidth: .infinity)
-                    TopBarButton(
-                        systemImage: "stopwatch",
-                        value: ShotFormat.secondsText(settings.shotDuration.seconds, locale: locale),
-                        isHighlighted: openCard == .duration,
-                        rotation: model.iconRotation,
-                        accessibilityLabel: Text("Duration", comment: "Accessibility label of the take-duration control."),
-                        accessibilityValue: Text(verbatim: ShotFormat.secondsText(settings.shotDuration.seconds, locale: locale))
-                    ) { toggle(.duration) }
-                    .frame(maxWidth: .infinity)
-                    FormatIndicator(selection: model.formatSelection, isHighlighted: openCard == .format, rotation: model.iconRotation) {
-                        toggle(.format)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                Group {
-                    if isIdle {
-                        TopBarButton(
-                            systemImage: "gearshape",
-                            rotation: model.iconRotation,
-                            accessibilityLabel: Text("Settings", comment: "Title of the Settings screen, and the label of the button that opens it.")
-                        ) {
-                            openCard = nil
-                            isShowingSettings = true
-                        }
-                    } else {
-                        Color.clear.frame(width: TopBarButton.size, height: TopBarButton.size)
-                    }
-                }
+            if isLive, isIdle { shotButtons }
+            settingsButton
                 .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 8)
         .shadow(color: .black.opacity(0.35), radius: 3)  // legible over a bright video (D-102)
+    }
+
+    /// Hidden from the countdown until the take is saved; the light stays as set (D-132).
+    @ViewBuilder private var flashButton: some View {
+        if model.isTorchButtonVisible, isIdle {
+            TopBarButton(
+                systemImage: model.isTorchOn ? "bolt.fill" : "bolt.slash.fill",
+                isHighlighted: model.isTorchOn,
+                rotation: model.iconRotation,
+                accessibilityLabel: model.isTorchOn
+                    ? Text("Flash On", comment: "Accessibility label of the flash button while the flashlight is on.")
+                    : Text("Flash Off", comment: "Accessibility label of the flash button while the flashlight is off.")
+            ) {
+                Task { await model.toggleTorch() }
+            }
+        } else {
+            Color.clear.frame(width: TopBarButton.size, height: TopBarButton.size)
+        }
+    }
+
+    /// Countdown, duration, lens and format, each opening its card.
+    @ViewBuilder private var shotButtons: some View {
+        TopBarButton(
+            systemImage: "timer",
+            value: ShotFormat.secondsText(Double(settings.countdown.seconds), locale: locale),
+            isHighlighted: openCard == .countdown,
+            rotation: model.iconRotation,
+            accessibilityLabel: Text("Countdown", comment: "Accessibility label of the countdown button, and title of its options."),
+            accessibilityValue: ShotFormat.countdownText(settings.countdown, locale: locale)
+        ) { toggle(.countdown) }
+        .frame(maxWidth: .infinity)
+        TopBarButton(
+            systemImage: "stopwatch",
+            value: ShotFormat.secondsText(settings.shotDuration.seconds, locale: locale),
+            isHighlighted: openCard == .duration,
+            rotation: model.iconRotation,
+            accessibilityLabel: Text("Duration", comment: "Accessibility label of the take-duration control."),
+            accessibilityValue: Text(verbatim: ShotFormat.secondsText(settings.shotDuration.seconds, locale: locale))
+        ) { toggle(.duration) }
+        .frame(maxWidth: .infinity)
+        if model.showsLensChoice {
+            let lensName = LensText.shortName(model.lensChoice, options: model.lensOptions, locale: locale)
+            TopBarButton(
+                systemImage: "camera.aperture",
+                value: lensName,
+                isHighlighted: openCard == .lens,
+                rotation: model.iconRotation,
+                accessibilityLabel: Text("Lens", comment: "Top bar button and card title: which back lens the camera uses."),
+                accessibilityValue: Text(verbatim: lensName)
+            ) { toggle(.lens) }
+            .frame(maxWidth: .infinity)
+        }
+        FormatIndicator(selection: model.formatSelection, isHighlighted: openCard == .format, rotation: model.iconRotation) {
+            toggle(.format)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder private var settingsButton: some View {
+        if isIdle {
+            TopBarButton(
+                systemImage: "gearshape",
+                rotation: model.iconRotation,
+                accessibilityLabel: Text("Settings", comment: "Title of the Settings screen, and the label of the button that opens it.")
+            ) {
+                openCard = nil
+                isShowingSettings = true
+            }
+        } else {
+            Color.clear.frame(width: TopBarButton.size, height: TopBarButton.size)
+        }
     }
 
     private var lockBadge: some View {
@@ -320,14 +351,10 @@ struct CameraScreen: View {
             .rotationEffect(.degrees(model.iconRotation))
     }
 
-    /// The timer with a slash when the countdown is off (symbol exists from iOS 27.2).
-    private var countdownSymbol: String {
-        guard settings.countdown == .off else { return "timer" }
-        if #available(iOS 27.2, *) { return "timer.slash" }
-        return "timer"
-    }
 
     private func toggle(_ kind: CameraCardKind) {
+        // The panel always opens at its tiles, never on the card last used (D-152).
+        if kind == .controls, openCard != .controls { panelTile = nil }
         openCard = openCard == kind ? nil : kind
     }
 
@@ -337,10 +364,12 @@ struct CameraScreen: View {
             CountdownCard(settings: settings) { openCard = nil }
         case .duration:
             DurationCard(settings: settings) { openCard = nil }
+        case .lens:
+            LensCard(model: model) { openCard = nil }
         case .format:
             ControlsPanel(model: model, rotation: model.iconRotation, startTile: .format) { openCard = nil }
         case .controls:
-            ControlsPanel(model: model, rotation: model.iconRotation) { openCard = nil }
+            ControlsPanel(model: model, rotation: model.iconRotation, tile: $panelTile) { openCard = nil }
         }
     }
 
@@ -354,8 +383,7 @@ struct CameraScreen: View {
         return handlers
     }
 
-    /// Swipe up opens the controls panel when nothing is open; swipe down closes any card.
-    /// All cards now sit at the bottom, so down is always the way to put one away (D-096).
+    /// Swipe up opens the controls panel when nothing is open; swipe down closes any card (D-096).
     private func handleSwipe(up: Bool) {
         if up {
             if openCard == nil, isLive, isIdle { openCard = .controls }
@@ -378,6 +406,13 @@ struct CameraScreen: View {
     /// Warnings, zoom dial, zoom buttons, shutter, six-dots button and the bottom band, each
     /// placed from the layout (D-102). Hidden while a card is open (D-104).
     @ViewBuilder private func bottomControls(_ layout: CameraLayout) -> some View {
+        zoomArea(layout)
+        shutterRow(layout)
+        bottomBand(layout)
+    }
+
+    /// Notes, the circular dial and the zoom buttons.
+    @ViewBuilder private func zoomArea(_ layout: CameraLayout) -> some View {
         let middle = layout.screen.width / 2
         // Just above the zoom buttons (D-115); hidden while the zoom dial covers that spot.
         if !isOverlayShown, !isZoomDialing {
@@ -386,7 +421,7 @@ struct CameraScreen: View {
                 .position(x: middle, y: layout.notesBottom - 80)
         }
         // The circular dial sits behind the shutter and ends at the video's bottom (D-097).
-        if isZoomDialing, isLive, isIdle, !isOverlayShown, let camera = model.camera {
+        if isZoomDialing, showsShotControls, let camera = model.camera {
             let height = CameraLayout.dialHeight + CircularZoomDial.topMargin
             CircularZoomDial(
                 zoom: model.zoomFactor,
@@ -397,13 +432,13 @@ struct CameraScreen: View {
             .frame(width: layout.screen.width, height: height)
             .position(x: middle, y: layout.preview.maxY - height / 2)
             .transition(.opacity)
-            // Just above the open dial, clear of the finger on the zoom buttons (owner, D-116).
+            // Just above the open dial, clear of the finger on the zoom buttons (D-116).
             if isShowingQualityNote {
                 qualityNote
                     .position(x: middle, y: layout.dialNoteCenterY)
             }
         }
-        if isLive, isIdle, !isOverlayShown, let camera = model.camera {
+        if showsShotControls, let camera = model.camera {
             ZoomControl(
                 presets: model.zoomPresets,
                 zoom: model.zoomFactor,
@@ -415,10 +450,15 @@ struct CameraScreen: View {
             ) { factor in
                 Task { await model.setZoom(factor) }
             }
-            .popoverTip(tips.currentTip as? ZoomDialTip, arrowEdge: .bottom)
+            .cameraTip(ZoomDialTip(), isCurrent: tips.currentTip is ZoomDialTip)
             .frame(width: layout.screen.width, height: CameraLayout.zoomRowHeight)
             .position(x: middle, y: layout.zoomRowCenterY)
         }
+    }
+
+    /// The shutter, with the six-dots button to its right.
+    @ViewBuilder private func shutterRow(_ layout: CameraLayout) -> some View {
+        let middle = layout.screen.width / 2
         RecordButton(phase: model.phase) {
             openCard = nil
             model.recordButtonTapped(settings: settings, takes: takes)
@@ -427,7 +467,7 @@ struct CameraScreen: View {
         .position(x: middle, y: layout.shutterCenterY)
         // The six-dots button right of the shutter, above the flip button (D-088, D-096);
         // it steps aside while the zoom dial is open (D-083).
-        if isLive, isIdle, !isZoomDialing, !isOverlayShown {
+        if showsShotControls, !isZoomDialing {
             RoundIconButton(
                 isHighlighted: model.controlsChanged,
                 rotation: model.iconRotation,
@@ -440,49 +480,23 @@ struct CameraScreen: View {
             } icon: {
                 SixDotsIcon()  // stays white; only the ring shows a change (D-101)
             }
-            .popoverTip(tips.currentTip as? ControlsTip, arrowEdge: .bottom)
+            .cameraTip(ControlsTip(), isCurrent: tips.currentTip is ControlsTip)
             .position(x: layout.rightColumnX, y: layout.shutterCenterY)
         }
-        // Bottom band, like the Camera app's mode switcher row: last-take thumbnail (opens
-        // the gallery, D-053, D-110) · Start/End pill · flip button.
-        // Shown whenever there are takes, even while the camera is paused or unavailable
-        // (B-06); a plain icon stands in until the picture loads (B-01).
+    }
+
+    /// The bottom band: last-take thumbnail, Start/End pill, flip button.
+    @ViewBuilder private func bottomBand(_ layout: CameraLayout) -> some View {
+        let middle = layout.screen.width / 2
+        // The thumbnail shows whenever there are takes (B-06), an icon until it loads (B-01).
         if isIdle, !isOverlayShown, !gallery.assets.isEmpty {
-            Button {
+            LastTakeButton(thumbnail: gallery.thumbnail, rotation: model.iconRotation) {
                 galleryAssets = gallery.assets
                 isShowingGallery = true
-            } label: {
-                Group {
-                    if let thumbnail = gallery.thumbnail {
-                        Image(uiImage: thumbnail)
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        Image(systemName: "photo.on.rectangle")
-                            .font(.system(size: 17, weight: .medium))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(CameraStyle.buttonFill)
-                    }
-                }
-                    .frame(width: CameraLayout.roundButtonSize, height: CameraLayout.roundButtonSize)
-                    .clipShape(Circle())
-                    .overlay(Circle().strokeBorder(.white.opacity(0.25), lineWidth: 1))
-                    .rotationEffect(.degrees(model.iconRotation))
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Past Takes", comment: "Accessibility label of the last-take thumbnail that opens the gallery of past takes."))
-            .accessibilityShowsLargeContentViewer {
-                Label {
-                    Text("Past Takes", comment: "Accessibility label of the last-take thumbnail that opens the gallery of past takes.")
-                } icon: {
-                    Image(systemName: "photo.on.rectangle")
-                }
             }
             .position(x: layout.leftColumnX, y: layout.bandCenterY)
         }
-        if isLive, isIdle, !isOverlayShown, let camera = model.camera {
+        if showsShotControls, let camera = model.camera {
             MarkerPill(
                 selection: Binding(
                     get: { model.editingMarker },
@@ -495,11 +509,11 @@ struct CameraScreen: View {
                 startLabel: zoomLabel(model.startZoom, camera),
                 endLabel: zoomLabel(model.endZoom, camera)
             )
-            .popoverTip(tips.currentTip as? MarkerTip, arrowEdge: .bottom)
+            .cameraTip(MarkerTip(), isCurrent: tips.currentTip is MarkerTip)
             .frame(maxWidth: layout.bandMiddleWidth, maxHeight: CameraLayout.bandHeight)
             .position(x: middle, y: layout.bandCenterY)
         }
-        if model.canSwitchCamera, isLive, isIdle, !isOverlayShown {
+        if model.canSwitchCamera, showsShotControls {
             RoundIconButton(
                 rotation: model.iconRotation,
                 label: Text("Switch Camera", comment: "Accessibility label of the button that switches between the back and selfie cameras.")
@@ -512,10 +526,8 @@ struct CameraScreen: View {
         }
     }
 
-    /// Guide and warnings above the controls. The walking guide and "No sound" stay visible
-    /// during the countdown and the take, when they matter (D-071, D-106).
-    /// One stack, so the notes sit above each other. Without it each note was positioned
-    /// on its own and they overlapped (AUDIT_LOG A-07).
+    /// The walking guide and warnings, stacked so they never overlap (A-07). The guide and
+    /// "No sound" stay during the countdown and the take, when they matter (D-071, D-106).
     private var notes: some View {
         VStack(spacing: 6) {
             notesContent
@@ -584,9 +596,8 @@ struct CameraScreen: View {
         }
     }
 
-    /// Which way to walk during the take, from the Start and End zoom (D-106, owner: "tell the
-    /// user whether to step away or step into the object"). Zooming out while walking toward
-    /// the subject keeps it the same size; zooming in needs walking away (RESEARCH §1).
+    /// Which way to walk, from the Start and End zoom (D-106): zooming out needs walking toward
+    /// the subject, zooming in needs walking away (RESEARCH §1).
     private var walkGuide: some View {
         let direction = ShotPlan(startZoom: model.startZoom, endZoom: model.endZoom, duration: settings.shotDuration).direction
         return Label {
@@ -643,161 +654,10 @@ struct CameraScreen: View {
     }
 }
 
-/// A dark round button (six dots, flip), like the Camera app. An accent ring shows that a
-/// setting behind it was changed; the icon stays white (D-091, D-101).
-private struct RoundIconButton<Icon: View>: View {
-    var isHighlighted = false
-    let rotation: Double
-    let label: Text
-    var accessibilityValue: Text?
-    let action: () -> Void
-    @ViewBuilder let icon: () -> Icon
-
-    /// Like the Camera app's six-dots and flip buttons: 47 pt in the owner's screenshot
-    /// (D-101, D-102).
-    static var size: CGFloat { CameraLayout.roundButtonSize }
-
-    var body: some View {
-        Button(action: action) {
-            icon()
-                .rotationEffect(.degrees(rotation))
-                .frame(width: Self.size, height: Self.size)
-                .background(Circle().fill(CameraStyle.buttonFill))
-                .overlay {
-                    if isHighlighted {
-                        Circle().strokeBorder(CameraStyle.accent, lineWidth: 2)
-                    }
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityValue(accessibilityValue ?? Text(verbatim: ""))
-        .accessibilityShowsLargeContentViewer { Label { label } icon: { icon() } }  // fixed size: show it large on long press (D-114)
-    }
-}
-
-/// The video shutter, like the Camera app: a red disc in a dark ring; a red rounded square
-/// while counting down or recording (tap to cancel or stop early, D-070).
-private struct RecordButton: View {
-    let phase: CameraModel.Phase
-    let action: () -> Void
-    @Environment(\.isEnabled) private var isEnabled
-
-    private var isActive: Bool { phase != .idle }
-
-    var body: some View {
-        Button(action: action) {
-            ZStack {
-                // 80 pt ring around a 68 pt disc, as in the owner's screenshot (D-102).
-                Circle().fill(Color(white: 0.12)).frame(width: 80, height: 80)
-                Circle().strokeBorder(Color(white: 0.35), lineWidth: 2).frame(width: 80, height: 80)
-                RoundedRectangle(cornerRadius: isActive ? 8 : 34)
-                    .fill(Color(red: 0.95, green: 0.26, blue: 0.24).opacity(isEnabled ? 1 : 0.4))
-                    .frame(width: isActive ? 34 : 68, height: isActive ? 34 : 68)
-            }
-            .animation(.easeInOut(duration: 0.2), value: isActive)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(isActive
-            ? Text("Stop", comment: "Accessibility label of the record button while counting down or recording.")
-            : Text("Record", comment: "Accessibility label of the record button."))
-    }
-}
-
-/// Full-screen message for states without a live camera.
-private struct CameraMessage: View {
-    let title: Text
-    let systemImage: String
-    let message: Text
-    var showsOpenSettings = false
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        ContentUnavailableView {
-            Label { title } icon: { Image(systemName: systemImage) }
-        } description: {
-            message
-        } actions: {
-            if showsOpenSettings, let url = URL(string: UIApplication.openSettingsURLString) {
-                Button {
-                    openURL(url)
-                } label: {
-                    Text("Open Settings", comment: "Button that opens this app's page in the iOS Settings app.")
-                }
-                .buttonStyle(.borderedProminent)
-            }
-        }
-        .foregroundStyle(.white)
-    }
-}
-
 #if DEBUG  // previews use debug-only sample settings (AppSettings.preview)
 #Preview {
     CameraScreen()
-        .environment(AppSettings.preview(language: .english))
+        .environment(AppSettings.preview())
         .environment(TakeLibrary(defaults: UserDefaults(suiteName: "DollyVertigoff.preview") ?? .standard))
-        .interfaceLocale()
 }
 #endif
-
-/// The yellow focus square with the sun (exposure) slider beside it, like the stock
-/// Camera app (D-081).
-private struct FocusSquare: View {
-    let indicator: CameraModel.FocusIndicator
-    let bias: Double
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 2)
-                .stroke(.yellow, lineWidth: 1.5)
-                .frame(width: 76, height: 76)
-            VStack(spacing: 0) {
-                Rectangle().fill(.yellow.opacity(0.7)).frame(width: 1, height: 24)
-                Image(systemName: "sun.max.fill")
-                    .font(.footnote)
-                    .foregroundStyle(.yellow)
-                Rectangle().fill(.yellow.opacity(0.7)).frame(width: 1, height: 24)
-            }
-            .offset(y: -max(-2, min(2, bias)) * 12)  // the sun moves up as the image brightens
-        }
-        .offset(x: 13)  // centre the square, not the square plus slider, on the tap
-        .position(indicator.point)
-        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.scale(scale: 1.3).combined(with: .opacity))
-        .id(indicator.id)
-    }
-}
-
-/// Haptics for camera moments (D-112). Only moments when nothing is being recorded: each
-/// countdown second, and the end of a take (saved, or failed). Nothing when a take starts or
-/// while it runs, because with the microphone on a haptic could be heard in the video.
-enum CameraHaptics {
-    static func feedback(from old: CameraModel.Phase, to new: CameraModel.Phase, failed: Bool) -> SensoryFeedback? {
-        switch (old, new) {
-        case (_, .countdown): .impact(weight: .light)
-        case (.saving, .idle): failed ? .error : .success
-        case (.recording, .idle): .error  // the take ended without being saved
-        default: nil
-        }
-    }
-}
-
-/// Volume buttons and the Camera Control press act as the shutter, like the Camera app
-/// (Stage 6.1, D-111). On iOS 26 and later the system's capture click is turned off, so it
-/// cannot be recorded into the take; the countdown has its own sounds.
-private struct HardwareShutter: ViewModifier {
-    let isEnabled: Bool
-    let action: () -> Void
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
-            content.onCameraCaptureEvent(isEnabled: isEnabled, defaultSoundDisabled: true) { event in
-                if event.phase == .ended { action() }
-            }
-        } else {
-            content.onCameraCaptureEvent(isEnabled: isEnabled) { event in
-                if event.phase == .ended { action() }
-            }
-        }
-    }
-}

@@ -1,10 +1,7 @@
 import SwiftUI
 
-/// Lens/zoom buttons, like the Camera app (D-096): the active one in a dark circle in yellow
-/// ("1×"), the others as plain numbers ("2"). Tap to jump; swipe left/right or press and
-/// hold to bring up the circular dial (D-065, D-089, D-097). The dial itself is drawn by
-/// `CircularZoomDial`; this view handles the gesture and keeps a fixed size, so the layout
-/// never shifts under the finger (L-13).
+/// Lens/zoom buttons, like the Camera app (D-096): tap to jump; swipe or press and hold for
+/// the circular dial (D-097). Keeps a fixed size, so nothing shifts under the finger (L-13).
 struct ZoomControl: View {
     let presets: [ZoomPreset]
     /// Current zoom in device units.
@@ -45,7 +42,7 @@ struct ZoomControl: View {
             .animation(.easeOut(duration: 0.15), value: isDialingNow)
             .sensoryFeedback(.selection, trigger: crossedPresetIndex)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Zoom", comment: "Accessibility label of the zoom control."))
+            .accessibilityLabel(Text("Zoom", comment: "Zoom control label: the on-screen zoom control, and the Camera Control zoom slider while one lens is chosen."))
             .accessibilityValue(Text(verbatim: ZoomPresets.label(forDisplayFactor: displayZoom, locale: locale)))
             .accessibilityAdjustableAction { direction in
                 switch direction {
@@ -78,6 +75,7 @@ struct ZoomControl: View {
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
+                .accessibilityShowsLargeContentViewer()  // fixed size (D-114)
             }
         }
     }

@@ -5,13 +5,13 @@
       "comment": "Format readout: resolution name over frame rate, like HD over 30."
     },
     "%@ s": {
-      "comment": "Camera Control duration value, like 3.5 s. Keep %@ (the number); s is seconds."
+      "comment": "Camera Control duration value, like 3 s. Keep %@ (the number); s is seconds."
+    },
+    "%@×": {
+      "comment": "Camera Control zoom value, like 5.2×. Keep %@ (the number)."
     },
     "%lld of %lld": {
       "comment": "Gallery position, like 2 of 12: this take's number and how many takes there are."
-    },
-    "%lld px": {
-      "comment": "Outline line width in screen pixels, like 3 px."
     },
     "4K": {
       "comment": "Resolution name in the Format card and the top-bar readout: 3840 × 2160 video. Usually kept as is.",
@@ -20,6 +20,9 @@
     "720p": {
       "comment": "Resolution name in the Format card and the top-bar readout: 1280 × 720 video. Usually kept as is.",
       "extractionState": "manual"
+    },
+    "A Dolly Zoom, Automatically": {
+      "comment": "Intro page 2 title: what the app does for you."
     },
     "AE/AF Lock": {
       "comment": "Badge shown while focus and exposure are locked by pressing and holding on the image."
@@ -36,11 +39,20 @@
     "Auto": {
       "comment": "Pro control option: automatic."
     },
+    "Automatic lens switching is off. The whole take uses this lens; zoom past it is digital.": {
+      "comment": "Footnote on the Lens card while one lens is chosen."
+    },
     "Back": {
       "comment": "Accessibility label of the round button that returns from a setting's card to the controls panel."
     },
+    "Before You Start": {
+      "comment": "Permissions page title, shown once after the intro."
+    },
     "Beyond %@ the zoom is digital and less sharp.": {
       "comment": "Brief note on the zoom dial, or above the zoom buttons, for 5 seconds after the zoom is changed past the point where the video is upscaled. The argument is a zoom, like 2×."
+    },
+    "Camera": {
+      "comment": "Permissions page row title: camera access."
     },
     "Camera Access Needed": {
       "comment": "Title shown when the person has not allowed camera access."
@@ -63,17 +75,6 @@
     "Choose Start and set a zoom, then choose End and set another. The take zooms from one to the other.": {
       "comment": "First-use tip next to the Start/End switch: how to set the two ends of the dolly zoom."
     },
-    "Choose Your Language": {
-      "comment": "Title of the first-launch screen where the person picks the app language.",
-      "localizations": {
-        "mn": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Хэлээ сонгоно уу"
-          }
-        }
-      }
-    },
     "Cinematic": {
       "comment": "Video stabilization mode."
     },
@@ -93,15 +94,7 @@
       "comment": "Format card row: SDR, HDR or Log color."
     },
     "Continue": {
-      "comment": "Button on the first-launch language screen that confirms the chosen language.",
-      "localizations": {
-        "mn": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Үргэлжлүүлэх"
-          }
-        }
-      }
+      "comment": "Permissions page button: shows the system permission prompts one after another."
     },
     "Controls": {
       "comment": "Accessibility label of the six-squares button that opens the pro controls panel."
@@ -112,17 +105,14 @@
     "Cue sounds are recorded in the video's audio.": {
       "comment": "Settings footer warning that pacing sounds played during a take end up in the recording."
     },
-    "Cyan": {
-      "comment": "Outline colour: bright cyan."
-    },
     "Distance": {
       "comment": "Manual focus slider row: from near to far."
     },
+    "Dolly Vertigoff needs a few permissions. You can change them anytime in the Settings app.": {
+      "comment": "Permissions page: explanation above the list of permissions."
+    },
     "Duration": {
       "comment": "Accessibility label of the take-duration control."
-    },
-    "EV": {
-      "comment": "Exposure slider row label: exposure value (brightness compensation), as on cameras."
     },
     "End": {
       "comment": "Camera Control picker choice: set the zoom at the end of the take."
@@ -151,17 +141,17 @@
     "Format": {
       "comment": "Controls panel tile and card title: resolution, frame rate, color and codec."
     },
-    "Frame Guidance": {
-      "comment": "Settings choice: what stays on screen during a take to help keep the composition."
-    },
     "Frame Rate": {
       "comment": "Format card row: frames per second."
     },
-    "From 1 to 20 seconds, in half-second steps.": {
-      "comment": "Footnote on the Duration card explaining the allowed take lengths."
+    "Get Started": {
+      "comment": "Intro screens: button on the last intro page that continues to the permissions page."
     },
-    "Green": {
-      "comment": "Outline colour: bright chroma-key green."
+    "Golden Ratio": {
+      "comment": "Guide option: grid lines at the golden ratio of the picture."
+    },
+    "Guide": {
+      "comment": "Controls panel tile and card title: grid or first-frame guide over the camera picture."
     },
     "HD": {
       "comment": "Resolution name in the Format card and the top-bar readout: 1920 × 1080 video, as in Apple's Camera app. Usually kept as is.",
@@ -170,49 +160,32 @@
     "ISO": {
       "comment": "Exposure slider row label: sensor sensitivity (ISO), as on cameras."
     },
-    "Keeps the first frame on screen during a take, so the subject stays in place. It isn't recorded.": {
-      "comment": "Settings footer under Frame Guidance."
+    "Keep your subject in the middle. Walk toward it or away from it at an even pace until the bars on the sides run out.": {
+      "comment": "Intro page 3 text: how to move while recording."
     },
-    "Language": {
-      "comment": "Header above the list of app languages, on the first-launch screen and in Settings.",
-      "localizations": {
-        "mn": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Хэл"
-          }
-        }
-      }
+    "Lens": {
+      "comment": "Top bar button and card title: which back lens the camera uses."
     },
-    "Line Color": {
-      "comment": "Settings choice: colour of the object outline lines."
-    },
-    "Line Opacity": {
-      "comment": "Settings slider: how see-through the object outline lines are."
-    },
-    "Line Width": {
-      "comment": "Settings slider: thickness of the object outline lines."
+    "Lens Switching": {
+      "comment": "Controls panel tile: whether the camera may switch lenses during a take."
     },
     "Lock": {
       "comment": "Pro control option: keep the current value fixed."
     },
-    "Longer": {
-      "comment": "Accessibility label of the button that lengthens the take by half a second."
-    },
     "Low Latency": {
       "comment": "Video stabilization mode."
-    },
-    "Magenta": {
-      "comment": "Outline colour: bright magenta."
     },
     "Manual": {
       "comment": "Pro control option: set the value by hand."
     },
-    "Mode": {
-      "comment": "Row label in a pro control card: automatic, locked or manual."
+    "Microphone": {
+      "comment": "Permissions page row title: microphone access."
     },
     "More Controls": {
       "comment": "First-use tip title next to the six-dots button."
+    },
+    "Next": {
+      "comment": "Intro screens: button that shows the next intro page."
     },
     "No Camera Available": {
       "comment": "Title shown when the device has no camera the app can use, for example in Simulator."
@@ -223,14 +196,14 @@
     "No sound is captured: microphone access is off.": {
       "comment": "Warning at the bottom of the camera screen when takes are recorded without sound because microphone access was refused."
     },
-    "None": {
-      "comment": "Frame guidance option: show nothing extra while recording."
-    },
-    "Object Outline": {
-      "comment": "Frame guidance option: show the outlines (edges) of objects from the first frame while recording."
-    },
     "Off": {
-      "comment": "Option that turns a feature off: no countdown, or no stabilization."
+      "comment": "Option that turns a feature off, like no stabilization or no automatic lens switching."
+    },
+    "Off while a lens is chosen in the top bar. Set the lens to Auto to use this.": {
+      "comment": "Footnote on the Lens Switching card while one lens is chosen in the top bar."
+    },
+    "One Lens": {
+      "comment": "Lens Switching option: the whole take stays on one lens."
     },
     "Open Preview After Capture": {
       "comment": "Settings switch: show the recorded take right after recording."
@@ -244,8 +217,20 @@
     "Opens the app's public code page on GitHub.": {
       "comment": "Settings footer under the GitHub link."
     },
+    "Outline": {
+      "comment": "Guide option: edge lines traced from the take's first frame, shown while recording."
+    },
+    "Outline and Transparent Frame appear when Stabilization is Off.": {
+      "comment": "Footnote on the Guide card while the video is stabilized."
+    },
+    "Outline and Transparent Frame show the take's first frame while recording.": {
+      "comment": "Footnote on the Guide card while stabilization is off."
+    },
     "Past Takes": {
       "comment": "Accessibility label of the last-take thumbnail that opens the gallery of past takes."
+    },
+    "Photos": {
+      "comment": "Permissions page row title: Photos library access."
     },
     "Photos Access Needed": {
       "comment": "Alert title when recording is blocked because Photos access is off."
@@ -256,11 +241,26 @@
     "Preview Optimized": {
       "comment": "Video stabilization mode."
     },
+    "Privacy Policy": {
+      "comment": "Settings link that opens the app's privacy policy web page in the browser."
+    },
     "Record": {
       "comment": "Accessibility label of the record button."
     },
+    "Records sound with your takes. Without it, takes are silent.": {
+      "comment": "Permissions page: why the app asks for the microphone."
+    },
+    "Records your dolly zoom takes.": {
+      "comment": "Permissions page: why the app needs the camera."
+    },
     "Resolution": {
       "comment": "Format card row: video resolution."
+    },
+    "Rule of Thirds": {
+      "comment": "Guide option: grid lines at thirds of the picture."
+    },
+    "Saves every take and shows your past takes. Needed to record.": {
+      "comment": "Permissions page: why the app needs Photos access."
     },
     "Set Where the Zoom Starts and Ends": {
       "comment": "First-use tip title next to the Start/End switch."
@@ -268,22 +268,17 @@
     "Set different Start and End zoom for the effect.": {
       "comment": "Guide above the shutter when Start and End zoom are equal, so the take has no dolly zoom effect."
     },
-    "Settings": {
-      "comment": "Title of the Settings screen, and the label of the button that opens it.",
-      "localizations": {
-        "mn": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Тохиргоо"
-          }
-        }
-      }
+    "Set where the zoom starts and ends. Dolly Vertigoff zooms smoothly over the take and saves every video to Photos.": {
+      "comment": "Intro page 2 text: the app zooms automatically and saves the result to Photos."
     },
-    "Shorter": {
-      "comment": "Accessibility label of the button that shortens the take by half a second."
+    "Settings": {
+      "comment": "Title of the Settings screen, and the label of the button that opens it."
     },
     "Shutter": {
       "comment": "Manual exposure slider row: shutter speed."
+    },
+    "Skip": {
+      "comment": "Intro screens: button that skips the remaining intro pages."
     },
     "Sound Cues During Recording": {
       "comment": "Settings switch: play pacing sounds while a take is recording, not only during the countdown."
@@ -327,14 +322,26 @@
     "Temperature": {
       "comment": "Manual white balance slider row, in kelvin."
     },
+    "The Vertigo Effect": {
+      "comment": "Intro page 1 title: the dolly zoom, also called the vertigo effect."
+    },
     "The camera couldn't start. Close the app and open it again.": {
       "comment": "Explanation shown when the camera failed to start."
     },
     "The camera isn't available while other apps are on screen.": {
       "comment": "Shown while the camera is interrupted by iPad multitasking."
     },
+    "The camera moves one way while the zoom goes the other. Your subject stays the same size while the world behind it stretches or shrinks.": {
+      "comment": "Intro page 1 text: what the dolly zoom (vertigo) effect is."
+    },
     "The camera paused because the device is too warm.": {
       "comment": "Shown while the camera is interrupted because of system pressure, such as heat."
+    },
+    "The camera switches lenses as you zoom. Choosing a lens turns automatic lens switching off.": {
+      "comment": "Footnote on the Lens card while the lens is Auto."
+    },
+    "The camera switches to the best lens as it zooms. A switch during a take can show as a small jump.": {
+      "comment": "Footnote on the Lens Switching card for Auto."
     },
     "The camera will resume shortly.": {
       "comment": "Shown while the camera is interrupted for another reason."
@@ -342,11 +349,14 @@
     "The last take couldn't be recorded.": {
       "comment": "Note on the camera screen after a take failed."
     },
+    "The whole take stays on the lens that covers both zooms. Zoom past that lens is digital.": {
+      "comment": "Footnote on the Lens Switching card for One Lens."
+    },
     "This device has no camera that Dolly Vertigoff can use.": {
       "comment": "Explanation shown when no usable camera is found."
     },
     "Transparent Frame": {
-      "comment": "Frame guidance option: show the first frame of the take, see-through, while recording."
+      "comment": "Guide option: the take's first frame, see-through, shown while recording."
     },
     "Turn the Zoom Dial": {
       "comment": "First-use tip title next to the zoom buttons."
@@ -354,14 +364,14 @@
     "Version": {
       "comment": "Settings row label for the app's version number."
     },
+    "Walk While It Zooms": {
+      "comment": "Intro page 3 title: how to film a dolly zoom with the app."
+    },
     "White Balance": {
       "comment": "Controls panel tile: white balance mode and temperature."
     },
-    "Yellow": {
-      "comment": "Outline colour: bright yellow."
-    },
     "Zoom": {
-      "comment": "Accessibility label of the zoom control."
+      "comment": "Zoom control label: the on-screen zoom control, and the Camera Control zoom slider while one lens is chosen."
     },
     "Zoom Marker": {
       "comment": "Accessibility label of the Start/End switch that chooses which end of the take the zoom control edits."

@@ -1,15 +1,14 @@
 import Foundation
 
-/// The zoom timeline for a take. The subject keeps its size when zoom ÷ distance stays
-/// constant, so a person walking at a steady pace needs a zoom that changes linearly in
-/// time (RESEARCH §4). Apple's `rampToVideoZoomFactor` is exponential, so the app drives
-/// the zoom itself (D-014). No walking speed is computed (D-050).
+/// The zoom over a take at an even speed (D-137): the zoom changes by the same proportion
+/// every second, z(t) = z₀ · (z₁ / z₀)^(t / T), so it looks the same speed from start to end.
+/// No walking speed is computed (D-050).
 nonisolated enum DollyZoomMath {
-    /// Zoom factor `elapsed` seconds into the take: z(t) = z₀ + (z₁ − z₀) · t / T,
-    /// with t clamped to [0, T].
+    /// Zoom factor `elapsed` seconds into the take, with t clamped to [0, T].
     static func zoomFactor(at elapsed: Double, for plan: ShotPlan) -> Double {
         let fraction = elapsedFraction(at: elapsed, duration: plan.duration)
-        return plan.startZoom + (plan.endZoom - plan.startZoom) * fraction
+        guard plan.startZoom > 0, plan.endZoom > 0 else { return plan.startZoom }
+        return plan.startZoom * pow(plan.endZoom / plan.startZoom, fraction)
     }
 
     /// Share of the take still to go, from 1 at the start to 0 at the end. Drives the

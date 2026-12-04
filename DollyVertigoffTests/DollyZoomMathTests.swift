@@ -11,12 +11,18 @@ struct DollyZoomMathTests {
         #expect(ShotPlan(startZoom: 2, endZoom: 2, duration: .standard).direction == .none)
     }
 
-    @Test func zoomIsLinearInTime() {
-        // RESEARCH §4.3: linear, not Apple's exponential ramp (2× → 1× is 1.5 at mid-shot, not 1.41).
+    @Test func zoomChangesByTheSameProportionEverySecond() {
+        // D-137 (even speed): 2× → 1× is √2 ≈ 1.41 at mid-shot, not 1.5.
         #expect(DollyZoomMath.zoomFactor(at: 0, for: zoomOut) == 2)
-        #expect(DollyZoomMath.zoomFactor(at: 1.5, for: zoomOut) == 1.5)
+        #expect(abs(DollyZoomMath.zoomFactor(at: 1.5, for: zoomOut) - 2.0.squareRoot()) < 1e-9)
         #expect(DollyZoomMath.zoomFactor(at: 3, for: zoomOut) == 1)
-        #expect(DollyZoomMath.zoomFactor(at: 2, for: zoomIn) == 2)
+        #expect(abs(DollyZoomMath.zoomFactor(at: 2, for: zoomIn) - 3.0.squareRoot()) < 1e-9)
+    }
+
+    @Test func eachSecondChangesTheZoomByTheSameRatio() {
+        let plan = ShotPlan(startZoom: 4, endZoom: 1, duration: ShotDuration(snapping: 4))
+        let ratios = (0..<4).map { DollyZoomMath.zoomFactor(at: Double($0 + 1), for: plan) / DollyZoomMath.zoomFactor(at: Double($0), for: plan) }
+        for ratio in ratios { #expect(abs(ratio - ratios[0]) < 1e-9) }  // even speed, no speed-up at the end
     }
 
     @Test func timeOutsideTheTakeIsClamped() {

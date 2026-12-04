@@ -4,7 +4,8 @@ import Testing
 
 struct CountdownOptionTests {
     @Test func ownerChoices() {
-        #expect(CountdownOption.allCases.map(\.seconds) == [0, 3, 5, 10])  // D-039
+        #expect(CountdownOption.allCases.map(\.seconds) == [3, 5, 10])  // D-131 (Off removed; was D-039)
+        #expect(CountdownOption(rawValue: 0) == nil)  // a saved Off reads as the default
         #expect(CountdownOption.standard == .three)                         // D-032
     }
 }
@@ -30,7 +31,7 @@ struct ZoomDialMathTests {
 
 struct ShotMarkersTests {
     @Test func iPhone17eShapeStartsAt2xAndEndsAt1x() {
-        // Presets as read from the owner's iPhone 17e: 1× and a native 2× crop (RESEARCH §10.1).
+        // Presets as read from an iPhone 17e: 1× and a native 2× crop (RESEARCH §10.1).
         let presets = ZoomPresets.make(switchOverFactors: [], secondaryNativeFactors: [2], displayMultiplier: 1, zoomRange: 1...123.75)
         let markers = ShotMarkers.defaults(presets: presets, zoomRange: 1...123.75)
         #expect(markers.start == 2)
@@ -72,10 +73,10 @@ struct ShotSettingsTests {
     @Test func durationAndCountdownPersist() {
         let defaults = makeDefaults()
         let first = AppSettings(defaults: defaults)
-        first.shotDuration = ShotDuration(snapping: 7.5)
+        first.shotDuration = ShotDuration(snapping: 7)
         first.countdown = .ten
         let second = AppSettings(defaults: defaults)
-        #expect(second.shotDuration.seconds == 7.5)
+        #expect(second.shotDuration.seconds == 7)
         #expect(second.countdown == .ten)
     }
 
@@ -102,19 +103,20 @@ struct TakeLibraryTests {
 struct ZoomRampControlTests {
     private let zoomOut = ShotPlan(startZoom: 2, endZoom: 1, duration: ShotDuration(snapping: 4))
 
-    /// On the profile, the ramp's speed equals the linear speed: |dz/dt| = z · ln 2 · rate.
-    @Test func onProfileRateMatchesTheLinearSpeed() {
-        let elapsed = 2.0
-        let zoom = DollyZoomMath.zoomFactor(at: elapsed, for: zoomOut)  // 1.5
-        let rate = ZoomRampControl.rate(elapsed: elapsed, actualZoom: zoom, plan: zoomOut)
-        let speed = zoom * log(2) * rate
-        #expect(abs(speed - 0.25) < 1e-9)  // (2 − 1) / 4 s
+    /// On the profile the rate is the same all through the take (D-137): log₂(2) / 4 s.
+    @Test func onProfileRateIsConstant() {
+        for elapsed in [0.0, 1, 2, 3.9] {
+            let zoom = DollyZoomMath.zoomFactor(at: elapsed, for: zoomOut)
+            let rate = ZoomRampControl.rate(elapsed: elapsed, actualZoom: zoom, plan: zoomOut)
+            #expect(abs(rate - 0.25) < 1e-9)
+        }
     }
 
     @Test func behindTheProfileSpeedsUpAheadSlowsDown() {
-        let onTrack = ZoomRampControl.rate(elapsed: 2, actualZoom: 1.5, plan: zoomOut)
-        let behind = ZoomRampControl.rate(elapsed: 2, actualZoom: 1.6, plan: zoomOut)  // still too zoomed in
-        let ahead = ZoomRampControl.rate(elapsed: 2, actualZoom: 1.4, plan: zoomOut)
+        let onProfile = DollyZoomMath.zoomFactor(at: 2, for: zoomOut)
+        let onTrack = ZoomRampControl.rate(elapsed: 2, actualZoom: onProfile, plan: zoomOut)
+        let behind = ZoomRampControl.rate(elapsed: 2, actualZoom: onProfile + 0.1, plan: zoomOut)  // still too zoomed in
+        let ahead = ZoomRampControl.rate(elapsed: 2, actualZoom: onProfile - 0.1, plan: zoomOut)
         #expect(behind > onTrack)
         #expect(ahead < onTrack)
     }

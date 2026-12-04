@@ -1,25 +1,27 @@
 import AVKit
 import SwiftUI
 
-/// View-only preview of the take just recorded (D-030, D-043). It loops; sharing,
-/// deleting and editing happen in the Photos app.
+/// View-only, looping preview of the take just recorded (D-030, D-043). The player lives in
+/// `@State`, made once: `init` runs again on every camera-screen update.
 struct TakePreviewView: View {
-    private let player: AVQueuePlayer
-    private let looper: AVPlayerLooper
+    let url: URL
+    @State private var player: AVQueuePlayer?
+    @State private var looper: AVPlayerLooper?
     @Environment(\.dismiss) private var dismiss
-
-    init(url: URL) {
-        let player = AVQueuePlayer()
-        self.player = player
-        looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
-    }
 
     var body: some View {
         NavigationStack {
             VideoPlayer(player: player)
                 .ignoresSafeArea(edges: .bottom)
-                .onAppear { player.play() }
-                .onDisappear { player.pause() }
+                .onAppear {
+                    if player == nil {
+                        let queue = AVQueuePlayer()
+                        looper = AVPlayerLooper(player: queue, templateItem: AVPlayerItem(url: url))
+                        player = queue
+                    }
+                    player?.play()
+                }
+                .onDisappear { player?.pause() }
                 .navigationTitle(Text("Preview", comment: "Title of the sheet that plays the take just recorded."))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -28,7 +30,7 @@ struct TakePreviewView: View {
                     }
                 }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])  // full height, sliding up from the bottom
         .presentationDragIndicator(.visible)
     }
 }

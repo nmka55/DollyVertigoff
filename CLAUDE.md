@@ -2,7 +2,7 @@
 
 A native iPhone and iPad app (SwiftUI + AVFoundation) that records short dolly-zoom
 ("vertigo effect") videos. Free, every feature unlocked, no accounts, no ads,
-no tracking. English and Mongolian.
+no tracking. English only (D-128).
 
 ## Read before doing anything, in this order
 
@@ -27,8 +27,8 @@ no tracking. English and Mongolian.
   the privacy manifest accurate).
 - **R4:** Apple frameworks and standard UI only. No third-party dependencies
   without owner approval.
-- **R5:** every user-facing string in English and Mongolian. Language chosen
-  on first launch.
+- **R5:** English only (D-128; Mongolian was dropped by the owner on
+  2026-12-03). Every user-facing string in the String Catalog with a comment.
 - **R6:** work only inside this directory. Leave sibling projects alone.
 - **R7:** after every change, update every relevant doc (log, decisions,
   architecture, memory, open questions, plan, audit log, to-do), not only the log.
@@ -51,8 +51,9 @@ xcodebuild -exportArchive -archivePath "build/Archives/DollyVertigoff.xcarchive"
   -exportOptionsPlist Config/ExportOptions-AppStore.plist -exportPath build/Export -allowProvisioningUpdates
 ```
 
-- New files go under `DollyVertigoff/` or `DollyVertigoffTests/`. These are
-  synchronized folders, so do not edit `project.pbxproj` to add files.
+- New files go under `DollyVertigoff/`, `DollyVertigoffTests/` or
+  `DollyVertigoffUITests/`. These are synchronized folders, so do not edit
+  `project.pbxproj` to add files.
 - Camera features need a **physical iPhone**. The Simulator has no camera.
 - Zero compiler warnings. Do not call anything done without build or test
   evidence (E3).

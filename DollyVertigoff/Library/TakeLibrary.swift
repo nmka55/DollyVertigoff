@@ -1,9 +1,8 @@
 import Foundation
 import Observation
 
-/// The app's own takes, remembered by their Photos local identifiers, newest first.
-/// The gallery (Stage 5, D-044) reads them back from Photos (D-051). UserDefaults,
-/// own app only (CA92.1).
+/// The app's own takes, remembered by their Photos identifiers, newest first, for the gallery
+/// (D-044, D-051). Kept in UserDefaults (CA92.1).
 @Observable
 final class TakeLibrary {
     private static let key = "takeIdentifiers"

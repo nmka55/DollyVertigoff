@@ -7,6 +7,286 @@ finding is fixed.
 
 ---
 
+## Audit 11: 2026-12-04 (Session 43), third full analysis before pushing
+
+Owner: "do the code analysis again just like prevous2 times, check for everything i said also
+check if it has spagetti code, make sure code is readable, untangled, have simple, short,
+cohesive comments etc. Make sure it is complying all the apple guidelines and rules." Then:
+"make sure code sdk, libraries are using, utilizing ios26+ apis and libraries since i
+increased the minimum os to 26 … otherwise app will crash on ios26 but will say supports
+ios26". Same checklist as Audits 1 and 6 (D-108), plus readability, comments, Apple rules and
+iOS 26.
+
+### Requirements since Audit 6 (Sessions 24–42)
+
+| Request | Status |
+|---|---|
+| Website, privacy link in the app (D-122, D-126) | ✅ (live page still names the removed language setting: republish waits for the owner) |
+| Zoom and bars start at once; take stops on time (D-127, D-136) | ✅ measured on the 17e |
+| English only (D-128) | ✅ `en.lproj` only |
+| Default zooms, lens choice, Lens Switching, multi-lens only (D-129) | ✅ (multi-lens not tried: the 17e has one lens) |
+| Duration slider, whole seconds; countdown 3/5/10; flash hidden while capturing (D-131, D-132, D-135) | ✅ |
+| Zoom range follows the lens; Camera Control slider (D-133) | ✅ (Camera Control not on the 17e) |
+| Even zoom speed (D-137); stop shown at once (D-138, D-144) | ✅ |
+| iOS 26 minimum (D-140) | ✅ see "iOS 26" below |
+| Guides: thirds/golden ratio, outline only without stabilization; strongest stabilization (D-145–D-147) | ✅ |
+| Camera app look measured (D-148, D-149); sun slider (D-150) | ✅ |
+| Haptics after a take (D-151, D-153); panel opens at its tiles (D-152) | ✅ confirmed by the owner |
+| Answers kept: ruler ticks, words for options, stop wait (D-154, D-155) | ✅ |
+
+### Checks
+
+| Check | Result |
+|---|---|
+| Compiler warnings, Debug and Release | ✅ zero |
+| Static analyzer | ✅ no issues |
+| Thread Sanitizer (unit tests) | ✅ 103/103, no data races |
+| Secrets and personal data: tree, whole git history, media metadata | ✅ none; the three intro MP4s (first push) carry no metadata |
+| Privacy manifest vs. APIs; Info.plist; purpose strings; no tracking | ✅ UserDefaults (CA92.1) is the only required-reason API |
+| Network code; private or dynamic APIs (App Review 2.5.1) | ✅ none |
+| DEBUG code absent from Release | ✅ (strings check on the build 3 binary; security review) |
+| Dead code; leftovers from changed decisions | ✅ only system-called names; stale comments fixed (whole-second duration, iOS 18 note, magenta, language step) |
+| iOS 26: minimum 26.0 for every target; every API available there | ✅ one `#available(iOS 27)` with an iOS 26 path; no deprecated or older APIs (zero warnings at a 26.0 minimum). Not run on an iOS 26 Simulator: the owner chose compiler checks only |
+| HIG: tap targets, Large Content Viewer, Reduce Motion | fixed AA-07, AA-08 (below) |
+| Readability: long functions, nesting, scattered state | fixed AA-09 to AA-12 (below) |
+| Comments | rewritten to D-156 (below) |
+| Security review (all changes since d0d1e8a) | ✅ no findings |
+| Code review (high) over the whole app | 6 findings (below) |
+
+### Findings
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| AA-01 | Important | A take cancelled during the countdown released the One Lens lock from the cancelled task, where every 50 ms wait between retries returned at once; a briefly busy camera could stay on one lens | Fixed: the waits run detached, so the retries really wait |
+| AA-02 | Important | While a take was being prepared (One Lens wait, phase still idle), pinch, presets, format, focus, exposure, white balance and stabilization could still change the shot | Fixed: all use `canEditShot` (idle and no take being prepared) |
+| AA-03 | Important | A 1 s take with stabilization might stop before the recorder starts, if its start callback came after 1 s | Not changed: on the 17e the callback comes 0.05–0.12 s after the request with the strongest stabilization, and an early stop at 1.3 s gave a 1.317 s file (take log) |
+| AA-04 | Nit | With a saved lens that failed to connect, tapping Auto did not save Auto | Fixed: the choice is saved before the early return |
+| AA-05 | Nit | String Catalog notes still named the language step and a "3.5 s" duration | Fixed in code and catalog |
+| AA-06 | Nit | CLAUDE.md said new files go only in the app and unit-test folders; the UI-test folder is synchronized too | Fixed: the rule names all three |
+| AA-07 | HIG | Card options were only as large as their text (about 25 × 20 pt for "Off") | Fixed: at least 44 × 44 pt to tap, text in the same place (renders compared pixel for pixel) |
+| AA-08 | HIG | Fixed-size card options, panel tiles, card ‹/× and zoom buttons had no Large Content Viewer | Fixed (D-114 now covers every fixed-size control) |
+| AA-09 | Readability | `runTake` was 134 lines, nested six deep, with four copies of the clean-up | Split into access, One Lens, countdown, record, follow progress and save; one clean-up for every ending |
+| AA-10 | Readability | `bottomControls` 134 lines and `topBar` 76 lines (misindented); one visibility rule spelled out six times | Split into named rows and parts; `showsShotControls`; `LastTakeButton` view |
+| AA-11 | Readability | `CaptureService` state declared in three places; a five-value tuple read as `.0`–`.4` | Fields grouped (camera, take, DEBUG timings); `TakeTimings` struct |
+| AA-12 | Readability | `CameraStyle.swift` held 21 unrelated declarations (671 lines) | Split by topic: CameraStyle, CameraCard, CardControls, CardLayouts, ExposureRuler (largest 216 lines) |
+
+Kept as they are, with reasons: `CameraModel` (about 820 lines) and `CaptureService`
+(about 750) are each one type with one job in marked sections; splitting them would mean
+opening their private state to other files. The longest remaining bodies are flat lists
+(the camera screen's modifiers, the session observers, the Settings form), not tangled logic.
+
+**Comments (D-156):** 988 comment lines before, 832 after. Removed from code: 66 owner
+quotes, 19 session numbers, 37 "AUDIT_LOG" prefixes, the history of earlier versions, and
+one profanity quoted from the owner. A script compared every file with comments stripped
+before and after the comment pass: identical code.
+
+**Verdict: green.** Zero warnings in Debug and Release; static analyzer clean; Thread
+Sanitizer 103/103 with no races; security review with no findings; code-review findings
+fixed or answered (AA-03, with device evidence); 108/108 tests (unit + UI, accessibility
+audits passing); card renders identical before and after the tap-area change. Not covered:
+an iOS 26 run (owner: compiler checks only) and multi-lens hardware.
+
+---
+
+## Note: 2026-12-04 (Session 41), one flake of the intro screens' audit
+
+In one full run (after D-151), `testFirstLaunchScreensPassTheAudit` reported "Dynamic Type
+font sizes are partially unsupported" for the intro's title, text, Next and Skip. Nothing on
+those screens had changed. They use text styles (`.title`, `.body`, `.title3`), which follow
+the text size. The test passed in the two full runs before, and in three separate re-runs
+straight after. Treated as a flake of Apple's audit, like the timeout in Session 27; no
+exception added. If it comes back, measure the intro text at the largest size, as
+`testLowerSettingsRowsGrowWithTheTextSize` does for Settings, before accepting it.
+
+## Audit 10: 2026-12-04 (Session 37), guides and the strongest stabilization
+
+`/code-review high` on the nine files changed for D-145 and D-146.
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| S-01 | High | After an early stop the camera's own zoom glide kept going toward the end zoom, so the frames written after the tap (about 1.2 s with stabilization) kept zooming | Fixed: the glide is cancelled at the stop |
+| S-02 | Medium | The strongest stabilization was chosen before a saved format was applied, and never again after a format change, so the mode could be one the format does not support | Fixed: chosen after the format is final and after every format change |
+| S-03 | Medium | A slow first frame could hold the start up to 2.5 s after the go cue | Fixed: wait at most 1 s (frames arrive in about 0.03 s without stabilization) |
+| S-04 | Low | A stop tap landing just after the recorder's start callback but before `isRecording` turned true could be lost | Fixed: a started recorder is always stopped |
+| S-05 | Medium | Stabilization went back to the strongest on every camera flip or lens change, silently removing the Outline guide the person had turned stabilization off for | Fixed: the person's stabilization choice is remembered (`AppSettings.stabilizationChoice`) |
+| S-06 | Low | People who used build 1.0 (1) would see the intro again (new `introCompleted` key) | Not changed: build 1 was never released to users |
+| S-07 | Low | The DEBUG save time read the clock twice | Fixed |
+| S-08 | Low | `record()`'s comment still described the stop on the recorder's clock | Fixed |
+
+---
+
+## Audit 9: 2026-12-03 (Session 29), the zoom range follows the lens (D-133)
+
+`/code-review high` on CameraControls, CaptureService, CameraCatalog, ZoomCap, Lenses and
+CameraModel.
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| P-01 | High | Right after a lens was connected, the format refresh rebuilt the camera details without the lens's labels: a telephoto read 1× again and lost the Camera app cap | Fixed: the refresh keeps the lens multiplier |
+| P-02 | Medium | A stop tap before the recorder had started (1–2 s with stabilization, while the bars already run, D-127) was ignored and the take ran its full length | Fixed: the tap is kept and applied when the recorder starts |
+| P-03 | Medium | The zoom follows the time since the request; if the file's first frame is captured later, the file starts partway through the zoom | Answered with M-01 (Session 32, D-136): the file starts at the request |
+| P-04 | Medium | One Lens could lock a wider lens before the switch to the target lens happened | Fixed: the exact lens is awaited for 0.5 s, a wider one accepted after that |
+| P-05 | Low | Write-backs to the app's own Camera Control zoom slider could make it jump while dragged | Fixed: no write-back for 0.5 s after the slider moves |
+| P-06 | Low | If a chosen lens could not be connected, the app still acted as if it were | Fixed: the screen shows the lens actually connected |
+| P-07 | Low | A failed release of the One Lens lock could leave the camera stuck on one lens | Fixed: retried, and cleared on every reconnect |
+
+**Found while fixing the owner's slider request (Session 30):**
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| Q-01 | Medium (pre-existing) | Apple allows a Camera Control slider's value and the picker's index to be changed only on their action queue; the app's answered on the main queue but were updated from the capture queue (AVCaptureSlider.h, AVCaptureIndexPicker.h) | Fixed: their actions run on the capture queue and hop to the main actor, so every update happens on the right queue |
+
+---
+
+## Audit 8: 2026-12-03 (Session 28), lens choice, default zooms, duration, countdown, flash
+
+`/code-review high` on the eleven files changed for D-129 to D-132.
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| N-01 | High | One Lens locked whatever lens was active after 1.5 s, possibly one narrower than the wider zoom; the take then asked for a zoom below that lens's minimum (range exception) | Fixed: locks only once a lens that covers the wider zoom is active, else the take switches normally; zoom range re-read after locking |
+| N-02 | Medium | A lens used alone took its zoom cap from the multi-lens camera's unrelated active format | Fixed: the cap comes from the back camera's formats matching the lens's format (the B-03 rule, now shared with the selfie camera) |
+| N-03 | Medium | The lens could be changed between the record tap and the countdown | Fixed: blocked once a take starts (`canEditShot`) |
+| N-04 | Low (pre-existing) | With a saved format, the "changed" ring compared against the session's starting format, not the 1080p 60 default (D-124) | Fixed |
+| N-05 | Medium (from D-127) | After an early stop the zoom and bars kept moving until the file closed | Fixed: the stop cancels the timeline |
+| N-06 | Low | New texts missing from the String Catalog; the old half-second note left in it | Fixed with a script comparing code and catalog (also an outdated "Continue" comment from the language screen) |
+| N-07 | Low | − / + comments still said half a second | Fixed |
+| N-08 | Low | With one lens alone, the Camera Control's system zoom slider may label zoom from 1× while the screen shows 5× | Fixed in Session 29 (D-133): with one lens alone the Camera Control uses the app's own slider, labelled in shown zoom; still to see on a multi-lens iPhone |
+| N-09 | Low | The controls ring and the Lens Switching tile used different "changed" rules | Fixed: one rule (`lensSwitchingChanged`) |
+| N-10 | Low | `ShotDuration(seconds:)` stored values a hair off a tenth | Fixed; test added |
+
+---
+
+## Audit 7: 2026-12-03 (Session 26), the take timeline (D-127)
+
+`/code-review high` on CaptureService, TakeTimeline, ZoomRampControl and CameraModel
+after the fix for the zoom and bars held at the start of a take.
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| M-01 | Medium | The zoom now follows the time since the request; if the recorder needs start-up time before its first frame, the zoom would run slightly ahead of the file | **Answered (Session 32, D-136):** the file starts at the request; the take log showed the end needed fixing instead. Was: the DEBUG take log now records the "started" callback and the first written frame, both timed from the request; decide from one take |
+| M-02 | Medium | The bars reach zero while the file is still being written (stabilization delay); a stop tap then cut the end off the take | Fixed: stop taps are ignored in that short finishing window |
+| M-03 | Low (pre-existing) | A take's clean-up ran as a separate task and could cancel the next take's timer if record was tapped again quickly | Fixed: each take is numbered; clean-up runs before the result is returned and only for its own take |
+| M-04 | Medium (pre-existing) | The in-take zoom ramp target was not clamped to the camera's range; past it AVFoundation raises an exception | Fixed: clamped |
+| M-05 | Low (pre-existing) | If the recorder's clock stalled without an error, the take never ended | Fixed: time-based safety stop 5 s after the planned duration |
+| M-06 | Low | Comments still described the old timing | Fixed |
+
+**Session 27 follow-up (English only, D-128):** the accessibility audit test gained
+"Source Code on GitHub" as a measured text-size exception (52 → 217 pt), and a single
+retry when Apple's audit itself times out (code -56). DEVELOPMENT_LOG, Session 27.
+
+---
+
+## Audit 6: 2026-12-03 (Session 23), second full analysis before the first App Store archive
+
+Owner: "before archiving, do code analysis again. Check for everything i asked you to
+do in the first code quality analysis again and fix the issues. only after code
+analysis goes green then archive". Same checklist as Audit 1 (D-108).
+
+### Requirements since Audit 1
+
+| Request | Status |
+|---|---|
+| Cap the zoom like the stock app (D-105); selfie camera the same (D-109) | ✅ 1–6× on the 17e, read from the device |
+| Walking guide (D-106) | ✅ |
+| Gallery of past takes (D-110) | ✅ (device check pending) |
+| Stage 6: buttons, Camera Control, tips, haptics, accessibility (D-111–D-114) | ✅ (17e has no Camera Control) |
+| Warnings above the zoom buttons (D-115); brief quality note above the dial (D-116) | ✅ |
+| No "select more photos" alert every launch (D-117) | ✅ |
+| Icon from the owner's design, symbol smaller (D-118) | ✅ |
+| First App Store build 1.0 (1) (D-119) | ✅ archive after this audit |
+| Onboarding: intro, language, permissions; automatic stabilization (D-120, D-121); the owner's three videos | ✅ |
+| Lock Screen launch (Q-43), smart assist (Q-44) | ⏳ owner's answer |
+| Mongolian texts (D-048) | ⏳ owner's pass: 4 of 127 app texts, 0 of 3 permission texts; needed before review, not for the archive |
+
+### Checks
+
+| Check | Result |
+|---|---|
+| Compiler warnings, Debug and Release | ✅ zero |
+| Static analyzer | ✅ no issues |
+| Thread Sanitizer (unit tests) | ✅ 85/85, no data races |
+| Secrets and personal data: tree, whole git history, media metadata | ✅ none (C2PA "AI-generated" label only, in the design picture, not shipped) |
+| Privacy manifest vs. APIs; Info.plist; encryption; debug code absent from Release | ✅ (Photos `creationDate` is not a required-reason API) |
+| Network code | ✅ none |
+| Dead code / leftovers from changed decisions / dangling decision numbers | ✅ only system-called names and the kept `DistanceFormatting` (A-06) |
+| Loops, locks, continuations, main-actor assumptions, switches (manual) | ✅ no loops; one lock never held while calling out; both continuations resume once; every `assumeIsolated` runs on a queue Apple documents as main (rotation coordinator: "delivers key-value updates on the main queue") or that the app sets to main; `default` branches are safe fallbacks |
+| Security review (everything since 9c42073) | ✅ no findings |
+| Code review over the whole app | 5 findings (below) |
+
+### Findings
+
+| ID | Finding | Outcome |
+|---|---|---|
+| I-01 | First-launch UI tests depended on the Simulator never having answered a permission prompt | Fixed: the tests reset camera, microphone and Photos permissions before launching |
+| I-02 | Automatic stabilization records with "a reduced field of view" (Apple's header) while the preview is not stabilized, so a take may be framed slightly tighter than the preview | **Open device check (Q-45).** Apple does not document whether its preview stabilization matches that crop, so no guess was coded (R1) |
+| I-03 | The intro video could pause the person's music: under iOS's default audio setting even a silent video can take over audio | Fixed: the intro mixes with other audio and restores the default when it ends; the camera sets its own audio later |
+| I-04 | New onboarding texts have no Mongolian | Not changed: owner's translation pass (D-048) |
+| I-05 | GIF decoding on the main thread could stutter | Fixed by removing GIF support: all three pictures are MP4, so the GIF code was unused; future GIFs are converted to MP4 |
+| I-07 | Docs: question numbers Q-39, Q-40 and Q-41 had been **reused** since Session 16 (they already belonged to Session 13's answered questions) | Fixed: the newer ones renumbered to Q-42 (selfie zoom cap), Q-43 (Lock Screen launch), Q-44 (smart assist); the new stabilization question is Q-45. *Avoid:* take the next number from the highest existing ID, not from the last one in view |
+| I-06 | Readability: `CameraScreen.swift` had grown to 803 lines | Six helper types moved to `CameraScreenParts.swift` (no logic changed); `CameraModel` (646) and `CaptureService` (521) are long but each holds one job, left as they are |
+
+**Second pass (code review of the files changed by the fixes):** seven more items,
+all checked against the code.
+
+| ID | Finding | Outcome |
+|---|---|---|
+| J-01 | Switching the audio back to iOS's default when the intro ended could pause the person's music at that moment | Fixed: the intro does not switch back; the camera applies its own audio setting when it starts |
+| J-02 | If an intro video failed to load, its slot stayed blank | Fixed: the built-in stand-in animation shows instead |
+| J-03 | The video-only copy was cut by the file's length, not the picture's own | Fixed: the video track's own time range |
+| J-04 | The audit test could audit an intro page mid-swipe | Fixed: waits until that page's title is fully on screen |
+| J-05 | The intro test did not prove the page changed (paging keeps neighbours loaded) | Fixed: checks each title is fully on screen |
+| J-06 | Mongolian for the intro texts | Not changed: owner's pass (D-048) |
+| J-07 | The language screen could flash dark during the cross-fade from the dark intro | Fixed: the language screen is dark too; all of onboarding has one look |
+
+**Third pass (review of the second-pass fixes):** nine items.
+
+| ID | Finding | Outcome |
+|---|---|---|
+| K-01 | Skip's tap area was only the word (~22 pt tall), under Apple's 44 pt | Fixed: at least 44 × 44 |
+| K-02 | A video that loads but cannot be decoded left a blank slot | Fixed: the looper's failure shows the stand-in |
+| K-03 | A page's player would not rebuild if its picture name changed | Fixed: the view is rebuilt per picture |
+| K-04 | After a first-launch intro with the microphone refused, audio stayed in "mix" mode for that run | Fixed: the camera screen restores iOS's default once the intro is gone (session released first, so other audio is not paused) |
+| K-05 | Turning on Reduce Motion mid-video froze a random frame | Fixed: shows the first frame |
+| K-06 | Stand-in animations kept running on pages not shown | Fixed: only the page on screen animates |
+| K-07 | The language screen's contrast exception was measured in light mode; the screen is dark now | Fixed: that screen is now audited without exceptions |
+| K-08 | Mongolian for the intro texts | Not changed: owner's pass (D-048) |
+| K-09 | The audit might measure contrast over a video frame | Accepted: the videos never sit behind text or controls |
+
+**Verdict: green.** After three review passes (I, J, K): zero warnings in Debug
+and Release; static analyzer clean; Thread Sanitizer 85/85 with no races;
+security review with no findings; 91/91 tests (unit + UI), with the accessibility
+audits passing (camera, intro and permissions screens and now the dark language
+screen with no exceptions; Settings with its two documented exceptions).
+Open, not blocking the archive: Q-45 (stabilization framing, device check),
+Mongolian texts (owner's pass, before review), Q-43/Q-44 (owner's decisions).
+Archived 1.0 (1) afterwards; the export check could not run because the Mac was
+offline (re-signing needs the network); the Organizer re-signs when uploading.
+
+
+
+---
+
+## Audit 5: 2026-12-03 (Session 22), first-launch onboarding
+
+`/code-review high` on the onboarding files (L-15). Ten findings: seven fixed, two
+answered, one about docs written at the same time.
+
+| ID | Severity | Finding | Outcome |
+|---|---|---|---|
+| H-01 | — | New intro and permissions texts have no Mongolian | Not changed: by owner decision D-048 the owner translates all Mongolian at the end (Gemini); agents add English with translator comments only |
+| H-02 | Medium | Intro pages did not scroll: at the largest text sizes the text could be cut off behind the dots and the button; the Skip row had a fixed height | Fixed: each page scrolls; the Skip row grows |
+| H-03 | Medium | In light mode the status bar (clock, battery) was dark on the black intro and permissions screens | Fixed: those screens prefer the dark appearance, which also lightens the status bar |
+| H-04 | Medium | An intro video froze after the app came back to the front; all three pages' videos played at once | Fixed: resumes on returning; only the page on screen plays |
+| H-05 | Medium | A video with a sound track (Gemini videos usually have one) could stop the person's music, even muted | Fixed: only the video track is played (a video-only copy); the files will also be shipped without sound |
+| H-06 | Medium | GIFs whose frames say "0 s" would race about five times too fast | Fixed: delays of 0.01 s or less count as 0.1 s, as browsers do |
+| H-07 | Medium | A long GIF decoded every frame at full size for every page (hundreds of MB) | Fixed: frames decoded at most 720 px, only while that page is on screen, released after |
+| H-08 | Low | Camera model kept its own copies of the permission requests | Fixed: one helper, `PermissionRequests` |
+| H-09 | Low | The translator note on the shared "Continue" key described only the language screen | Fixed: one note for both uses |
+| H-10 | — | D-120/D-121 not yet in DECISIONS.md | Written in the same step (the review read the files first) |
+
+---
+
 ## Audit 4: 2026-12-03 (Session 18), Stage 6 code review
 
 `/code-review high` on the Stage 6 files (L-15). Six findings, all confirmed and

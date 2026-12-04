@@ -10,4 +10,15 @@ nonisolated enum ZoomCap {
     ) -> Double {
         backMaximum * backDisplayMultiplier / max(displayMultiplier, 0.001)
     }
+
+    /// One back lens used alone (D-133): its own recommended limit, never above the whole
+    /// camera's limit at the same shown zoom. Either may be missing.
+    static func lensAloneMaximum(own: Double?, cameraApp: Double?) -> Double? {
+        switch (own, cameraApp) {
+        case let (own?, cameraApp?): min(own, cameraApp)
+        case let (own?, nil): own
+        case let (nil, cameraApp?): cameraApp
+        case (nil, nil): nil
+        }
+    }
 }

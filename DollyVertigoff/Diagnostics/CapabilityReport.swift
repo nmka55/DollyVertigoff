@@ -2,9 +2,8 @@
 import AVFoundation
 import UIKit
 
-/// DEBUG only. Writes what the cameras on this device report to
-/// `Documents/camera-capabilities.json`, so device facts are read, not assumed (R1, D-015).
-/// Pull it with `xcrun devicectl device copy from` (DEVELOPMENT_LOG, Session 8).
+/// DEBUG only. Writes what this device's cameras report to `Documents/camera-capabilities.json`,
+/// so device facts are read, not assumed (R1, D-015).
 nonisolated enum CapabilityReport {
     static func write() {
         let types: [AVCaptureDevice.DeviceType] = [

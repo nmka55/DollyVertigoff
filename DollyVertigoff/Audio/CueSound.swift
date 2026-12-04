@@ -1,12 +1,9 @@
 import AVFAudio
 import Foundation
 
-/// Short beeps for the countdown, and for pacing during a take when the Settings switch is
-/// on (D-038). The tone is generated in code, so no sound files are bundled.
-///
-/// An actor, so playback runs off the main thread: `play()` "starts the audio hardware
-/// synchronously" (AVAudioPlayer.h), which iOS warns about on the main thread. Players are
-/// created at the first cue, not at launch (DEVELOPMENT_LOG, Session 9).
+/// Beeps for the countdown, and during a take when the Settings switch is on (D-038), from a
+/// tone generated in code. An actor, because `play()` starts the audio hardware synchronously
+/// (AVAudioPlayer.h), which must not block the main thread.
 actor CueSound {
     private var tick: AVAudioPlayer?
     private var go: AVAudioPlayer?
@@ -22,9 +19,7 @@ actor CueSound {
     }
 
     private func play(_ player: AVAudioPlayer?) {
-        // While the camera records sound, the capture session puts the audio session in
-        // play-and-record, which plays through the earpiece by default; send cues to the
-        // speaker instead (AVAudioSession `overrideOutputAudioPort`). Checked on device in Stage 3.
+        // With the microphone on, audio plays through the earpiece by default; use the speaker.
         let session = AVAudioSession.sharedInstance()
         if session.category == .playAndRecord {
             try? session.overrideOutputAudioPort(.speaker)
