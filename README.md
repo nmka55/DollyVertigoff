@@ -92,7 +92,7 @@ Read the [privacy policy](https://nmka55.github.io/DollyVertigoff/privacy.html).
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Dolly zoom, iOS camera APIs, Apple's guidelines |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | Every source used |
 | [`assets/README.md`](assets/README.md) | Art, videos and App Store screenshots |
-| [`tools/`](tools) | Swift tools that made the App Store images and the how-to videos |
+| [`tools/README.md`](tools/README.md) | Mac tools that made the App Store images and the how-to videos |
 
 ## License
 

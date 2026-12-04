@@ -46,6 +46,8 @@ project, should misc folders get prefixes; "dont touch the crucial xcode project
   keep old paths (D-164 maps them).
 - **Checks:** the four tools compile from `tools/`; the app builds; every link in both
   READMEs resolves.
+- **Owner: "add readme md to that folder and explain what they does".** `tools/README.md`:
+  what each tool makes, whether it is used, how to build and run it, what input it needs.
 
 ---
 

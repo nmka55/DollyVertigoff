@@ -249,6 +249,7 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] Answer: good practice, code vs media, prefixes, Config
 - [x] `Design/` → `assets/`, `Marketing/` → `tools/` (D-164), references updated
 - [x] Tools compile, app builds, links resolve
+- [x] `tools/README.md` explains each tool
 - [ ] Push when the owner says so
 
 ## Now: Session 46, README and push (2026-12-05)
