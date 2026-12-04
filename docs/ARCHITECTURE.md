@@ -62,7 +62,8 @@ DollyVertigoff/                         repo root
 │   │   │                                (moved out of CameraScreen.swift for readability, I-06) ✅
 │   │   ├── Camera/CameraModel.swift     UI state, take flow (one take at a time, A-02), zoom markers, focus, guides,
 │   │   │                                lens choice (D-129, D-133), sun drag ±2 stops (D-150), haptics re-allowed on
-│   │   │                                camera/audio events (D-153) ✅
+│   │   │                                camera/audio events (D-153); `isTakeInProgress`: from the record tap the shot is
+│   │   │                                locked and preview touches ignored (D-163) ✅
 │   │   ├── Camera/CameraLayout.swift    pure geometry measured from the iOS 27 Camera screenshot: video, band, shutter,
 │   │   │                                zoom row, dial, side columns; tested on 38 iPhone/iPad screens (D-102) ✅
 │   │   ├── Camera/CameraStyle.swift     card look measured from the Camera app (D-147, D-148, D-149): CameraStyle tokens and
@@ -92,7 +93,8 @@ DollyVertigoff/                         repo root
 │   ├── Capture/                         AVFoundation layer
 │   │   ├── CaptureService.swift         actor on its own serial queue; session, input, zoom, torch [S-11]; record(plan:) with
 │   │   │                                the take timeline (D-127, D-136); haptics allowed with the microphone after every
-│   │   │                                setup commit and after each take, never during one (D-151, D-153) ✅
+│   │   │                                setup commit and after each take, never during one (D-151, D-153); keeps the old
+│   │   │                                camera if a new one cannot connect; manual shutter fitted to the format (AB-02, AB-05) ✅
 │   │   ├── CameraControls.swift         Camera Control: system zoom slider (the app's own zoom slider in shown zoom while one
 │   │   │                                lens is chosen, D-133), Start/End picker, duration slider,
 │   │   │                                controls delegate (full-screen overlay) (D-111) ✅
@@ -207,8 +209,10 @@ iOS 26 runs on, portrait and (iPad) landscape, with and without a status bar.
    a lens can be chosen in the top bar; the zoom range then follows that lens
    (D-129, D-133). Lens Switching: Auto, or One Lens (the take stays on the
    lens that covers both zooms, locked before the countdown, D-129).
-2. Photos access is checked; the microphone is added at the first take
-   (D-025, D-062), and haptics are allowed again after it is set up (D-151).
+2. The controls that change the shot hide and stay hidden until the take is
+   saved (D-163). Photos access is checked; the microphone is added at the
+   first take (D-025, D-062), and haptics are allowed again after it is set up
+   (D-151).
 3. Countdown of 3, 5 or 10 s (D-131) with beeps and a haptic per second
    (D-038, D-112). With the Outline or Transparent guide (stabilization Off
    only, D-145), the first frame is taken half a second before the countdown

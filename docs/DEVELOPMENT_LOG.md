@@ -30,6 +30,28 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-05 — Session 46: README, docs check, push; the public-repo question
+
+**Owner:** "push it. make sure all docs and logs updated and reflected. also make the readme
+pretty, include some graphics i added to the repo … easily digestable, used everyday simple
+english … hyperlink to sources … about dolly zoom techniques … hyperlinks to internal docs."
+Question: is it okay to keep all these files in a public repository; could someone take
+them, or sue over AI art that looks like their work?
+
+- **README** rewritten: Pip and Toffee at the top, four App Store screenshots (not the two
+  with the Pooh plush), what a dolly zoom is with five links [S-56], how to film one, what
+  you can control, requirements, privacy, and a table of every internal doc.
+- **Docs:** architecture (D-163 and Audit 12 changes), sources S-56 and S-57, open question
+  Q-49, plan, memory, to-do.
+- **Answer to the question** (not legal advice) [S-57]: a public repository can be copied
+  by anyone; the code's license allows non-commercial use, and nothing says the art is left
+  out; AI-only art is likely not copyrightable in the US, so it is hard to protect either
+  way; style is not protected, a close copy of a specific work or character is; the Pooh
+  plush in screenshots 1–2 is the clearest risk. Options asked as Q-49.
+- **Pushed** to `main`.
+
+---
+
 ## 2026-12-04 — Session 45: How to Film, Pip and Toffee, swipe-down gallery, design files
 
 **Owner:** the preview, header and search image looked "mushy 360p" (1080p material): only

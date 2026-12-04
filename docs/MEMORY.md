@@ -174,6 +174,8 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   fitted to the format, marker race, old camera kept on a failed connect, failed takes deleted.
   **Build 1.0 (4)** in the Organizer for TestFlight; privacy page republished (no language
   setting, effective December 5, 2026).
+- **Session 46:** README rewritten (graphics, plain English, links); pushed. Open: Q-49, what
+  stays public (AI art is hard to protect; the Pooh plush screenshots are the real risk).
 - **Waiting on the owner:** Q-43, Q-44; one
   take on the device to check layout, dial, guide, outline widths, gallery,
   buttons, tips, haptics.

@@ -244,6 +244,13 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] Docs (D-147, D-148, L-29)
 - [x] Tests 107/107 (unit + UI), clean Release build, installed on the 17e
 
+## Now: Session 46, README and push (2026-12-05)
+
+- [x] README: graphics, plain English, dolly zoom links, internal doc links
+- [x] Docs checked and updated (architecture, sources, open questions, plan, memory, log)
+- [x] Push to `main`
+- [ ] Owner: Q-49, what stays in the public repository
+
 ## Now: Session 45b, Audit 12 (2026-12-05)
 
 Owner: "Then do another code analysis checking all the things i told from previous sessions".
