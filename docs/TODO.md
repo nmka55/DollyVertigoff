@@ -244,6 +244,13 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] Docs (D-147, D-148, L-29)
 - [x] Tests 107/107 (unit + UI), clean Release build, installed on the 17e
 
+## Now: Session 47, folder layout (2026-12-05)
+
+- [x] Answer: good practice, code vs media, prefixes, Config
+- [x] `Design/` → `assets/`, `Marketing/` → `tools/` (D-164), references updated
+- [x] Tools compile, app builds, links resolve
+- [ ] Push when the owner says so
+
 ## Now: Session 46, README and push (2026-12-05)
 
 - [x] README: graphics, plain English, dolly zoom links, internal doc links

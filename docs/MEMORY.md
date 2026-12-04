@@ -163,11 +163,11 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
 - **L-31:** a comment pass can be proved safe: strip comments and whitespace from every file
   before and after and compare; any difference is a code change.
 - **Session 44:** App Store screenshots (3 sizes × 8) and an iPhone app preview made by
-  `Marketing/*.swift` into `Marketing/Output/` (not in git), D-158; the owner kept the Pooh
+  `tools/*.swift` into `build/app-store/` (not in git), D-158, D-164; the owner kept the Pooh
   plush and iPhone takes despite the trademark risk.
 - **Session 45:** "?" left of the shutter opens How to Film (four Pip and Toffee videos,
   `HowToStep` shared with the intro, D-160); swipe down closes the gallery (zoom transition,
-  D-161); `Design/` keeps the art, original videos, old intro videos and App Store
+  D-161); `assets/` keeps the art, original videos, old intro videos and App Store
   screenshots (D-162). Only the screenshots get uploaded.
 - **Audit 12 (Session 45):** clean checks; six older bugs fixed (AB-01 to AB-06): controls
   hidden while a take is prepared, no preview touches during a take (D-163), manual shutter

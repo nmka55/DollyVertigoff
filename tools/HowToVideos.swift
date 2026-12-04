@@ -1,6 +1,6 @@
 // Prepares the how-to videos for the app bundle (D-160).
 //
-//   swiftc -O -swift-version 5 Marketing/HowToVideos.swift -o build/howto-videos
+//   swiftc -O -swift-version 5 tools/HowToVideos.swift -o build/howto-videos
 //   build/howto-videos <in.mp4> <out.mp4> [<in.mp4> <out.mp4> …]
 //
 // Square 1024 × 1024, 24 fps, H.264 High at about 3 Mbps (soft painted art needs no more),

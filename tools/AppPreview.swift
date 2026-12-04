@@ -1,7 +1,7 @@
 // App Store app preview for Dolly Vertigoff (D-158).
 //
-//   swiftc -O -swift-version 5 Marketing/AppPreview.swift -o build/app-preview
-//   build/app-preview <screen recording.MP4> Marketing/Output/AppPreview-886x1920.mp4
+//   swiftc -O -swift-version 5 tools/AppPreview.swift -o build/app-preview
+//   build/app-preview <screen recording.MP4> build/app-store/AppPreview-886x1920.mp4
 //
 // Cuts in-app moments from a screen recording made on the iPhone (Apple: previews show only
 // footage of the app, captured on the device), scales them to 886 × 1920, adds short text

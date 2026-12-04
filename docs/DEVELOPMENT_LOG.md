@@ -30,6 +30,25 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-05 — Session 47: folder layout
+
+**Owner:** is the folder structure good practice? Mixed capitals (`docs`, `site` vs.
+`Config`, `Design`, `Marketing`), code next to pictures, should code move into the iOS
+project, should misc folders get prefixes; "dont touch the crucial xcode project".
+
+- **Answer:** the Xcode folders follow Xcode's convention; support folders are usually
+  lowercase; the `Marketing/` Swift files are command-line tools, and the app folder is
+  synchronized, so moving them there would build them into the app; prefixes are not a
+  convention; `Config/` stays (the project reads its Info.plist there).
+- **Done (owner chose the recommended layout, D-164):** `Design/` → `assets/` (lowercase
+  inside), `Marketing/*.swift` → `tools/`, output to `build/app-store/`; README, assets
+  README, architecture, memory, the tools' usage notes and `.gitignore` updated; old logs
+  keep old paths (D-164 maps them).
+- **Checks:** the four tools compile from `tools/`; the app builds; every link in both
+  READMEs resolves.
+
+---
+
 ## 2026-12-05 — Session 46: README, docs check, push; the public-repo question
 
 **Owner:** "push it. make sure all docs and logs updated and reflected. also make the readme

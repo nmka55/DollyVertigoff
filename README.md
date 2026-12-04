@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Design/HowTo/Art/Pip-and-Toffee-character-sheet.jpg" alt="Pip and Toffee, the app's how-to mascots" width="720">
+  <img src="assets/how-to/art/pip-and-toffee-character-sheet.jpg" alt="Pip and Toffee, the app's how-to mascots" width="720">
 </p>
 
 # Dolly Vertigoff
@@ -10,10 +10,10 @@ Every feature is free. No ads, no account, no tracking.
 **Status:** build 1.0 (4) in TestFlight testing.
 
 <p align="center">
-  <img src="Design/AppStore/Screenshots/iPhone-6.9in-1320x2868/03-every-control.png" alt="Every control, from minute one" width="190">
-  <img src="Design/AppStore/Screenshots/iPhone-6.9in-1320x2868/05-stabilization.png" alt="Bring your own gimbal" width="190">
-  <img src="Design/AppStore/Screenshots/iPhone-6.9in-1320x2868/06-manual.png" alt="Manual when you want it" width="190">
-  <img src="Design/AppStore/Screenshots/iPhone-6.9in-1320x2868/07-guides.png" alt="Frame it right" width="190">
+  <img src="assets/app-store/screenshots/iphone-6.9in-1320x2868/03-every-control.png" alt="Every control, from minute one" width="190">
+  <img src="assets/app-store/screenshots/iphone-6.9in-1320x2868/05-stabilization.png" alt="Bring your own gimbal" width="190">
+  <img src="assets/app-store/screenshots/iphone-6.9in-1320x2868/06-manual.png" alt="Manual when you want it" width="190">
+  <img src="assets/app-store/screenshots/iphone-6.9in-1320x2868/07-guides.png" alt="Frame it right" width="190">
 </p>
 
 ## What is a dolly zoom?
@@ -36,7 +36,7 @@ Learn more:
 ## How to film one
 
 <p align="center">
-  <img src="Design/HowTo/Art/World-path.jpg" alt="Pip and Toffee's world" width="360">
+  <img src="assets/how-to/art/world-path.jpg" alt="Pip and Toffee's world" width="360">
 </p>
 
 1. **Set Start and End.** Tap Start and zoom to where the take begins. Tap End and zoom to
@@ -91,7 +91,8 @@ Read the [privacy policy](https://nmka55.github.io/DollyVertigoff/privacy.html).
 | [`docs/DEVELOPMENT_RULES.md`](docs/DEVELOPMENT_RULES.md) | The working rules |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Dolly zoom, iOS camera APIs, Apple's guidelines |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | Every source used |
-| [`Design/README.md`](Design/README.md) | Art, videos and App Store screenshots |
+| [`assets/README.md`](assets/README.md) | Art, videos and App Store screenshots |
+| [`tools/`](tools) | Swift tools that made the App Store images and the how-to videos |
 
 ## License
 

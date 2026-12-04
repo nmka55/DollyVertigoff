@@ -1,7 +1,7 @@
 // App Store creative assets (iOS 27 and later) for Dolly Vertigoff (D-159).
 //
-//   swiftc -O -swift-version 5 Marketing/StoreAssets.swift -o build/store-assets
-//   build/store-assets <folder with the takes> <screen recording.MP4> Marketing/Output
+//   swiftc -O -swift-version 5 tools/StoreAssets.swift -o build/store-assets
+//   build/store-assets <folder with the takes> <screen recording.MP4> build/app-store
 //
 // Product page header: 3840 × 1646 PNG, key artwork inside the centred 1646 × 661 safe area.
 // Search results: 3840 × 2560 PNG, key content inside the centred 2168 × 1030 safe area.

@@ -32,10 +32,10 @@ DollyVertigoff/                         repo root
 ├── CLAUDE.md, AGENTS.md, README.md      agent entry points ✅
 ├── docs/                                project memory ✅ (not in the app target)
 ├── DollyVertigoff.xcodeproj/            ✅ (shared scheme in xcshareddata)
-├── Design/                              not in the app (README): icon source (D-118), how-to art and full-quality
-│                                        videos (D-160), first intro videos, App Store screenshots and their sources (D-162)
-├── Marketing/                           Swift tools for App Store material: Screenshots, AppPreview, StoreAssets,
-│                                        HowToVideos (re-encodes the how-to videos); Output/ is git-ignored (D-158)
+├── assets/                              not in the app (README): app-icon/ (D-118), how-to/ art and full-quality
+│                                        videos (D-160), intro-2026-12-03/, app-store/ screenshots and sources (D-162, D-164)
+├── tools/                               Swift command-line tools for App Store material (Screenshots, AppPreview,
+│                                        StoreAssets) and the how-to videos (HowToVideos); output to build/ (D-158, D-164)
 ├── Config/DollyVertigoff-Info.plist     Info.plist keys the INFOPLIST_KEY_ settings cannot set; merged into the
 │                                        generated plist via INFOPLIST_FILE (app target). Kept outside the
 │                                        synchronized app folder so it is not copied as a resource (D-117) ✅

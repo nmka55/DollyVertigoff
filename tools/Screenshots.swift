@@ -1,7 +1,7 @@
 // App Store screenshots for Dolly Vertigoff (D-158).
 //
-//   swiftc -O Marketing/Screenshots.swift -o build/screenshots
-//   build/screenshots <folder with the app screenshots and takes> Marketing/Output
+//   swiftc -O tools/Screenshots.swift -o build/screenshots
+//   build/screenshots <folder with the app screenshots and takes> build/app-store
 //
 // Each screenshot is a black page with a headline (one word in the app's yellow), a short
 // line under it, and real parts of the app: cards cropped from 1170 × 2532 screenshots of the
@@ -53,9 +53,9 @@ struct Canvas {
 }
 
 let canvases = [
-    Canvas(name: "iPhone-6.9in-1320x2868", width: 1320, height: 2868),
-    Canvas(name: "iPhone-6.3in-1206x2622", width: 1206, height: 2622),
-    Canvas(name: "iPad-13in-2064x2752", width: 2064, height: 2752),
+    Canvas(name: "iphone-6.9in-1320x2868", width: 1320, height: 2868),
+    Canvas(name: "iphone-6.3in-1206x2622", width: 1206, height: 2622),
+    Canvas(name: "ipad-13in-2064x2752", width: 2064, height: 2752),
 ]
 
 // MARK: Pieces
