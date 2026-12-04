@@ -30,6 +30,64 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-04 — Session 45: How to Film, Pip and Toffee, swipe-down gallery, design files
+
+**Owner:** the preview, header and search image looked "mushy 360p" (1080p material): only
+the screenshots will be uploaded. Then: a "?" button left of the shutter opening a page of
+short how-to videos, with a mascot in a warm painted world, "not copyrighted"; asked for
+ChatGPT prompts for four videos; "yes" to replacing the intro videos; delivered the
+character sheet, three world paintings and four videos. Then: "add these art and
+screenshots … to the repo … update the memory and logs and push to github. Keep the old
+landing page videos. Then do another code analysis". Then: "add swipe down to return to
+camera" in the past-takes viewer.
+
+- **Prompts:** a character-sheet prompt first, then a shared style block and one scene per
+  video; the style described, not named after studios (refusals and look-alike risk).
+- **How to Film (D-160):** `HowToStep` defines the four steps once; the intro shows the
+  first three. The videos were already 1024², 6 s, 24 fps; re-encoded from about 12 to
+  3 Mbps (`Marketing/HowToVideos.swift`).
+- **Bug found by the new audit test:** a swipe that started on the video did not turn the
+  page (the intro had the same problem; its test taps Next). The video now ignores touches.
+  Separately, right after Apple's accessibility audit the first drag is sometimes ignored
+  (never without an audit); the test tries the drag once more.
+- **Gallery (D-161):** Apple's zoom transition from the thumbnail; swipe down closes it.
+- **Design files (D-162):** `Design/` with a README; the four images were recovered from
+  the conversation (pasted, not on disk) at 1254² and 1774 × 887.
+
+---
+
+## 2026-12-04 — Session 44: App Store screenshots and app preview
+
+**Owner:** App Store screenshots must be Dynamic Island sizes and the app only works on the
+17e (notch): "crop the controls and create simple, minimal, apple official promo like
+screenshot … highlighting that app have all the adjustment options … not paywall guarded …
+BYO-gimball", plus two best takes "add label things like - create vertigo effect videos".
+
+- **Facts checked [S-54]:** Apple asks for pixel sizes, not a phone; iPad screenshots are
+  required because the app runs on iPad; previews must be screen captures of the app,
+  15–30 s. Asked how to make the preview: the owner supplied a 3 min 23 s screen recording.
+- **Risks raised (R1):** price words flagged by reviewers (avoided in the copy); the takes
+  show a Winnie the Pooh plush and an iPhone Home Screen with app icons. Owner: "Use
+  everything as is" (D-158).
+- **Made:** `Marketing/Screenshots.swift` (cards found by colour and cut to their rounded
+  shape; app-screen windows; staggered start/end frames) and `Marketing/AppPreview.swift`
+  (in-app moments only; no Control Center, TestFlight, Home Screen, Photos, other apps or
+  the notification banner at 86–102 s). Fixes on the way: the card finder started inside
+  the rounded bottom corner; iPad cards were enlarged 1.9× (capped at 1.2×); the preview
+  kept the recording's 56 fps (frame timing now from the composition); a notify on the
+  blocked main queue hung the tool; the Format clip was slowed to 70% to be readable.
+- **Output (not in git):** `Marketing/Output/` with three folders of eight PNGs and
+  `AppPreview-iPhone-886x1920.mp4` (25.4 s, 30 fps, 33.7 MB). No iPad preview (optional).
+- **Then (owner: "can you generate header and search results image too"):** Apple's new
+  creative assets [S-55]: `Header-3840x1646.png` (filmstrip of the take) and
+  `SearchResult-3840x2560.png` (headline and two app windows), plus check copies with the
+  safe area outlined (D-159), by `Marketing/StoreAssets.swift`. Fixes on the way: the text
+  column was too narrow for the headline (windows now overlap); the windows showed the whole
+  screen with its top band and camera dot (now the 9:16 picture area only); the plush sat
+  below the header's safe area (cropped to centre it).
+
+---
+
 ## 2026-12-04 — Session 43: Audit 11, README and docs, then the push
 
 **Owner:** "push the code to github update the readme and all the docs", then "do the code

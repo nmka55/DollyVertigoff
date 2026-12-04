@@ -15,3 +15,6 @@ DerivedData/
 
 # macOS
 .DS_Store
+
+# App Store screenshots and previews (made by Marketing/*.swift)
+Marketing/Output/

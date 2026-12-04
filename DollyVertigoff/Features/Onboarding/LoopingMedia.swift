@@ -2,8 +2,8 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
-/// A looping video for an intro page (D-120), from the app bundle ("intro-1"). Only the page
-/// on screen plays; with Reduce Motion the first frame stays still; without a file,
+/// A looping video for a how-to page (D-120, D-160), from the app bundle ("howto-1"). Only
+/// the page on screen plays; with Reduce Motion the first frame stays still; without a file,
 /// `fallback` shows. Use MP4, not GIF (I-05).
 struct LoopingMedia<Fallback: View>: View {
     let name: String
@@ -19,6 +19,8 @@ struct LoopingMedia<Fallback: View>: View {
                 LoopingVideo(url: url, isPlaying: isActive && !reduceMotion, showsFirstFrameWhenStopped: reduceMotion) {
                     videoFailed = true
                 }
+                // Touches pass through, so a swipe that starts on the video turns the page (D-160).
+                .allowsHitTesting(false)
             } else {
                 fallback()
             }
@@ -42,6 +44,7 @@ private struct LoopingVideo: UIViewRepresentable {
 
     func makeUIView(context: Context) -> PlayerView {
         let view = PlayerView()
+        view.isUserInteractionEnabled = false  // decoration only; swipes go to the pages
         view.load(url, failed: failed)
         return view
     }

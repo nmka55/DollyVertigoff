@@ -162,6 +162,13 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   compiler checks only (owner). Pushed to `main`.
 - **L-31:** a comment pass can be proved safe: strip comments and whitespace from every file
   before and after and compare; any difference is a code change.
+- **Session 44:** App Store screenshots (3 sizes × 8) and an iPhone app preview made by
+  `Marketing/*.swift` into `Marketing/Output/` (not in git), D-158; the owner kept the Pooh
+  plush and iPhone takes despite the trademark risk.
+- **Session 45:** "?" left of the shutter opens How to Film (four Pip and Toffee videos,
+  `HowToStep` shared with the intro, D-160); swipe down closes the gallery (zoom transition,
+  D-161); `Design/` keeps the art, original videos, old intro videos and App Store
+  screenshots (D-162). Only the screenshots get uploaded.
 - **Waiting on the owner:** Q-43, Q-44; one
   take on the device to check layout, dial, guide, outline widths, gallery,
   buttons, tips, haptics.

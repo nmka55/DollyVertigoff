@@ -18,7 +18,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.launchArguments += ["-introCompleted", "NO", "-permissionsStepCompleted", "NO"]
         app.launch()
 
-        let titles = ["The Vertigo Effect", "A Dolly Zoom, Automatically", "Walk While It Zooms"]
+        let titles = ["The Vertigo Effect", "Set Start and End", "Walk While It Zooms"]
         for page in 1...3 {
             // The page's own title fully on screen, so the audit never runs mid-swipe (J-04).
             XCTAssertTrue(waitUntilOnScreen(app.staticTexts[titles[page - 1]], in: app), "intro page \(page) not shown")
@@ -55,6 +55,33 @@ final class AccessibilityAuditUITests: XCTestCase {
         app.swipeUp()
         print("AUDIT | --- after scrolling Settings ---")
         try audit(app)
+    }
+
+    /// "How to Film" (D-160): the four pages, the app's own design (no exceptions). Opened with a
+    /// DEBUG launch flag, since the "?" button needs a live camera, which the Simulator lacks.
+    func testHowToFilmPassesTheAudit() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-introCompleted", "YES", "-permissionsStepCompleted", "YES", "-debugShowHowTo", "YES"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["How to Film"].waitForExistence(timeout: 10))
+        isAuditingSystemForm = false
+        let titles = ["The Vertigo Effect", "Set Start and End", "Walk While It Zooms", "Watch It Back"]
+        for (index, title) in titles.enumerated() {
+            if index > 0 {
+                // A drag that starts on the video must turn the page (D-160). The first gesture
+                // after an audit is sometimes ignored (an audit side effect, never seen without
+                // one), so the drag is tried once more.
+                let dragOnVideo = {
+                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.45))
+                        .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.45)))
+                }
+                dragOnVideo()
+                if !waitUntilOnScreen(app.staticTexts[title], in: app, timeout: 3) { dragOnVideo() }
+            }
+            XCTAssertTrue(waitUntilOnScreen(app.staticTexts[title], in: app), "how-to page \(index + 1) not shown")
+            print("AUDIT | --- how to film, page \(index + 1) ---")
+            try audit(app)
+        }
     }
 
     /// Waits until the element exists and lies fully inside the window (a paging view keeps

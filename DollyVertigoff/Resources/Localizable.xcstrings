@@ -21,9 +21,6 @@
       "comment": "Resolution name in the Format card and the top-bar readout: 1280 × 720 video. Usually kept as is.",
       "extractionState": "manual"
     },
-    "A Dolly Zoom, Automatically": {
-      "comment": "Intro page 2 title: what the app does for you."
-    },
     "AE/AF Lock": {
       "comment": "Badge shown while focus and exposure are locked by pressing and holding on the image."
     },
@@ -126,6 +123,9 @@
     "Every take is saved to Photos. Allow Photos access in Settings to record.": {
       "comment": "Alert message explaining why Photos access is needed before recording (D-056)."
     },
+    "Every take is saved to Photos. Tap the thumbnail at the bottom left to watch your past takes.": {
+      "comment": "How-to page 4 text: takes are saved to the Photos app and shown in the app's gallery."
+    },
     "Exposure": {
       "comment": "Controls panel tile: exposure mode, ISO and shutter."
     },
@@ -157,11 +157,11 @@
       "comment": "Resolution name in the Format card and the top-bar readout: 1920 × 1080 video, as in Apple's Camera app. Usually kept as is.",
       "extractionState": "manual"
     },
+    "How to Film": {
+      "comment": "Title of the page with the how-to videos, and label of the ? button that opens it."
+    },
     "ISO": {
       "comment": "Exposure slider row label: sensor sensitivity (ISO), as on cameras."
-    },
-    "Keep your subject in the middle. Walk toward it or away from it at an even pace until the bars on the sides run out.": {
-      "comment": "Intro page 3 text: how to move while recording."
     },
     "Lens": {
       "comment": "Top bar button and card title: which back lens the camera uses."
@@ -262,14 +262,14 @@
     "Saves every take and shows your past takes. Needed to record.": {
       "comment": "Permissions page: why the app needs Photos access."
     },
+    "Set Start and End": {
+      "comment": "How-to page 2 title: choosing the zoom at the start and at the end of a take."
+    },
     "Set Where the Zoom Starts and Ends": {
       "comment": "First-use tip title next to the Start/End switch."
     },
     "Set different Start and End zoom for the effect.": {
       "comment": "Guide above the shutter when Start and End zoom are equal, so the take has no dolly zoom effect."
-    },
-    "Set where the zoom starts and ends. Dolly Vertigoff zooms smoothly over the take and saves every video to Photos.": {
-      "comment": "Intro page 2 text: the app zooms automatically and saves the result to Photos."
     },
     "Settings": {
       "comment": "Title of the Settings screen, and the label of the button that opens it."
@@ -316,6 +316,12 @@
     "Takes you record appear here and in the Photos app.": {
       "comment": "Gallery explanation when there are no past takes."
     },
+    "Tap Start, then zoom to where the take begins. Tap End and zoom to where it finishes. The app zooms smoothly between them.": {
+      "comment": "How-to page 2 text: Start and End are the two buttons at the bottom of the camera screen."
+    },
+    "Tap record. After the countdown, keep your subject in the middle and walk toward it or away from it at an even pace until the bars on the sides run out.": {
+      "comment": "How-to page 3 text: how to move while recording; the bars drain on both sides of the screen."
+    },
     "Tap the six dots or swipe up for format, focus, exposure and more.": {
       "comment": "First-use tip next to the six-dots button: it opens the pro controls panel."
     },
@@ -323,7 +329,7 @@
       "comment": "Manual white balance slider row, in kelvin."
     },
     "The Vertigo Effect": {
-      "comment": "Intro page 1 title: the dolly zoom, also called the vertigo effect."
+      "comment": "How-to page 1 title: the dolly zoom, also called the vertigo effect."
     },
     "The camera couldn't start. Close the app and open it again.": {
       "comment": "Explanation shown when the camera failed to start."
@@ -332,7 +338,7 @@
       "comment": "Shown while the camera is interrupted by iPad multitasking."
     },
     "The camera moves one way while the zoom goes the other. Your subject stays the same size while the world behind it stretches or shrinks.": {
-      "comment": "Intro page 1 text: what the dolly zoom (vertigo) effect is."
+      "comment": "How-to page 1 text: what the dolly zoom (vertigo) effect is."
     },
     "The camera paused because the device is too warm.": {
       "comment": "Shown while the camera is interrupted because of system pressure, such as heat."
@@ -365,7 +371,10 @@
       "comment": "Settings row label for the app's version number."
     },
     "Walk While It Zooms": {
-      "comment": "Intro page 3 title: how to film a dolly zoom with the app."
+      "comment": "How-to page 3 title: how to move while recording."
+    },
+    "Watch It Back": {
+      "comment": "How-to page 4 title: where the takes are saved and watched."
     },
     "White Balance": {
       "comment": "Controls panel tile: white balance mode and temperature."

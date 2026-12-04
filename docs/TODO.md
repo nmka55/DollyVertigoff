@@ -244,6 +244,27 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] Docs (D-147, D-148, L-29)
 - [x] Tests 107/107 (unit + UI), clean Release build, installed on the 17e
 
+## Now: Session 45, How to Film, gallery swipe, design files, Audit 12 (2026-12-04)
+
+- [x] ChatGPT prompts for the mascot and four videos
+- [x] "?" button and How to Film page; intro uses the same steps (D-160)
+- [x] The owner's four videos re-encoded into `Resources/HowTo/`
+- [x] Fix: swipes on the video turn the page (intro too)
+- [x] Swipe down closes the past-takes viewer (D-161)
+- [x] Design files in `Design/` with a README (D-162)
+- [x] Full tests 109/109, Release build, installed on the 17e
+- [x] Commit and push
+- [ ] Audit 12 (same checklist as Audits 1, 6, 11) and its fixes
+
+## Now: Session 44, App Store screenshots and preview (2026-12-04)
+
+- [x] Check Apple's screenshot and preview rules (S-54); raise the price-word and trademark risks
+- [x] Eight screenshots × iPhone 6.9", iPhone 6.3", iPad 13" (D-158)
+- [x] App preview, iPhone, 25.4 s, from the owner's screen recording
+- [x] Product page header (3840 × 1646) and search result image (3840 × 2560), D-159
+- [ ] Owner: upload the screenshots (only those, D-162) in App Store Connect
+- [ ] Owner: build 4 for TestFlight with the Audit 11 fixes? Republish the privacy page?
+
 ## Now: Session 43, Audit 11 before pushing (2026-12-04)
 
 Owner: "push the code to github update the readme and all the docs", then "do the code

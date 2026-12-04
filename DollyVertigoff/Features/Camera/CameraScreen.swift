@@ -20,8 +20,11 @@ struct CameraScreen: View {
     @State private var panelTile: ControlsPanel.Tile?
     @State private var gallery = TakeGallery()
     @State private var isShowingGallery = false
+    @State private var isShowingHowTo = false
     /// The takes as they were when the gallery opened; the list reloads when it closes (B-02).
     @State private var galleryAssets: [PHAsset] = []
+    /// The gallery zooms out of the last-take thumbnail and back into it (D-161).
+    @Namespace private var galleryZoom
     /// Counts taps on the Start/End pill, for its haptic and tip (G-04).
     @State private var markerTaps = 0
     /// The "zoom is digital" note shows for a few seconds after the zoom passes the upscale
@@ -61,11 +64,17 @@ struct CameraScreen: View {
         .sheet(isPresented: $isShowingSettings) {
             SettingsView()
         }
+        .sheet(isPresented: $isShowingHowTo) {
+            HowToFilmView()
+        }
         .sheet(item: $model.preview, onDismiss: removePreviewedFile) { item in
             TakePreviewView(url: item.url)
         }
         .fullScreenCover(isPresented: $isShowingGallery, onDismiss: reloadGallery) {
+            // Apple's zoom transition: grows from the thumbnail, and a swipe down shrinks it back
+            // into it, like Photos (owner, D-161).
             TakeGalleryView(assets: galleryAssets)
+                .navigationTransition(.zoom(sourceID: "lastTake", in: galleryZoom))
         }
         .alert(Text("Photos Access Needed", comment: "Alert title when recording is blocked because Photos access is off."), isPresented: $model.isShowingPhotosAccessNeeded) {
             Button {
@@ -112,7 +121,7 @@ struct CameraScreen: View {
             }
         }
         // Volume buttons and the Camera Control press work like the shutter (D-111).
-        .modifier(HardwareShutter(isEnabled: isLive && !isShowingSettings && !isShowingGallery && model.preview == nil
+        .modifier(HardwareShutter(isEnabled: isLive && !isShowingSettings && !isShowingGallery && !isShowingHowTo && model.preview == nil
                                   && model.phase != .saving && !model.isShowingPhotosAccessNeeded) {
             openCard = nil
             model.recordButtonTapped(settings: settings, takes: takes)
@@ -136,6 +145,10 @@ struct CameraScreen: View {
         .onChange(of: model.zoomFactor) { _, _ in zoomChanged() }
         .animation(.easeInOut(duration: 0.3), value: isShowingQualityNote)
         #if DEBUG
+        // For accessibility audits and screenshots: launch with `-debugShowHowTo YES`.
+        .task {
+            if UserDefaults.standard.bool(forKey: "debugShowHowTo") { isShowingHowTo = true }
+        }
         // For screenshot checks: launch with `-debugOpenCard countdown`.
         .task(id: isLive) {
             guard isLive, openCard == nil, let name = UserDefaults.standard.string(forKey: "debugOpenCard") else { return }
@@ -456,9 +469,22 @@ struct CameraScreen: View {
         }
     }
 
-    /// The shutter, with the six-dots button to its right.
+    /// The shutter, with "?" to its left and the six-dots button to its right.
     @ViewBuilder private func shutterRow(_ layout: CameraLayout) -> some View {
         let middle = layout.screen.width / 2
+        // "How to Film", mirroring the six-dots button; it steps aside while the dial is open (D-160).
+        if showsShotControls, !isZoomDialing {
+            RoundIconButton(
+                rotation: model.iconRotation,
+                label: Text("How to Film", comment: "Title of the page with the how-to videos, and label of the ? button that opens it.")
+            ) {
+                openCard = nil
+                isShowingHowTo = true
+            } icon: {
+                Image(systemName: "questionmark").font(.system(size: 19, weight: .semibold)).foregroundStyle(.white)
+            }
+            .position(x: layout.leftColumnX, y: layout.shutterCenterY)
+        }
         RecordButton(phase: model.phase) {
             openCard = nil
             model.recordButtonTapped(settings: settings, takes: takes)
@@ -494,6 +520,7 @@ struct CameraScreen: View {
                 galleryAssets = gallery.assets
                 isShowingGallery = true
             }
+            .matchedTransitionSource(id: "lastTake", in: galleryZoom)
             .position(x: layout.leftColumnX, y: layout.bandCenterY)
         }
         if showsShotControls, let camera = model.camera {

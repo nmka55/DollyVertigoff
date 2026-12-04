@@ -29,7 +29,7 @@ final class IntroFlowUITests: XCTestCase {
         let app = launchFresh()
         XCTAssertTrue(waitUntilOnScreen(app.staticTexts["The Vertigo Effect"], in: app))
         app.buttons["Next"].tap()
-        XCTAssertTrue(waitUntilOnScreen(app.staticTexts["A Dolly Zoom, Automatically"], in: app))
+        XCTAssertTrue(waitUntilOnScreen(app.staticTexts["Set Start and End"], in: app))
         app.buttons["Next"].tap()
         XCTAssertTrue(waitUntilOnScreen(app.staticTexts["Walk While It Zooms"], in: app))
         XCTAssertTrue(app.buttons["Get Started"].exists)

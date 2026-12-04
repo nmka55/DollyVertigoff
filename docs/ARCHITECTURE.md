@@ -32,7 +32,10 @@ DollyVertigoff/                         repo root
 ├── CLAUDE.md, AGENTS.md, README.md      agent entry points ✅
 ├── docs/                                project memory ✅ (not in the app target)
 ├── DollyVertigoff.xcodeproj/            ✅ (shared scheme in xcshareddata)
-├── Design/AppIcon-gemini-source.png     the owner's icon design as generated (not in the app); source of AppIcon.icon
+├── Design/                              not in the app (README): icon source (D-118), how-to art and full-quality
+│                                        videos (D-160), first intro videos, App Store screenshots and their sources (D-162)
+├── Marketing/                           Swift tools for App Store material: Screenshots, AppPreview, StoreAssets,
+│                                        HowToVideos (re-encodes the how-to videos); Output/ is git-ignored (D-158)
 ├── Config/DollyVertigoff-Info.plist     Info.plist keys the INFOPLIST_KEY_ settings cannot set; merged into the
 │                                        generated plist via INFOPLIST_FILE (app target). Kept outside the
 │                                        synchronized app folder so it is not copied as a resource (D-117) ✅
@@ -43,10 +46,12 @@ DollyVertigoff/                         repo root
 │   │   ├── DollyVertigoffApp.swift      @main ✅
 │   │   └── RootView.swift               first-launch steps: intro → permissions → camera (D-120, D-128) ✅
 │   ├── Features/
-│   │   ├── Onboarding/                  IntroView (3 pages + stand-in animations; mixes with other audio), PermissionsView
-│   │   │                                (one Continue, then system prompts), LoopingMedia (MP4/MOV loop, video track only,
-│   │   │                                still with Reduce Motion) (D-120, I-03, I-05) ✅
-│   │   ├── Camera/CameraScreen.swift    screen assembly: places every control from CameraLayout; status bar hidden;
+│   │   ├── Onboarding/                  HowToFilm (HowToStep: the four steps shared by the intro and the "?" page;
+│   │   │                                HowToFilmView, HowToPage, stand-ins) (D-160), IntroView (first three steps; mixes
+│   │   │                                with other audio), PermissionsView (one Continue, then system prompts), LoopingMedia
+│   │   │                                (MP4/MOV loop, video track only, ignores touches, still with Reduce Motion)
+│   │   │                                (D-120, I-03, I-05) ✅
+│   │   ├── Camera/CameraScreen.swift    screen assembly: places every control from CameraLayout ("?" left of the shutter, D-160); status bar hidden;
 │   │   │                                hardware shutter (D-111), haptics (CameraHaptics, D-112), tips, Reduce Motion;
 │   │   │                                bottom controls hidden while a card is open (D-102, D-104); walking guide (D-106);
 │   │   │                                RoundIconButton (47 pt), RecordButton (80 pt ring) ✅
@@ -79,7 +84,8 @@ DollyVertigoff/                         repo root
 │   │   │                                time the panel opens, so it starts at the tiles (D-152) ✅
 │   │   ├── Review/                      TakePreviewView: view-only looping player sheet (D-043, D-072) ✅
 │   │   ├── Gallery/TakeGalleryView.swift full-screen viewer: pages newest first, loops the page on screen only,
-│   │   │                                date + "2 of 12", view-only (D-044, D-053, D-055, D-110) ✅
+│   │   │                                date + "2 of 12", view-only; zooms from the thumbnail, swipe down closes it
+│   │   │                                (D-044, D-053, D-055, D-110, D-161) ✅
 │   │   └── Settings/                    open preview after capture (D-030/D-040), sound cues during recording (D-038),
 │   │                                    about, Privacy Policy link (D-126), GitHub link (D-099). The guide choice moved to
 │   │                                    the controls panel and the outline style is fixed (D-145) ✅
@@ -136,8 +142,8 @@ DollyVertigoff/                         repo root
 │   └── Resources/
 │       ├── Assets.xcassets              AccentColor ✅ (the app icon is AppIcon.icon, D-118)
 │       ├── Localizable.xcstrings        English only, a comment per string (D-128) ✅
-│       ├── Intro/                       intro-1/2/3.mp4: the three intro pictures (1024², 24 fps, 6 s loops, H.264,
-│       │                                no sound track; made with ChatGPT from the owner's prompts) (D-120) ✅
+│       ├── HowTo/                       howto-1…4.mp4: Pip and Toffee how-to videos (1024², 24 fps, 6 s loops, H.264
+│       │                                about 3 Mbps, no sound track; made with ChatGPT from the owner's prompts) (D-160) ✅
 │       ├── InfoPlist.xcstrings          purpose strings: camera, microphone, Photos ✅
 │       └── PrivacyInfo.xcprivacy        privacy manifest ✅
 ├── DollyVertigoffTests/                 Swift Testing unit tests (synchronized folder) ✅
