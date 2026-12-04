@@ -244,20 +244,28 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] Docs (D-147, D-148, L-29)
 - [x] Tests 107/107 (unit + UI), clean Release build, installed on the 17e
 
+## Now: Session 48, sealed for App Store review (2026-12-05)
+
+- [x] Metadata check of every image and video; the owner keeps everything (D-165)
+- [x] Build 4 matches the code (no app change since the archive)
+- [x] `docs/APP_STORE.md`: listing text and review notes for build 4
+- [x] Commit, push, tag `v1.0-build4`
+- [ ] Owner: upload build 4, fill in the listing from `docs/APP_STORE.md`, add the screenshots, submit for review
+
 ## Now: Session 47, folder layout (2026-12-05)
 
 - [x] Answer: good practice, code vs media, prefixes, Config
 - [x] `Design/` → `assets/`, `Marketing/` → `tools/` (D-164), references updated
 - [x] Tools compile, app builds, links resolve
 - [x] `tools/README.md` explains each tool
-- [ ] Push when the owner says so
+- [x] Pushed (Session 48)
 
 ## Now: Session 46, README and push (2026-12-05)
 
 - [x] README: graphics, plain English, dolly zoom links, internal doc links
 - [x] Docs checked and updated (architecture, sources, open questions, plan, memory, log)
 - [x] Push to `main`
-- [ ] Owner: Q-49, what stays in the public repository
+- [x] Q-49 answered: everything stays (D-165)
 
 ## Now: Session 45b, Audit 12 (2026-12-05)
 

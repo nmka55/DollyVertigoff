@@ -30,6 +30,27 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-05 — Session 48: metadata check, listing text, sealed for review
+
+**Owner:** "does the screenshots i supplied have any meta data … what device … where and
+when … i dont want any of that sensetive info to be uploaded to public repo". Then: "leave
+them as is and commit and push. Finalize and push everything. i want to seal everything
+before giving build 4 for official public release review to app store connect".
+
+- **Metadata, file by file** (PNG chunks, EXIF, XMP, MP4 atoms): no device, iOS version,
+  GPS, name or serial anywhere. App screenshots: capture date and time and "Screenshot";
+  videos: creation time (two also "vlc 3.0.24"); generated images: color space and size;
+  art: nothing. The pictures show the stadium area; they were public since December 4.
+  Options offered (strip dates, remove the app screenshots, rewrite history); the owner
+  kept everything (D-165, Q-49).
+- **Build 4 matches the code:** no app, project, config or test change since it was archived.
+- **Listing text** saved to `docs/APP_STORE.md` (it had only been in a chat reply): updated
+  for build 4 (no outline color settings, no Mongolian; How to Film, lens choice, guides,
+  stabilization for a gimbal, swipe-down gallery); character limits checked; new review notes.
+- **Sealed:** committed, pushed, tagged `v1.0-build4`.
+
+---
+
 ## 2026-12-05 — Session 47: folder layout
 
 **Owner:** is the folder structure good practice? Mixed capitals (`docs`, `site` vs.

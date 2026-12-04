@@ -176,6 +176,9 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   setting, effective December 5, 2026).
 - **Session 46:** README rewritten (graphics, plain English, links); pushed. Open: Q-49, what
   stays public (AI art is hard to protect; the Pooh plush screenshots are the real risk).
+- **Sessions 47–48:** folders `assets/` and `tools/` (D-164); everything stays public (D-165);
+  listing text in `docs/APP_STORE.md`; **sealed at tag `v1.0-build4`** for App Store review.
+  Next: the owner submits build 4; then answer App Review if it asks anything.
 - **Waiting on the owner:** Q-43, Q-44; one
   take on the device to check layout, dial, guide, outline widths, gallery,
   buttons, tips, haptics.

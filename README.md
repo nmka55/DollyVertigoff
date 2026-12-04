@@ -7,7 +7,7 @@
 Make the **vertigo effect** with your iPhone or iPad. You walk, the app zooms.
 Every feature is free. No ads, no account, no tracking.
 
-**Status:** build 1.0 (4) in TestFlight testing.
+**Status:** build 1.0 (4), ready for App Store review.
 
 <p align="center">
   <img src="assets/app-store/screenshots/iphone-6.9in-1320x2868/03-every-control.png" alt="Every control, from minute one" width="190">
@@ -88,6 +88,7 @@ Read the [privacy policy](https://nmka55.github.io/DollyVertigoff/privacy.html).
 | [`docs/DEVELOPMENT_LOG.md`](docs/DEVELOPMENT_LOG.md) | What changed, session by session |
 | [`docs/AUDIT_LOG.md`](docs/AUDIT_LOG.md) | Code audits and their fixes |
 | [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) | Questions for the owner |
+| [`docs/APP_STORE.md`](docs/APP_STORE.md) | The App Store listing text and review notes |
 | [`docs/DEVELOPMENT_RULES.md`](docs/DEVELOPMENT_RULES.md) | The working rules |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Dolly zoom, iOS camera APIs, Apple's guidelines |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | Every source used |

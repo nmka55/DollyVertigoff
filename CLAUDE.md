@@ -13,7 +13,7 @@ no tracking. English only (D-128).
 5. `docs/OPEN_QUESTIONS.md`: do not build anything that depends on an open question
 6. `docs/PLAN.md`: the stage you are working in
 7. As needed: `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/AUDIT_LOG.md`,
-   `docs/RESEARCH.md`, `docs/SOURCES.md`
+   `docs/RESEARCH.md`, `docs/SOURCES.md`, `docs/APP_STORE.md` (listing text, review notes)
 
 ## The rules in brief (the full text in DEVELOPMENT_RULES.md wins)
 

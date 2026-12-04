@@ -392,6 +392,7 @@ Hosting decided: GitHub Pages or a similar free host (D-047).
   the removed language setting; the fixed page waits in `site/` for the owner's OK to
   republish.
 - 8.3 ✅ Privacy page republished without the language setting (Session 45).
+- 8.5 🔄 **Ready for review** (the owner submits it): build 1.0 (4), listing in `docs/APP_STORE.md`, tag `v1.0-build4` (Session 48).
 - 8.5 🔄 **Build 1.0 (4)** (How to Film, swipe-down gallery, Audits 11–12) archived for
   TestFlight (Session 45); before it, **build 1.0 (3)** archived and opened in the Organizer for TestFlight public
   testing (Session 42). The owner uploads it and fills in the test information; the first

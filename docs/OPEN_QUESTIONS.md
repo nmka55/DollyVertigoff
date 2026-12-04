@@ -11,7 +11,6 @@ decision ID, and log it.
 | Q-43 | Should Dolly Vertigoff open straight from the Lock Screen, Control Center and the Action button, like Apple's Camera app? It needs a second small program inside the app (a "capture extension"). While it is opened from the Lock Screen it can record, but it cannot show past takes or Settings until the phone is unlocked. Recommendation: not now; add it after the gallery and the core are checked on your phone, because it doubles the places a bug can hide. | Stage 6.2 | 2026-12-03 |
 | Q-44 | Should "smart assist" (the app follows the subject and corrects the zoom by itself during the take) be built now, or after you have checked normal takes on your phone? The plan agreed it is optional and comes "only after the core works". Recommendation: after your test takes. | Stage 6.5 | 2026-12-03 |
 | Q-45 | Automatic stabilization (your default) records with a slightly smaller field of view than the preview shows, by Apple's own description. In one test take, is the recorded video framed tighter than what you saw on the screen while recording? If yes: (a) keep Automatic and accept it; (b) make the default Standard, which crops less; or (c) default to Off, so the recording matches the preview exactly. Recommendation: check one take first; if it bothers you, (b). | Stabilization default (D-121) | 2026-12-03 |
-| Q-49 | The repository is public: should the Pip and Toffee art and videos, the App Store screenshots and the old intro videos stay in it, carry a notice that they are not under the code's license, or move out (a private repository or your own storage)? Screenshots 1–2 also show the Pooh plush. | What stays public | 2026-12-05 |
 
 ---
 
@@ -66,3 +65,4 @@ decision ID, and log it.
 | Q-46 | Exposure ruler, 1/3 stop per tick (2026-12-04): "exposure is good now" | D-154 |
 | Q-47 | Icons instead of words for card options (2026-12-04): "leave as is" | D-154 |
 | Q-48 | The wait after stopping (about 2 s: 0.9 s finishing the last frames, 0.3 s saving to Photos, then the preview) (2026-12-04): "Keep as it is" | D-155 |
+| Q-49 | What stays in the public repository (2026-12-05): "leave them as is". Checked first: the media hold no device, location or name, only capture dates and times | D-165 |
