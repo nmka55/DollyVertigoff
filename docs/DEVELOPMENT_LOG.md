@@ -30,6 +30,27 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-05 — Session 51: live on the App Store, README, privacy scan
+
+**Owner:** "app is live now, include the link to the projects readme in github, also remove
+mascot form the top of the readme, image under how to film one is not animating, if it cant
+animate then its fine. leave as is. explain me the license for the repo, why this and not MIT
+or other?" Then: "check if the repo has my personal sensitive info anywhere, my name is fine
+to leave, but my email, hardware, software ID of my devices, uuid, imei, serial, ecid, name
+of my mac, network is unacceptable".
+
+- **Live:** https://apps.apple.com/app/id6842334896 answers with the app's page.
+- **README (D-166):** App Store link at the top and under Requirements; no mascot at the top;
+  "How to film one" shows a looping GIF of the meadow walk (`tools/ReadmeGif.swift`). Why it
+  didn't animate: it was a still JPEG; GitHub doesn't play repository videos in a README.
+- **Privacy scan:** clean; details in `docs/AUDIT_LOG.md`.
+- **License, explained:** PolyForm Noncommercial (D-095) because the owner wanted "take my
+  code but you can't make money off it"; MIT, Apache 2.0 and GPL all allow selling.
+- **Docs:** decisions, audit log, plan, memory, to-do, `docs/APP_STORE.md`, `assets/` and
+  `tools/` READMEs.
+
+---
+
 ## 2026-12-05 — Session 50: submitted, checked, sealed
 
 **Owner:** "i gave it for review. check the app store connect again for the final time. Then

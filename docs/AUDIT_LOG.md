@@ -7,6 +7,30 @@ finding is fixed.
 
 ---
 
+## Privacy scan: 2026-12-05 (Session 51), the whole repository and its history
+
+Owner: "check if the repo has my personal sensitive info anywhere, my name is fine to leave,
+but my email, hardware, software ID of my devices, uuid, imei, serial, ecid, name of my mac,
+network is unacceptable".
+
+- **What was searched:** every file in every commit, branch (including `gh-pages`) and tag
+  (354 files, images and videos included, byte by byte), plus every commit and tag message
+  and author.
+- **Searched for:** the owner's own values, read on this Mac and never written down: email;
+  the Mac's name, host names, serial number, hardware UUID and provisioning UDID; IP, router
+  and network hardware (MAC) addresses; each paired iPhone's and iPad's UDID, serial number,
+  ECID, identifier, name and host names. Also patterns: any email address, IPv4 and MAC
+  addresses, device UDIDs, 15-digit numbers with a valid IMEI check digit, UUIDs.
+- **Found:** none of the owner's values. Every author and tagger is the GitHub noreply
+  address. Generic model names only ("iPhone 17", "iPhone 17e", "iPhone Duo", "iPad Pro
+  13-inch (M5)"), as in the code and the test log. UUID-shaped strings are file names: the
+  11 app screenshots (named by iOS when shared) and two takes (the app names each take with
+  a new random UUID); neither is tied to a device. The Apple Developer Team ID is in
+  `Config/ExportOptions-AppStore.plist` and the project, as in every App Store app's
+  signature. Email-like strings in five images and two videos were random bytes.
+- **Not checked:** the Wi-Fi network's name, which macOS hides from command-line tools;
+  the scan found no network-looking text at all.
+
 ## Audit 12: 2026-12-05 (Session 45), after How to Film and the gallery swipe
 
 Owner: "Then do another code analysis checking all the things i told from previous sessions".

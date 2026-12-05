@@ -178,10 +178,14 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   stays public (AI art is hard to protect; the Pooh plush screenshots are the real risk).
 - **Sessions 47–48:** folders `assets/` and `tools/` (D-164); everything stays public (D-165);
   listing text in `docs/APP_STORE.md`; build code at tag `v1.0-build4`.
-- **Sessions 49–50 (current state):** listing read and fixed through the App Store Connect
+- **Sessions 49–50:** listing read and fixed through the App Store Connect
   API (description, review notes); **version 1.0 (build 4) submitted, Waiting for Review**
   since 2026-12-04 16:02 UTC, released automatically after approval. Sealed at tag
   `v1.0-submitted`. Next: answer App Review if it writes; the owner revokes the API key.
+- **Session 51 (current state):** version 1.0 is **live on the App Store** (https://apps.apple.com/app/id6842334896).
+  README: App Store link, no mascot at the top, looping GIF (D-166). Privacy scan of the
+  whole history: clean. Next: answer users and App Review if they write; the owner revokes
+  the API key.
 - **Waiting on the owner:** Q-43, Q-44; one
   take on the device to check layout, dial, guide, outline widths, gallery,
   buttons, tips, haptics.

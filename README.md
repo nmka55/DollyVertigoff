@@ -1,13 +1,9 @@
-<p align="center">
-  <img src="assets/how-to/art/pip-and-toffee-character-sheet.jpg" alt="Pip and Toffee, the app's how-to mascots" width="720">
-</p>
-
 # Dolly Vertigoff
 
 Make the **vertigo effect** with your iPhone or iPad. You walk, the app zooms.
 Every feature is free. No ads, no account, no tracking.
 
-**Status:** version 1.0 (build 4) submitted to the App Store, waiting for review.
+**[Download Dolly Vertigoff on the App Store](https://apps.apple.com/app/id6842334896)** for iPhone and iPad (iOS 26 or later).
 
 <p align="center">
   <img src="assets/app-store/screenshots/iphone-6.9in-1320x2868/03-every-control.png" alt="Every control, from minute one" width="190">
@@ -36,7 +32,7 @@ Learn more:
 ## How to film one
 
 <p align="center">
-  <img src="assets/how-to/art/world-path.jpg" alt="Pip and Toffee's world" width="360">
+  <img src="assets/how-to/meadow-walk.gif" alt="Pip and Toffee in the meadow, from the app's How to Film guide" width="360">
 </p>
 
 1. **Set Start and End.** Tap Start and zoom to where the take begins. Tap End and zoom to
@@ -58,7 +54,7 @@ Stuck? Tap **?** next to the record button for a short how-to with Pip and Toffe
 
 ## Requirements
 
-- iPhone or iPad with iOS / iPadOS 26 or later
+- iPhone or iPad with iOS / iPadOS 26 or later: [get it on the App Store](https://apps.apple.com/app/id6842334896)
 - To build: Xcode 27.2. Camera features need a real iPhone; the Simulator has no camera.
 
 ## Build and test

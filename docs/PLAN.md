@@ -392,8 +392,8 @@ Hosting decided: GitHub Pages or a similar free host (D-047).
   the removed language setting; the fixed page waits in `site/` for the owner's OK to
   republish.
 - 8.3 ✅ Privacy page republished without the language setting (Session 45).
-- 8.5 🔄 **Submitted, Waiting for Review** (2026-12-04 16:02 UTC; released automatically after approval): build 1.0 (4), listing in `docs/APP_STORE.md`, tag `v1.0-build4` (Session 48).
-- 8.5 🔄 **Build 1.0 (4)** (How to Film, swipe-down gallery, Audits 11–12) archived for
+- 8.5 ✅ **Live on the App Store** (checked 2026-12-05, https://apps.apple.com/app/id6842334896); submitted 2026-12-04 16:02 UTC: build 1.0 (4), listing in `docs/APP_STORE.md`, tag `v1.0-build4` (Session 48).
+- 8.5 ✅ **Build 1.0 (4)** (How to Film, swipe-down gallery, Audits 11–12) archived for
   TestFlight (Session 45); before it, **build 1.0 (3)** archived and opened in the Organizer for TestFlight public
   testing (Session 42). The owner uploads it and fills in the test information; the first
   external build goes through Beta App Review [S-53].

@@ -244,13 +244,20 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] Docs (D-147, D-148, L-29)
 - [x] Tests 107/107 (unit + UI), clean Release build, installed on the 17e
 
+## Now: Session 51, live, README, privacy scan (2026-12-05)
+
+- [x] App Store link in the README; mascot removed from the top; looping GIF under "How to film one" (D-166)
+- [x] Privacy scan of the whole repository and history: clean (`docs/AUDIT_LOG.md`)
+- [x] License explained to the owner (D-095)
+- [x] Docs, push
+
 ## Now: Session 50, submitted and sealed (2026-12-05)
 
 - [x] Final App Store Connect check: Waiting for Review, build 4, listing matches the docs
 - [x] Docs, push, tag `v1.0-submitted`
 - [ ] Owner: revoke the App Store Connect API key when it is no longer needed
 - [ ] If App Review writes: answer it (paste the message in the next session)
-- [ ] After approval: the app goes live automatically; check the public page
+- [x] After approval: live on the App Store (checked 2026-12-05, Session 51)
 
 ## Now: Session 48, sealed for App Store review (2026-12-05)
 

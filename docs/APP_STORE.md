@@ -22,6 +22,7 @@ To fix before submitting:
 - [x] **Submitted for review** by the owner: **Waiting for Review** since 2026-12-04 16:02 UTC,
   build 4, released automatically after approval. Read back after submitting: all text
   above matches App Store Connect word for word; 8 iPhone and 8 iPad screenshots
+- [x] **Live on the App Store** (checked 2026-12-05): https://apps.apple.com/app/id6842334896
 
 ## Product page
 

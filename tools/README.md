@@ -11,6 +11,7 @@ use Mac-only code that would break that build.
 | [`HowToVideos.swift`](HowToVideos.swift) | Small copies of the how-to videos for the app | ✅ the app |
 | [`AppPreview.swift`](AppPreview.swift) | A 25-second App Store preview video | not uploaded |
 | [`StoreAssets.swift`](StoreAssets.swift) | The App Store header and search images | not uploaded |
+| [`ReadmeGif.swift`](ReadmeGif.swift) | The looping GIF in the main README | ✅ the README |
 
 ## How to run them
 
@@ -70,9 +71,20 @@ swiftc -O -swift-version 5 tools/StoreAssets.swift -o build/store-assets
 build/store-assets <folder with the takes> <screen recording.MP4> build/app-store
 ```
 
+### ReadmeGif.swift
+
+Turns a square video into a GIF that loops forever. GitHub plays GIFs inside a README, but not
+videos stored in the repository. The README's "How to film one" GIF is the meadow walk at
+480 × 480 and 12 fps, 72 frames, about 0.9 MB.
+
+```sh
+swiftc -O -swift-version 5 tools/ReadmeGif.swift -o build/readme-gif
+build/readme-gif assets/how-to/videos-original/3-pip-and-toffee-meadow-walk.mp4 assets/how-to/meadow-walk.gif 480 12
+```
+
 ## More
 
 - Why the App Store images look the way they do: decisions D-158 and D-159 in
   [`docs/DECISIONS.md`](../docs/DECISIONS.md)
-- The how-to videos: D-160; the folder layout: D-164
+- The how-to videos: D-160; the folder layout: D-164; the README GIF: D-166
 - Where the finished images and videos are kept: [`assets/`](../assets/README.md)
