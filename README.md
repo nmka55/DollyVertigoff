@@ -3,7 +3,9 @@
 Make the **vertigo effect** with your iPhone or iPad. You walk, the app zooms.
 Every feature is free. No ads, no account, no tracking.
 
-**[Download Dolly Vertigoff on the App Store](https://apps.apple.com/app/id6842334896)** for iPhone and iPad (iOS 26 or later).
+<p align="center">
+  <a href="https://apps.apple.com/app/id6842334896"><img src="assets/readme/app-store-badge.svg" alt="Download on the App Store" height="56"></a>
+</p>
 
 <p align="center">
   <img src="assets/app-store/screenshots/iphone-6.9in-1320x2868/03-every-control.png" alt="Every control, from minute one" width="190">
@@ -99,3 +101,5 @@ and charities, schools or public bodies. **Commercial use is not allowed.** This
 source-available license, not an OSI "open source" license.
 
 Required Notice: Copyright 2026 nmka55 (https://github.com/nmka55)
+
+<sub>Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc., registered in the U.S. and other countries.</sub>

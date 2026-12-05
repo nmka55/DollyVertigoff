@@ -249,6 +249,7 @@ Owner: white lines like the Camera app's grid; golden ratio as a spiral; "Dont a
 - [x] App Store link in the README; mascot removed from the top; looping GIF under "How to film one" (D-166)
 - [x] Privacy scan of the whole repository and history: clean (`docs/AUDIT_LOG.md`)
 - [x] License explained to the owner (D-095)
+- [x] Apple's App Store badge at the top of the README, trademark credit at the bottom (D-167)
 - [x] Docs, push
 
 ## Now: Session 50, submitted and sealed (2026-12-05)

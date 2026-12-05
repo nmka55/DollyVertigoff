@@ -183,7 +183,7 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   since 2026-12-04 16:02 UTC, released automatically after approval. Sealed at tag
   `v1.0-submitted`. Next: answer App Review if it writes; the owner revokes the API key.
 - **Session 51 (current state):** version 1.0 is **live on the App Store** (https://apps.apple.com/app/id6842334896).
-  README: App Store link, no mascot at the top, looping GIF (D-166). Privacy scan of the
+  README: Apple's App Store badge (D-167), no mascot at the top, looping GIF (D-166). Privacy scan of the
   whole history: clean. Next: answer users and App Review if they write; the owner revokes
   the API key.
 - **Waiting on the owner:** Q-43, Q-44; one

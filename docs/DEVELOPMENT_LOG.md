@@ -48,6 +48,12 @@ of my mac, network is unacceptable".
   code but you can't make money off it"; MIT, Apache 2.0 and GPL all allow selling.
 - **Docs:** decisions, audit log, plan, memory, to-do, `docs/APP_STORE.md`, `assets/` and
   `tools/` READMEs.
+- **Badge (D-167):** "can i add app store badge/image/logo on the get it on app store
+  hyperlink?" Apple allows it under its marketing guidelines [S-58]. Apple's badge server
+  couldn't be reached at first (the old `tools.applemarketingtools.com` address no longer
+  exists, and the sandbox blocked the new one); it opened once the owner gave the app's
+  marketing tools page. The black SVG, unchanged, is now at the top of the README, with
+  Apple's trademark credit at the bottom.
 
 ---
 
