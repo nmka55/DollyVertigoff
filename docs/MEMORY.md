@@ -3,18 +3,21 @@
 A short snapshot for whoever picks this up next. Keep it current (R2). Details
 live in the linked docs. This file only points to them.
 
-_Last updated: 2026-12-03 (Session 23)_
+_Last updated: 2026-12-05 (Session 52)_
 
 ## What this is
 
 **Dolly Vertigoff**: a free iPhone and iPad camera app that records
-dolly-zoom ("vertigo effect") videos of 1–20 s. The user picks a lens, a start
-and end zoom, and a duration (Stepper, 0.5 s steps, default 3 s). On devices
-with LiDAR, the app measures the distance to the subject **before** the take.
-After a countdown (default 3 s, with sound), it records video with audio,
-zooming automatically while the person filming walks toward or away from the
-subject. The only guidance during the take is a pair of semi-transparent
-progress bars draining on both sides of the screen. Takes are saved to Photos
+dolly-zoom ("vertigo effect") videos of 1–20 s. **Version 1.0 is live on the App
+Store** (https://apps.apple.com/app/id6842334896). The user picks a start and end zoom, a duration
+(slider, whole seconds, default 3 s, D-135) and, on multi-lens iPhones, a lens (D-129). On
+devices with LiDAR, the app measures the distance to the subject **before** the take.
+After a countdown (3, 5 or 10 s, default 3 s, with sound, D-131), it records video with
+audio, zooming at an even speed (D-137) while the person filming walks toward or away from
+the subject. During the take: progress bars draining on both sides of the screen and a short
+hint saying which way to walk. Guides: Rule of Thirds (default) or Golden Ratio; an outline
+or see-through first frame only with stabilization Off (D-145); the strongest stabilization
+by default (D-146). A "?" button opens How to Film with Pip and Toffee (D-160). Takes are saved to Photos
 automatically. A view-only preview opens afterwards (Settings toggle, on by
 default), and there is a gallery of past takes read from Photos (read/write
 access, Limited is enough: D-051). No flashlight with the selfie camera
@@ -29,6 +32,14 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
 "Dolly Zoom CAM", last updated in 2020 (`RESEARCH.md` §5).
 
 ## Current state
+
+- **Now (Session 52, 2026-12-05):** version 1.0 (build 4) is **live on the App Store**. The
+  app code on `main` is the same as tag `v1.0-build4`; only docs, the README and the Mac
+  tools changed since. Open: Q-43, Q-44, Q-45 (later versions); the Lens features need a
+  multi-lens iPhone; the owner revokes the App Store Connect API key. Everything else in
+  `docs/TODO.md` is closed.
+
+### History by session, oldest first (details in `DEVELOPMENT_LOG.md`)
 
 - **Stages 0–1 ✅. Stage 2 🔄** (single-lens path verified on the iPhone 17e).
   **Stage 3 🔄 built:** Start/End markers, press-and-drag zoom dial, shot bar
@@ -182,22 +193,25 @@ Owner requirements: `PLAN.md` F1–F37. The original app it improves on:
   API (description, review notes); **version 1.0 (build 4) submitted, Waiting for Review**
   since 2026-12-04 16:02 UTC, released automatically after approval. Sealed at tag
   `v1.0-submitted`. Next: answer App Review if it writes; the owner revokes the API key.
-- **Session 51 (current state):** version 1.0 is **live on the App Store** (https://apps.apple.com/app/id6842334896).
+- **Session 51:** version 1.0 is **live on the App Store** (https://apps.apple.com/app/id6842334896).
   README: Apple's App Store badge (D-167), no mascot at the top, looping GIF (D-166). Privacy scan of the
   whole history: clean. Next: answer users and App Review if they write; the owner revokes
   the API key.
-- **Waiting on the owner:** Q-43, Q-44; one
-  take on the device to check layout, dial, guide, outline widths, gallery,
-  buttons, tips, haptics.
+- **Session 52:** docs brought up to date: to-do list closed out (D-170), the App Store
+  listing work recorded (D-168), personal-information rule R9 (D-169), old branch
+  `sessions-16-18` deleted.
+- **Waiting on the owner:** Q-43, Q-44, Q-45; revoking the App Store Connect API key.
 
 ## Repository
 
-Public: https://github.com/nmka55/DollyVertigoff (`origin`, branch `main`).
-Sessions 16–18 were pushed on branch `sessions-16-18` and fast-forwarded into
-`main` (Session 19, owner's request). Everything up to Session 19 is on `main`.
-License: PolyForm Noncommercial 1.0.0 (D-095). Commits use the noreply
-identity set for this repository only. Keep personal identifiers (device
-UDID, full name) out of committed files.
+Public: https://github.com/nmka55/DollyVertigoff (`origin`). Two branches: `main` (the
+code, default) and `gh-pages` (the website: the privacy policy and support pages the App
+Store listing links to; **never delete it**). The old `sessions-16-18` branch was merged in
+Session 19 and deleted in Session 52 (D-170). Tags: `v1.0-build4` (the code Apple reviewed)
+and `v1.0-submitted`. License: PolyForm Noncommercial 1.0.0 (D-095). Commits use the GitHub
+noreply identity set for this repository only. Personal information (R9, D-169): the
+owner's name may appear; never the owner's email, phone number, device or Mac IDs, the Mac's
+name or network details. Other projects' names stay out of the public docs (D-095).
 
 ## Settings in effect (all accepted)
 
@@ -251,6 +265,14 @@ MainActor default isolation (D-011).
   carried in `languageComponents.region`.
 - **L-7:** an open sheet keeps its old `locale`. Apply `.interfaceLocale()`
   at every sheet and cover root (R5).
+- **L-35:** close owner tasks in `docs/TODO.md` as soon as they are known to be done, and move
+  finished lists to "Done" (R8); by Session 52 about 30 boxes were open for work long done.
+- **L-34:** App Store Connect's screenshot slots change (now iPhone, iPhone Duo, iPad, Apple
+  Watch; 6.9" no longer taken). Check the live slots before making screenshots (D-168).
+- **L-33:** GitHub does not play videos stored in the repository inside a README; a GIF
+  plays (D-166).
+- **L-32:** Apple's badge tools moved: `tools.applemarketingtools.com` no longer resolves;
+  badges come from `toolbox.marketingtools.apple.com`, the app's own page there [S-58].
 - **L-29:** for "make it the same", measure the reference and the result the same way
   (pixels at 3 px/pt), and check every variant of a component after a layout change.
 - **L-28:** stabilizing a second video output (the outline's feed) stopped the camera
@@ -324,3 +346,6 @@ MainActor default isolation (D-011).
 | Questions for the owner | `docs/OPEN_QUESTIONS.md` |
 | Unfinished tasks (read first) | `docs/TODO.md` |
 | Audits and their findings | `docs/AUDIT_LOG.md` |
+| App Store listing text and review notes | `docs/APP_STORE.md` |
+| Art, videos, screenshots, the badge | `assets/README.md` |
+| Mac tools (screenshots, videos, README GIF) | `tools/README.md` |

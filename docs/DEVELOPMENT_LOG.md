@@ -30,6 +30,55 @@ entries. If one was wrong, add a correction entry that points to it.
 
 ---
 
+## 2026-12-05 — Session 52: docs brought up to date, old branch deleted
+
+**Requests:**
+1. (Between Sessions 50 and 51, and after 51) The owner asked for prompts to run this
+   project's audit, App Store Connect check, App Store badge and privacy scan on another of
+   their apps. Given as prompts in the conversation; not saved here, because other projects
+   stay out of this repository (D-095, R6).
+2. "for this repo/app is everything done for now? app is pushed, code/repo is up to date and
+   pushed to main, only 1 branch - main is live on repo yes?"
+3. "make sure the repo memory, logs are up to date, reflected every decision, change, recent
+   events"
+4. Answers to the two questions from (2): "1. delete branch. 2. yes" (delete the old branch;
+   tidy the to-do list).
+
+**Decisions:** D-168 (the App Store listing through the API, Sessions 49–50, not recorded as
+a decision before), D-169 and rule R9 (personal information), D-170 (branches, to-do list).
+
+**Changes:**
+- GitHub: branch `sessions-16-18` deleted (it was fully in `main`); `gh-pages` kept (it
+  serves the privacy and support pages the App Store listing links to).
+- `docs/TODO.md`: every stale box closed with its reason; "Open now" at the top; finished
+  sessions under "Done", newest first.
+- `docs/MEMORY.md`: what the app does today, current state, repository, lessons L-32 to
+  L-35, where things are.
+- `docs/DECISIONS.md` D-168 to D-170; rule R9 in `docs/DEVELOPMENT_RULES.md` and
+  `CLAUDE.md`; `docs/PLAN.md` stages 3, 4, 5 and 8; `docs/ARCHITECTURE.md` (README GIF,
+  badge, ReadmeGif).
+
+**Fixes / mistakes:**
+- What was wrong: the to-do list had about 30 open boxes for work long done or overtaken,
+  and the memory's description and first status lines still described Session 23.
+- Why: later sessions added new lists at the top and never went back; owner tasks were not
+  ticked when the owner did them; Sessions 49–50 changed the live listing without a decision
+  entry.
+- How it was fixed: each box checked against the log and the decisions and closed with its
+  reason; the missing decision written (D-168).
+- How to avoid it: at the end of each session, close owner tasks known to be done and move
+  finished lists to "Done" (L-35).
+
+**Verification:** branches on GitHub after the deletion: `gh-pages`, `main`. Open boxes
+only in "Open now" (4); all 314 earlier boxes kept. README links resolve. Changed files
+scanned for personal information (R9).
+
+### Open items carried forward
+- Owner: revoke the App Store Connect API key when it is no longer needed.
+- Q-43, Q-44, Q-45 for a later version; the Lens features need a multi-lens iPhone.
+
+---
+
 ## 2026-12-05 — Session 51: live on the App Store, README, privacy scan
 
 **Owner:** "app is live now, include the link to the projects readme in github, also remove

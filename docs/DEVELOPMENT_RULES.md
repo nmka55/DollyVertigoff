@@ -167,6 +167,22 @@ on the next 5hour refresh it would pick up where it left off")*
 
 ---
 
+## R9. Keep the owner's personal information out of the repository
+
+*(Owner instruction, 2026-12-05: "check if the repo has my personal sensitive info anywhere,
+my name is fine to leave, but my email, hardware, software ID of my devices, uuid, imei,
+serial, ecid, name of my mac, network is unacceptable")*
+
+- The owner's name may appear. Never commit the owner's email address or phone number;
+  device or Mac identifiers (UDID, hardware UUID, serial number, ECID, IMEI, a device name
+  that is not the plain model name); the Mac's name; network details (IP, router and MAC
+  addresses, Wi-Fi name); or secrets (keys, tokens).
+- Scan every change before committing, images and videos included (their metadata too).
+  The method for the whole history is in `docs/AUDIT_LOG.md`, "Privacy scan" (D-169).
+- Never print these values in replies, logs or commits; name them by kind.
+
+---
+
 ## Engineering rules
 
 ### E1. Camera code

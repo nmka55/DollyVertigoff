@@ -8,7 +8,7 @@ no tracking. English only (D-128).
 
 1. `docs/TODO.md`: unfinished tasks. Continue from the first one not done (R8)
 2. `docs/MEMORY.md`: current state, key facts, lessons, next step
-3. `docs/DEVELOPMENT_RULES.md`: binding rules (R1–R8 come from the owner)
+3. `docs/DEVELOPMENT_RULES.md`: binding rules (R1–R9 come from the owner)
 4. The newest entry in `docs/DEVELOPMENT_LOG.md`, including its "Open items"
 5. `docs/OPEN_QUESTIONS.md`: do not build anything that depends on an open question
 6. `docs/PLAN.md`: the stage you are working in
@@ -34,6 +34,8 @@ no tracking. English only (D-128).
   architecture, memory, open questions, plan, audit log, to-do), not only the log.
 - **R8:** after planning, write the tasks to `docs/TODO.md`; mark each one done
   as soon as it is finished, so the next session resumes where this one stopped.
+- **R9:** the owner's name may appear in the repository; never their email, phone
+  number, device or Mac IDs, the Mac's name or network details (D-169).
 
 ## Build and test
 

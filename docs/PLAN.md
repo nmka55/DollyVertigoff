@@ -192,7 +192,7 @@ zoomed; torch and front/back switching work; interruptions recover.
   runs). The **multi-lens part of the exit criterion is open** until a
   multi-lens iPhone is available. Layout D-061 is still provisional.
 
-## Stage 3: Dolly-zoom engine 🔄 (built; device checks pending)
+## Stage 3: Dolly-zoom engine ✅ (in use on the iPhone 17e; shipped in 1.0)
 
 Unblocked (Q-18 to Q-22 and Q-28 answered).
 
@@ -248,7 +248,7 @@ correct. Lens-switch findings are logged.
 - Not done yet: lens-switch device matrix (3.5); exit check on the device
   (owner to record takes).
 
-## Stage 4: Capture settings 🔄 (built; device checks pending)
+## Stage 4: Capture settings ✅ (in use on the iPhone 17e; shipped in 1.0; multi-lens parts under Stage 2)
 
 Unblocked (Q-30 answered: D-052).
 
@@ -297,7 +297,7 @@ Unblocked (Q-30 answered: D-052).
   Apple's recommended range (D-105, Q-42 for the selfie camera); walking guide
   (D-106). First audit done (AUDIT_LOG, D-108). Device checks pending.
 
-## Stage 5: Review sheet and export 🔄 (gallery built in Session 17; device check pending)
+## Stage 5: Review sheet and export ✅ (gallery in use on the iPhone 17e; shipped in 1.0)
 
 **Unblocked** (Q-32 and Q-33 answered: D-055, D-056).
 
@@ -362,7 +362,7 @@ Unblocked (Q-30 answered: D-052).
 7.4 Full pass (English only since D-128). Light and dark mode where relevant.
     Accessibility audit.
 
-## Stage 8: App Store release ⏳
+## Stage 8: App Store release ✅ (version 1.0 live, 2026-12-05)
 
 Hosting decided: GitHub Pages or a similar free host (D-047).
 
@@ -400,3 +400,9 @@ Hosting decided: GitHub Pages or a similar free host (D-047).
 - Audit 11 before pushing (readability, comments, Apple rules, iOS 26 APIs).
 - iOS 26: the minimum is 26.0 and every API used exists there (compiler check, zero
   warnings). Not run on an iOS 26 Simulator: the owner chose compiler checks only.
+
+**Status (Session 52, 2026-12-05):** Stage 8 done. Version 1.0 (build 4) is live:
+https://apps.apple.com/app/id6842334896. 8.1 closed: approved, and no App Review message reached this project. 8.4:
+screenshots uploaded, 8 iPhone (6.3") and 8 iPad (13"), D-168. Still open from earlier
+stages: Stage 2 and 4 multi-lens and LiDAR checks (need another device), Stage 6.2 and 6.5
+(Q-43, Q-44), Stage 7's device matrix.
